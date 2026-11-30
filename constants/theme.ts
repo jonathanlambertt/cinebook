@@ -119,17 +119,15 @@ export const fontSize = {
 export type FontSize = keyof typeof fontSize;
 
 /**
- * One family per weight (static font files). Not chosen yet, so all four are
- * blank and text uses the system font at its regular weight. Pick a weight by
- * family name — never combine these with `fontWeight`, which makes Android fall
- * back to the system font. Every family listed here must be loaded in the root
- * layout.
+ * Figtree, one family per weight (static font files). Pick a weight by family
+ * name — never combine these with `fontWeight`, which makes Android fall back
+ * to the system font. Every family listed here must be loaded in the root layout.
  */
 export const fontFamily = {
-  regular: undefined,
-  medium: undefined,
-  semibold: undefined,
-  bold: undefined,
+  regular: 'Figtree_400Regular',
+  medium: 'Figtree_500Medium',
+  semibold: 'Figtree_600SemiBold',
+  bold: 'Figtree_700Bold',
 } as const satisfies Record<string, TextStyle['fontFamily']>;
 
 export type FontFamily = keyof typeof fontFamily;
@@ -140,6 +138,9 @@ export const letterSpacing = {
   normal: 0,
   wide: 0.3,
 } as const;
+
+/** Height of the Cinebook wordmark. Its width follows from its shape. */
+export const wordmarkHeight = 33;
 
 /** Maximum content width so the layout stays readable on tablets. */
 export const maxContentWidth = 420;

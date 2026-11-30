@@ -2,10 +2,10 @@ import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { PrimaryButton, SecondaryButton } from "@/components/button";
+import { Wordmark } from "@/components/wordmark";
 import {
   fontFamily,
   fontSize,
-  letterSpacing,
   maxContentWidth,
   spacing,
 } from "@/constants/theme";
@@ -29,12 +29,7 @@ export default function LandingScreen() {
     >
       <View style={styles.content}>
         <View style={styles.hero}>
-          <Text
-            accessibilityRole="header"
-            style={[styles.wordmark, { color: theme.text }]}
-          >
-            Cinebook
-          </Text>
+          <Wordmark />
           <Text style={[styles.tagline, { color: theme.textMuted }]}>
             Rate, log, and share your movie taste with friends.
           </Text>
@@ -66,13 +61,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    gap: spacing.md,
-  },
-  wordmark: {
-    fontSize: fontSize.display,
-    fontFamily: fontFamily.bold,
-    letterSpacing: letterSpacing.tight,
-    textAlign: "center",
+    gap: spacing.xl,
   },
   tagline: {
     fontSize: fontSize.lg,
