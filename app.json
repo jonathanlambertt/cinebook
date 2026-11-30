@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Cinebook",
+    "slug": "cinebook",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "cinebook",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#fafafa",
+          "dark": {
+            "backgroundColor": "#09090b"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

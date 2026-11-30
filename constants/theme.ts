@@ -1,0 +1,152 @@
+/**
+ * Cinebook design tokens.
+ *
+ * This file is the single source of truth for every design value in the app.
+ * Screens and components must read from here — no hardcoded colors, spacing or
+ * type sizes anywhere else.
+ */
+
+import type { TextStyle } from 'react-native';
+
+/** Tailwind Zinc — the neutral ramp both palettes are built from. */
+export const zinc = {
+  50: '#fafafa',
+  100: '#f4f4f5',
+  200: '#e4e4e7',
+  300: '#d4d4d8',
+  400: '#a1a1aa',
+  500: '#71717a',
+  600: '#52525b',
+  700: '#3f3f46',
+  800: '#27272a',
+  900: '#18181b',
+  950: '#09090b',
+} as const;
+
+type Brand = Readonly<
+  Record<'accent' | 'accentPressed' | 'onAccent', string | undefined>
+>;
+
+/**
+ * The single brand accent, identical in light and dark mode. Not chosen yet, so
+ * all three are blank and anything that uses them falls back to neutrals.
+ * Branding the app means filling in these three values and nothing else.
+ */
+export const brand: Brand = {
+  accent: undefined,
+  accentPressed: undefined, // a darker accent, for pressed buttons
+  onAccent: undefined, // text and icons on top of the accent
+};
+
+const light = {
+  background: zinc[50],
+  surface: '#ffffff',
+  text: zinc[900],
+  textMuted: zinc[500],
+  textSubtle: zinc[400], // one step softer than textMuted, e.g. inactive tabs
+  border: zinc[200],
+  borderStrong: zinc[300],
+  ...brand,
+} as const;
+
+const dark = {
+  background: zinc[950],
+  surface: zinc[900],
+  text: zinc[50],
+  textMuted: zinc[400],
+  textSubtle: zinc[500],
+  border: zinc[800],
+  borderStrong: zinc[700],
+  ...brand,
+} as const;
+
+export const colors = { light, dark } as const;
+
+/**
+ * Sign-in provider buttons. Apple's and Google's branding rules set these
+ * colors, not the Cinebook palette, so they live apart from it and are used for
+ * nothing else.
+ */
+export const signInProvider = {
+  /** Apple's black button on light backgrounds, its white button on dark. */
+  apple: {
+    light: { background: '#000000', backgroundPressed: zinc[800], label: '#ffffff' },
+    dark: { background: '#ffffff', backgroundPressed: zinc[200], label: '#000000' },
+  },
+  /** The four colors of Google's "G" mark. */
+  google: {
+    blue: '#4285f4',
+    green: '#34a853',
+    yellow: '#fbbc05',
+    red: '#ea4335',
+  },
+} as const;
+
+export type ColorSchemeName = keyof typeof colors;
+export type ThemeColors = (typeof colors)[ColorSchemeName];
+
+/** 4px base scale. */
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
+  '2xl': 32,
+  '3xl': 48,
+} as const;
+
+export type Spacing = keyof typeof spacing;
+
+export const radius = {
+  sm: 6,
+  md: 10,
+  lg: 14,
+  full: 999,
+} as const;
+
+export type Radius = keyof typeof radius;
+
+export const fontSize = {
+  xs: 12,
+  sm: 14,
+  md: 16,
+  lg: 20,
+  xl: 28,
+  display: 52,
+} as const;
+
+export type FontSize = keyof typeof fontSize;
+
+/**
+ * One family per weight (static font files). Not chosen yet, so all four are
+ * blank and text uses the system font at its regular weight. Pick a weight by
+ * family name — never combine these with `fontWeight`, which makes Android fall
+ * back to the system font. Every family listed here must be loaded in the root
+ * layout.
+ */
+export const fontFamily = {
+  regular: undefined,
+  medium: undefined,
+  semibold: undefined,
+  bold: undefined,
+} as const satisfies Record<string, TextStyle['fontFamily']>;
+
+export type FontFamily = keyof typeof fontFamily;
+
+/** Tracking values that pair with the sizes above. */
+export const letterSpacing = {
+  tight: -1.5,
+  normal: 0,
+  wide: 0.3,
+} as const;
+
+/** Maximum content width so the layout stays readable on tablets. */
+export const maxContentWidth = 420;
+
+/** Lucide icon sizes. */
+export const iconSize = {
+  md: 20,
+  lg: 24,
+  xl: 40,
+} as const;

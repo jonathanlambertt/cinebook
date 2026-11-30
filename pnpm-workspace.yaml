@@ -1,0 +1,16 @@
+# pnpm 11 reads settings from this file, not from package.json or .npmrc.
+
+# pnpm's default symlinked layout breaks Metro and native module resolution
+# (Expo autolinking, CocoaPods), which expect a flat node_modules.
+nodeLinker: hoisted
+
+# unrs-resolver (pulled in by eslint-config-expo) needs its postinstall script to
+# fetch the platform-native resolver binary.
+allowBuilds:
+  unrs-resolver: true
+
+# Expo's tooling pulls in react-dom as an auto-installed peer (the app doesn't
+# use it), and it must match React exactly. Change it together with react in
+# package.json.
+overrides:
+  react-dom: 19.3.0
