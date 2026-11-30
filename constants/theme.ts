@@ -46,7 +46,10 @@ const light = {
   textSubtle: zinc[400], // one step softer than textMuted, e.g. inactive tabs
   border: zinc[200],
   borderStrong: zinc[300],
-  decor: zinc[200], // decorative shapes, barely above the background
+  field: zinc[200], // text field fill: fields have no border
+  fieldPlaceholder: zinc[500], // placeholder text and icon in a field
+  fieldButton: zinc[300], // buttons inside a field, e.g. clear
+  poster: zinc[200], // behind a poster as it loads, or when there isn't one
   ...brand,
 } as const;
 
@@ -58,7 +61,10 @@ const dark = {
   textSubtle: zinc[500],
   border: zinc[800],
   borderStrong: zinc[700],
-  decor: zinc[900],
+  field: zinc[900],
+  fieldPlaceholder: zinc[500],
+  fieldButton: zinc[800],
+  poster: zinc[900],
   ...brand,
 } as const;
 
@@ -141,14 +147,24 @@ export const letterSpacing = {
   wide: 0.3,
 } as const;
 
-/** Height of the Cinebook wordmark. Its width follows from its shape. */
-export const wordmarkHeight = 33;
+/** Heights of the Cinebook wordmark. Its width follows from its shape. */
+export const wordmarkHeight = {
+  sm: 22, // screen headers
+  lg: 33, // the landing screen
+} as const;
 
 /** Maximum content width so the layout stays readable on tablets. */
 export const maxContentWidth = 420;
 
+/** Movie poster width in lists. */
+export const posterWidth = 80;
+
+/** Posters are always 2:3. */
+export const posterAspectRatio = 2 / 3;
+
 /** Lucide icon sizes. */
 export const iconSize = {
+  sm: 16,
   md: 20,
   lg: 24,
   xl: 40,
@@ -159,6 +175,3 @@ export const iconSize = {
 export const iconStrokeWidth = {
   thin: 1.5,
 } as const;
-
-/** Movie poster width. Posters are always 2:3. */
-export const posterWidth = 88;

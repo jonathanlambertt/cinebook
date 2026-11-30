@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
 import Bookmark from "lucide-react-native/icons/bookmark";
 import NotebookPen from "lucide-react-native/icons/notebook-pen";
@@ -65,8 +66,8 @@ const LAST_PAGE = SLIDES.length - 1;
  * What Cinebook is, opened from "What is Cinebook?" on the landing screen:
  * slides to swipe or tap through.
  *
- * "Get started" on the last slide does nothing yet: account creation isn't
- * built.
+ * Account creation isn't built, so "Get started" on the last slide goes
+ * straight to Home.
  */
 export default function AboutScreen() {
   const { theme } = useTheme();
@@ -104,7 +105,14 @@ export default function AboutScreen() {
   const goToPage = (target: number) =>
     pagerRef.current?.scrollTo({ x: target * pageWidth, animated: true });
 
-  const handleGetStarted = () => {};
+  // Close back to the landing screen, then replace it, so Back from Home doesn't
+  // return to either.
+  const handleGetStarted = () => {
+    if (router.canDismiss()) {
+      router.dismissAll();
+    }
+    router.replace("/home");
+  };
 
   return (
     <SafeAreaView
