@@ -1,7 +1,9 @@
+import { router } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { PrimaryButton, SecondaryButton } from "@/components/button";
+import { PrimaryButton, SecondaryButton, TextButton } from "@/components/button";
+import { PosterBackdrop } from "@/components/poster-backdrop";
 import { Wordmark } from "@/components/wordmark";
 import {
   fontFamily,
@@ -12,10 +14,11 @@ import {
 import { useTheme } from "@/hooks/use-theme";
 
 /**
- * The first screen: the wordmark and tagline, with the buttons along the
- * bottom within reach of a thumb.
+ * The first screen: the wordmark and tagline under a faint wall of posters, with
+ * the buttons along the bottom within reach of a thumb. "What is Cinebook?"
+ * opens the About slides.
  *
- * The buttons do nothing yet: account creation and sign-in aren't built.
+ * Get started and Sign in do nothing yet: accounts aren't built.
  */
 export default function LandingScreen() {
   const { theme } = useTheme();
@@ -24,23 +27,28 @@ export default function LandingScreen() {
   const handleSignIn = () => {};
 
   return (
-    <SafeAreaView
-      style={[styles.screen, { backgroundColor: theme.background }]}
-    >
-      <View style={styles.content}>
-        <View style={styles.hero}>
-          <Wordmark />
-          <Text style={[styles.tagline, { color: theme.textMuted }]}>
-            Rate, log, and share your movie taste with friends.
-          </Text>
-        </View>
+    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+      <PosterBackdrop />
+      <SafeAreaView style={styles.screen}>
+        <View style={styles.content}>
+          <View style={styles.hero}>
+            <Wordmark />
+            <Text style={[styles.tagline, { color: theme.textMuted }]}>
+              Rate, log, and share your movie taste with friends.
+            </Text>
+          </View>
 
-        <View style={styles.actions}>
-          <PrimaryButton label="Get started" onPress={handleGetStarted} />
-          <SecondaryButton label="Sign in" onPress={handleSignIn} />
+          <View style={styles.actions}>
+            <PrimaryButton label="Get started" onPress={handleGetStarted} />
+            <SecondaryButton label="Sign in" onPress={handleSignIn} />
+            <TextButton
+              label="What is Cinebook?"
+              onPress={() => router.push("/about")}
+            />
+          </View>
         </View>
-      </View>
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 }
 

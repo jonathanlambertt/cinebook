@@ -60,6 +60,33 @@ export function SecondaryButton({ label, onPress }: ButtonProps) {
   );
 }
 
+/**
+ * A borderless text button for a minor action, such as a link under a screen's
+ * main buttons. Centered, and tall enough to tap comfortably.
+ */
+export function TextButton({ label, onPress }: ButtonProps) {
+  const { theme } = useTheme();
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={styles.textButton}
+    >
+      {({ pressed }) => (
+        <Text
+          style={[
+            styles.label,
+            { color: pressed ? theme.textSubtle : theme.textMuted },
+          ]}
+        >
+          {label}
+        </Text>
+      )}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   button: {
     alignItems: "center",
@@ -75,5 +102,11 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md,
     fontFamily: fontFamily.semibold,
     letterSpacing: letterSpacing.wide,
+    textAlign: "center",
+  },
+  textButton: {
+    alignSelf: "center",
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
   },
 });

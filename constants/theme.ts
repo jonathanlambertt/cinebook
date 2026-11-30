@@ -46,6 +46,7 @@ const light = {
   textSubtle: zinc[400], // one step softer than textMuted, e.g. inactive tabs
   border: zinc[200],
   borderStrong: zinc[300],
+  decor: zinc[200], // decorative shapes, barely above the background
   ...brand,
 } as const;
 
@@ -57,6 +58,7 @@ const dark = {
   textSubtle: zinc[500],
   border: zinc[800],
   borderStrong: zinc[700],
+  decor: zinc[900],
   ...brand,
 } as const;
 
@@ -150,4 +152,13 @@ export const iconSize = {
   md: 20,
   lg: 24,
   xl: 40,
+  '2xl': 64,
 } as const;
+
+/** Lucide stroke widths, on its 24px grid. Icons default to 2. */
+export const iconStrokeWidth = {
+  thin: 1.5,
+} as const;
+
+/** Movie poster width. Posters are always 2:3. */
+export const posterWidth = 88;

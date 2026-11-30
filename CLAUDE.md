@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Cinebook is a social movie logging app for **iOS and Android**, built on Expo SDK 58 + Expo Router + strict TypeScript. So far it has one screen, the landing screen (`app/index.tsx`), whose buttons do nothing yet.
+Cinebook is a social movie logging app for **iOS and Android**, built on Expo SDK 58 + Expo Router + strict TypeScript. So far it has the landing screen (`app/index.tsx`) and the About slides (`app/about.tsx`, opened from "What is Cinebook?"). Get started and Sign in do nothing yet.
 
 Not decided yet (don't treat these as settled): brand color, app icon and splash image, and the bundle ID / Android package.
 
@@ -41,7 +41,8 @@ iOS and Android only. Web is not a target: don't add `react-native-web`/`react-d
 - No styling libraries. Use `StyleSheet.create` only.
 - `constants/theme.ts` is the single source of truth for every design value. Never hardcode colors, spacing or type sizes in screens or components. (`app.json` repeats the two background colors for the splash screen, since it can't import them.)
 - Colors are resolved per-render with `useTheme()` (`hooks/use-theme.ts`, follows the OS light/dark setting) and applied inline alongside static styles: `style={[styles.x, { color: theme.text }]}`.
-- `brand` is intentionally blank (`undefined`). Keep using the tokens; `components/button.tsx` falls back to neutrals while it is blank.
-- The font is Figtree, loaded in `app/_layout.tsx` (the splash screen stays up until it's ready). Import each weight from its own path (`@expo-google-fonts/figtree/400Regular`), since the package root bundles every weight.
-- Show the wordmark with `Wordmark` (`components/wordmark.tsx`), an SVG outline of "Cinebook" in Vadelma, sized by `wordmarkHeight`. Don't add the Vadelma font file to the project: it's a commercial font and the repo is public. Set `fontFamily` from the theme on every `Text`, and pick weights by family, never with `fontWeight`.
+- `brand` is intentionally blank (`undefined`). Keep using the tokens; anything using the accent falls back to neutrals while it is blank (`theme.accent ?? theme.text`).
+- The font is Figtree, loaded in `app/_layout.tsx` (the splash screen stays up until it's ready). Import each weight from its own path (`@expo-google-fonts/figtree/400Regular`), since the package root bundles every weight. Set `fontFamily` from the theme on every `Text`, and pick weights by family, never with `fontWeight`.
+- Icons are Lucide. Import each from its own path (`lucide-react-native/icons/film`), since the package root bundles every icon. Types such as `LucideIcon` come from the root with `import type`.
+- Show the wordmark with `Wordmark` (`components/wordmark.tsx`), an SVG outline of "Cinebook" in Vadelma, sized by `wordmarkHeight`. Don't add the Vadelma font file to the project: it's a commercial font and the repo is public.
 - `signInProvider` holds the Apple and Google sign-in button colors, which those companies' branding rules set. Use them only on those buttons.
