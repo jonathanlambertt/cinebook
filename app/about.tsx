@@ -45,17 +45,17 @@ const SLIDES: readonly Slide[] = [
   },
   {
     title: "Rate and review",
-    body: "Rate each movie and say what you thought.",
+    body: "Rate each movie with a score of 1-10.",
     Icon: Star,
   },
   {
     title: "See what friends watch",
-    body: "Follow friends, see their ratings and find your next movie.",
+    body: "Follow friends and share your movie taste.",
     Icon: Users,
   },
   {
     title: "Save movies for later",
-    body: "Build a watchlist, and make lists to share.",
+    body: "Build your personal watchlist.",
     Icon: Bookmark,
   },
 ];
