@@ -11,15 +11,37 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { SessionProvider, useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
 import { queryClient } from "@/lib/query-client";
 
 // Keep the splash screen up until Figtree has loaded, so text never flashes in
-// the system font.
+// the system font, and until the saved session is read, so someone signed in
+// never glimpses the landing screen.
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  return (
+    <SessionProvider>
+      <QueryClientProvider client={queryClient}>
+        <SafeAreaProvider>
+          {/* First, so a screen's own StatusBar mounts after it and wins. */}
+          <StatusBar style="auto" />
+          <RootNavigator />
+        </SafeAreaProvider>
+      </QueryClientProvider>
+    </SessionProvider>
+  );
+}
+
+/**
+ * Every screen, split by whether you're signed in. Signing in or out flips the
+ * guards, and the router moves you to the first screen you're allowed to see:
+ * Home when signed in, the landing screen when signed out.
+ */
+function RootNavigator() {
   const { theme } = useTheme();
+  const { session, loading: sessionLoading } = useSession();
   const [fontsLoaded, fontError] = useFonts({
     Figtree_400Regular,
     Figtree_500Medium,
@@ -27,29 +49,37 @@ export default function RootLayout() {
     Figtree_700Bold,
   });
 
-  const fontsSettled = fontsLoaded || fontError;
+  // On a font error, render anyway and let text fall back to the system font.
+  const ready = (fontsLoaded || fontError) && !sessionLoading;
   useEffect(() => {
-    if (fontsSettled) {
+    if (ready) {
       SplashScreen.hideAsync();
     }
-  }, [fontsSettled]);
+  }, [ready]);
 
-  // On a font error, render anyway and let text fall back to the system font.
-  if (!fontsSettled) {
+  if (!ready) {
     return null;
   }
 
+  const signedIn = session !== null;
+
   return (
-    <QueryClientProvider client={queryClient}>
-      <SafeAreaProvider>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: theme.background },
-          }}
-        />
-        <StatusBar style="auto" />
-      </SafeAreaProvider>
-    </QueryClientProvider>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: theme.background },
+      }}
+    >
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="about" />
+        <Stack.Screen name="sign-in" />
+        <Stack.Screen name="sign-up" />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="movie/[id]" />
+      </Stack.Protected>
+    </Stack>
   );
 }

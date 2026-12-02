@@ -90,6 +90,19 @@ export const signInProvider = {
   },
 } as const;
 
+/**
+ * A movie's backdrop image and what's drawn on top of it. The same in light and
+ * dark mode, since the image is.
+ */
+export const backdrop = {
+  background: zinc[900], // as the image loads, or when there isn't one
+  shade: 'rgba(0, 0, 0, 0.6)', // fades into shadeEnd behind the status bar
+  shadeEnd: 'rgba(0, 0, 0, 0)',
+  button: 'rgba(0, 0, 0, 0.5)',
+  buttonPressed: 'rgba(0, 0, 0, 0.7)',
+  icon: '#ffffff',
+} as const;
+
 export type ColorSchemeName = keyof typeof colors;
 export type ThemeColors = (typeof colors)[ColorSchemeName];
 
@@ -126,6 +139,11 @@ export const fontSize = {
 
 export type FontSize = keyof typeof fontSize;
 
+/** Line heights for paragraphs, named for the font size they pair with. */
+export const lineHeight = {
+  md: 22,
+} as const;
+
 /**
  * Figtree, one family per weight (static font files). Pick a weight by family
  * name — never combine these with `fontWeight`, which makes Android fall back
@@ -153,14 +171,28 @@ export const wordmarkHeight = {
   lg: 33, // the landing screen
 } as const;
 
+/** How faded a disabled control is. */
+export const disabledOpacity = 0.4;
+
 /** Maximum content width so the layout stays readable on tablets. */
 export const maxContentWidth = 420;
 
-/** Movie poster width in lists. */
-export const posterWidth = 80;
+/** Movie poster widths. */
+export const posterWidth = {
+  sm: 80, // lists
+  lg: 84, // the movie screen
+} as const;
+
+export type PosterSize = keyof typeof posterWidth;
 
 /** Posters are always 2:3. */
 export const posterAspectRatio = 2 / 3;
+
+/** How far the movie screen's poster reaches up over the backdrop. */
+export const posterOverlap = 42;
+
+/** Backdrops are always 16:9. */
+export const backdropAspectRatio = 16 / 9;
 
 /** Lucide icon sizes. */
 export const iconSize = {

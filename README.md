@@ -3,23 +3,53 @@
 A social movie logging app for iOS and Android. Rate, log, and share your movie taste
 with friends.
 
-Built with Expo SDK 58, Expo Router and TypeScript. So far there's a landing
-screen, a short tour of what Cinebook is, and a Home tab where you can search for
-movies. Get started goes straight to Home; Sign in doesn't do anything yet.
+Built with Expo SDK 58, Expo Router and TypeScript, on a Supabase backend. So far
+there's a landing screen, a short tour of what Cinebook is, sign-up and sign-in with
+email and password, a Home tab where you can search for movies and tap one to see its
+details, and a Profile tab where you can sign out.
 
 ## Getting started
 
-You'll need Node 22.13 or newer, [pnpm](https://pnpm.io) 11, and an iOS simulator,
-Android emulator, or phone with Expo Go.
-
-Movie data comes from [TMDB](https://www.themoviedb.org). Copy `.env.example` to
-`.env.local` and paste in your API Read Access Token from
-[your TMDB API settings](https://www.themoviedb.org/settings/api). Git ignores
-`.env.local`, so the token stays out of the repo. It is built into the app, though, so
-don't release the app until requests go through a server.
+You'll need Node 22.13 or newer, [pnpm](https://pnpm.io) 11, an iOS simulator, Android
+emulator, or phone with Expo Go, and a [Supabase](https://supabase.com) project.
 
 ```bash
 pnpm install
+```
+
+### Supabase
+
+Accounts and data live in Supabase. Movie data comes from
+[TMDB](https://www.themoviedb.org), through a Supabase edge function that keeps the TMDB
+token out of the app.
+
+1. Create a project in the [Supabase dashboard](https://supabase.com/dashboard). Leave
+   its `public` schema empty: the migration creates everything.
+2. In the dashboard, turn off **Authentication → Sign In / Providers → Email → Confirm
+   email**, so a new account can sign in straight away.
+3. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key
+   from **Project Settings → API Keys**. Git ignores `.env.local`.
+4. Sign in to the Supabase CLI and link this folder to the project. Linking asks for the
+   database password:
+
+   ```bash
+   pnpm exec supabase login
+   pnpm exec supabase link <project-ref>
+   ```
+
+5. Create the tables, then deploy the edge function with your TMDB token. Use the API
+   Read Access Token (the long one) from
+   [your TMDB API settings](https://www.themoviedb.org/settings/api), not the API Key:
+
+   ```bash
+   pnpm db:push
+   pnpm exec supabase secrets set TMDB_API_KEY=<your read access token>
+   pnpm functions:deploy
+   ```
+
+### Run it
+
+```bash
 pnpm start        # then press i (iOS) or a (Android)
 ```
 
@@ -29,3 +59,6 @@ Checks:
 pnpm typecheck
 pnpm lint
 ```
+
+After changing the schema with a new migration in `supabase/migrations/`, run
+`pnpm db:push`, then `pnpm db:types` to regenerate `lib/database.types.ts`.

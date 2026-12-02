@@ -8,8 +8,8 @@ const MAX_RETRIES = 2;
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      // Network failures are worth retrying. TMDB errors such as a bad token
-      // would only fail again.
+      // Network failures are worth retrying. Errors such as a missing movie or
+      // an undeployed edge function would only fail again.
       retry: (failureCount, error) =>
         failureCount < MAX_RETRIES &&
         !(error instanceof TmdbError && !error.isTemporary),

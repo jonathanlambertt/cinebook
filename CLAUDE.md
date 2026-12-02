@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Cinebook is a social movie logging app for **iOS and Android**, built on Expo SDK 58 + Expo Router + strict TypeScript. So far it has the landing screen (`app/index.tsx`), the About slides (`app/about.tsx`, opened from "What is Cinebook?") and the tab bar (`app/(tabs)/`) with one tab, Home, where you can search for movies as you type (results can't be tapped yet). Accounts aren't built: Get started goes straight to Home (`/home`) and Sign in does nothing yet.
+Cinebook is a social movie logging app for **iOS and Android**, built on Expo SDK 58 + Expo Router + strict TypeScript. So far it has the landing screen (`app/index.tsx`), the About slides (`app/about.tsx`, opened from "What is Cinebook?") and the tab bar (`app/(tabs)/`) with two tabs: Home, where you can search for movies as you type, and Profile, which only has Sign out for now. Tapping a search result opens the movie screen (`app/movie/[id].tsx`), which covers the tab bar. Accounts are email and password: Get started opens sign-up (`app/sign-up.tsx`) and Sign in opens sign-in (`app/sign-in.tsx`). Email confirmation is off in the Supabase project for now, so signing up signs you straight in.
 
 Not decided yet (don't treat these as settled): brand color, app icon and splash image, and the bundle ID / Android package.
 
@@ -22,7 +22,12 @@ pnpm typecheck                  # tsc --noEmit
 pnpm lint                       # expo lint (eslint-config-expo flat config)
 pnpm exec expo install <pkg>    # ALWAYS use this to add deps (SDK-compatible versions)
 pnpm dlx expo-doctor            # not a local dependency, so exec won't find it
+pnpm db:push                    # apply new migrations to the linked Supabase project
+pnpm db:types                   # regenerate lib/database.types.ts from it
+pnpm functions:deploy           # deploy the tmdb edge function (no Docker needed)
 ```
+
+The Supabase CLI is a pinned dev dependency (`pnpm exec supabase …`). It's v3: commands target the local stack unless given `--remote`, and settings live in `supabase/config.jsonc`.
 
 Run `pnpm typecheck` and `pnpm lint` before declaring a task done.
 
@@ -32,16 +37,19 @@ iOS and Android only. Web is not a target: don't add `react-native-web`/`react-d
 
 ## Repo-specific notes
 
-- Routes live in `app/` at the repo root. Screens behind the tab bar go in `app/(tabs)/`, whose layout imports `Tabs` from `expo-router/js-tabs` (the `expo-router` export is deprecated). Non-route code goes in top-level `components/`, `constants/`, `hooks/`, etc. The `@/*` alias maps to the repo root.
+- Routes live in `app/` at the repo root. `app/_layout.tsx` splits them with `Stack.Protected`: the landing, About, sign-in and sign-up screens for signed-out people, everything else for signed-in ones. Add each new screen to one of the two guards. Signing in or out moves to the right screen by itself, so don't navigate after it. Screens behind the tab bar go in `app/(tabs)/`, whose layout imports `Tabs` from `expo-router/js-tabs` (the `expo-router` export is deprecated). Non-route code goes in top-level `components/`, `constants/`, `hooks/`, etc. The `@/*` alias maps to the repo root.
 - `pnpm-workspace.yaml` must keep `nodeLinker: hoisted` — pnpm's symlinked layout breaks Metro and native module resolution. pnpm 11 reads settings only from that file.
 - `app.json` enables the `typedRoutes` and `reactCompiler` experiments.
 
 ## Data
 
-- Movie data comes from TMDB. Every TMDB request goes through `lib/tmdb.ts`, and screens read it through TanStack Query hooks in `hooks/use-movies.ts` (the client is in `lib/query-client.ts`). Pass the query's `signal` to each request so outdated ones are cancelled.
-- The token is `EXPO_PUBLIC_TMDB_READ_ACCESS_TOKEN` in `.env.local` (gitignored; the repo is public). `EXPO_PUBLIC_` values are readable in a released app, so move TMDB behind a server before release.
-- TMDB search results have no runtime, so each `MovieRow` fetches its own. TMDB allows about 40 requests a second.
-- Show posters with `Poster` (`components/poster.tsx`), which uses `expo-image`.
+- The backend is Supabase. The app talks to it only through the client in `lib/supabase.ts`, configured by `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` (gitignored). Both are built into the app, so never put the secret key in an `EXPO_PUBLIC_` variable.
+- Read the session with `useSession()` (`hooks/use-session.tsx`). Signing out clears the TanStack Query cache, so the next account never sees the last one's data.
+- Change the schema only with a new migration in `supabase/migrations/`, then `pnpm db:push` and `pnpm db:types`. Every table needs row level security, policies, and explicit `grant`s to `authenticated` for exactly what its policies allow. New Supabase projects don't expose tables without grants, and queries fail with `42501`. Grant nothing to `anon`.
+- Movie data comes from TMDB, through the `tmdb` edge function (`supabase/functions/tmdb`), which holds the TMDB token as the `TMDB_API_KEY` secret and only answers signed-in users. It's also the only writer of the shared `films` cache. Every TMDB request in the app goes through `lib/tmdb.ts`, and screens read it through TanStack Query hooks in `hooks/use-movies.ts` (the client is in `lib/query-client.ts`). Pass the query's `signal` to each request so outdated ones are cancelled. When you change a response in the function, change `lib/tmdb.ts` to match.
+- The edge function is Deno code: `tsc` and ESLint skip `supabase/functions`.
+- TMDB search results have no runtime, so each `MovieRow` fetches its movie's details with `useMovieDetails`. The movie screen uses the same query, so it usually opens already loaded. TMDB allows about 40 requests a second.
+- Show posters with `Poster` (`components/poster.tsx`) and backdrops with `Backdrop` (`components/backdrop.tsx`), which use `expo-image`.
 
 ## Styling and theming
 
@@ -49,7 +57,8 @@ iOS and Android only. Web is not a target: don't add `react-native-web`/`react-d
 - `constants/theme.ts` is the single source of truth for every design value. Never hardcode colors, spacing or type sizes in screens or components. (`app.json` repeats the two background colors for the splash screen, since it can't import them.)
 - Colors are resolved per-render with `useTheme()` (`hooks/use-theme.ts`, follows the OS light/dark setting) and applied inline alongside static styles: `style={[styles.x, { color: theme.text }]}`.
 - `brand` is intentionally blank (`undefined`). Keep using the tokens; anything using the accent falls back to neutrals while it is blank (`theme.accent ?? theme.text`).
-- The font is Figtree, loaded in `app/_layout.tsx` (the splash screen stays up until it's ready). Import each weight from its own path (`@expo-google-fonts/figtree/400Regular`), since the package root bundles every weight. Set `fontFamily` from the theme on every `Text`, and pick weights by family, never with `fontWeight`.
+- The font is Figtree, loaded in `app/_layout.tsx` (the splash screen stays up until it and the saved session are ready). Import each weight from its own path (`@expo-google-fonts/figtree/400Regular`), since the package root bundles every weight. Set `fontFamily` from the theme on every `Text`, and pick weights by family, never with `fontWeight`.
 - Icons are Lucide. Import each from its own path (`lucide-react-native/icons/film`), since the package root bundles every icon. Types such as `LucideIcon` come from the root with `import type`.
 - Show the wordmark with `Wordmark` (`components/wordmark.tsx`), an SVG outline of "Cinebook" in Vadelma. Size it with its `height` prop, from `wordmarkHeight`. Don't add the Vadelma font file to the project: it's a commercial font and the repo is public.
+- `backdrop` holds the colors drawn on top of a movie's backdrop, the same in light and dark mode. Use them only there.
 - `signInProvider` holds the Apple and Google sign-in button colors, which those companies' branding rules set. Use them only on those buttons.

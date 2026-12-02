@@ -18,7 +18,8 @@ import {
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useMovieSearch } from "@/hooks/use-movies";
 import { useTheme } from "@/hooks/use-theme";
-import { type Movie, TmdbError } from "@/lib/tmdb";
+import { loadErrorMessage } from "@/lib/error-message";
+import type { Movie } from "@/lib/tmdb";
 
 // How long typing has to pause before searching.
 const SEARCH_DELAY_MS = 300;
@@ -48,7 +49,7 @@ export function MovieSearchResults({ title }: MovieSearchResultsProps) {
     return (
       <View style={styles.message}>
         <Text style={[styles.messageText, { color: theme.textMuted }]}>
-          {errorMessage(search.error)}
+          {loadErrorMessage(search.error, "movies")}
         </Text>
         <TextButton label="Try again" onPress={() => search.refetch()} />
       </View>
@@ -93,10 +94,12 @@ export function MovieSearchResults({ title }: MovieSearchResultsProps) {
       renderItem={({ item }) => <MovieRow movie={item} />}
       onEndReached={handleEndReached}
       onEndReachedThreshold={1}
-      // Each row fetches its runtime, so don't render far past the screen.
+      // Each row fetches its details, so don't render far past the screen.
       initialNumToRender={8}
       windowSize={5}
       keyboardDismissMode="on-drag"
+      // Otherwise the first tap on a row only closes the keyboard.
+      keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
       style={styles.list}
       contentContainerStyle={styles.listContent}
@@ -106,7 +109,7 @@ export function MovieSearchResults({ title }: MovieSearchResultsProps) {
         ) : search.isFetchNextPageError ? (
           <View style={styles.footer}>
             <Text style={[styles.messageText, { color: theme.textMuted }]}>
-              {errorMessage(search.error)}
+              {loadErrorMessage(search.error, "movies")}
             </Text>
             <TextButton
               label="Try again"
@@ -117,19 +120,6 @@ export function MovieSearchResults({ title }: MovieSearchResultsProps) {
       }
     />
   );
-}
-
-function errorMessage(error: Error | null): string {
-  // Only developers can fix the token, so only they're told about it.
-  if (__DEV__ && error instanceof TmdbError && error.isTokenProblem) {
-    return error.status === null
-      ? "There's no TMDB token. Add yours to .env.local, as the README explains, then reload."
-      : "TMDB rejected the token. Check that .env.local has your API Read Access Token, not the shorter API Key, then reload.";
-  }
-  if (error instanceof TmdbError) {
-    return "Couldn't load movies right now.";
-  }
-  return "Couldn't load movies. Check your connection.";
 }
 
 const styles = StyleSheet.create({

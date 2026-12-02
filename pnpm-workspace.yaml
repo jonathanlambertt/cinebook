@@ -6,7 +6,11 @@ nodeLinker: hoisted
 
 # unrs-resolver (pulled in by eslint-config-expo) needs its postinstall script to
 # fetch the platform-native resolver binary.
+#
+# The Supabase CLI gets its binary from a per-platform optional dependency, so
+# it needs no install script.
 allowBuilds:
+  supabase: false
   unrs-resolver: true
 
 # Expo's tooling pulls in react-dom as an auto-installed peer (the app doesn't

@@ -6,6 +6,7 @@ import {
   iconSize,
   iconStrokeWidth,
   posterAspectRatio,
+  type PosterSize,
   posterWidth,
   radius,
 } from "@/constants/theme";
@@ -15,19 +16,24 @@ import { posterUrl } from "@/lib/tmdb";
 type PosterProps = {
   /** Null shows a blank poster with a film icon. */
   posterPath: string | null;
+  /** Defaults to the size for lists. */
+  size?: PosterSize;
 };
 
 /**
  * A movie poster. Hidden from screen readers: always show it beside the movie's
  * title.
  */
-export function Poster({ posterPath }: PosterProps) {
+export function Poster({ posterPath, size = "sm" }: PosterProps) {
   const { theme } = useTheme();
 
   return (
     <View
       aria-hidden
-      style={[styles.poster, { backgroundColor: theme.poster }]}
+      style={[
+        styles.poster,
+        { width: posterWidth[size], backgroundColor: theme.poster },
+      ]}
     >
       {posterPath === null ? (
         <Film
@@ -45,7 +51,13 @@ export function Poster({ posterPath }: PosterProps) {
         />
       )}
       {/* Over the image, so it's drawn the same on iOS and Android. */}
-      <View style={[styles.border, { borderColor: theme.border }]} />
+      <View
+        style={[
+          styles.border,
+          // Large posters overlap a backdrop, so they need a clearer edge.
+          { borderColor: size === "lg" ? theme.borderStrong : theme.border },
+        ]}
+      />
     </View>
   );
 }
@@ -54,7 +66,6 @@ const styles = StyleSheet.create({
   poster: {
     alignItems: "center",
     justifyContent: "center",
-    width: posterWidth,
     aspectRatio: posterAspectRatio,
     borderRadius: radius.sm,
   },

@@ -1,0 +1,183 @@
+import { useLocalSearchParams } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { Backdrop } from "@/components/backdrop";
+import { BackdropBackButton } from "@/components/backdrop-back-button";
+import { TextButton } from "@/components/button";
+import { Poster } from "@/components/poster";
+import {
+  fontFamily,
+  fontSize,
+  lineHeight,
+  maxContentWidth,
+  posterOverlap,
+  spacing,
+} from "@/constants/theme";
+import { useMovieDetails } from "@/hooks/use-movies";
+import { useTheme } from "@/hooks/use-theme";
+import { loadErrorMessage } from "@/lib/error-message";
+import { formatYearAndRuntime } from "@/lib/format";
+import type { MovieDetails } from "@/lib/tmdb";
+
+const MAX_GENRES = 2;
+
+/**
+ * A movie's details, opened from a search result: its backdrop along the top,
+ * with the poster overlapping it.
+ */
+export default function MovieScreen() {
+  const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { id } = useLocalSearchParams<"/movie/[id]">();
+  const { data: movie, error, isError, refetch } = useMovieDetails(Number(id));
+
+  // The status bar is light over the backdrop, and follows the theme once the
+  // backdrop has scrolled out from behind it.
+  const [backdropHeight, setBackdropHeight] = useState(Infinity);
+  const [isPastBackdrop, setIsPastBackdrop] = useState(false);
+
+  const handleBackdropLayout = (event: LayoutChangeEvent) =>
+    setBackdropHeight(event.nativeEvent.layout.height);
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) =>
+    setIsPastBackdrop(
+      event.nativeEvent.contentOffset.y > backdropHeight - insets.top,
+    );
+
+  return (
+    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+      <StatusBar style={isPastBackdrop ? "auto" : "light"} />
+      {/* Before the content, so screen readers reach it first. */}
+      <BackdropBackButton />
+      <ScrollView
+        // Overscrolling would show a gap above the backdrop.
+        bounces={false}
+        overScrollMode="never"
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xl }}
+      >
+        <View onLayout={handleBackdropLayout}>
+          <Backdrop backdropPath={movie?.backdropPath ?? null} />
+        </View>
+        {movie ? (
+          <Details movie={movie} />
+        ) : isError ? (
+          <View style={styles.message}>
+            <Text style={[styles.messageText, { color: theme.textMuted }]}>
+              {loadErrorMessage(error, "this movie")}
+            </Text>
+            <TextButton label="Try again" onPress={() => refetch()} />
+          </View>
+        ) : (
+          <View style={styles.message}>
+            <ActivityIndicator color={theme.textMuted} />
+          </View>
+        )}
+      </ScrollView>
+    </View>
+  );
+}
+
+function Details({ movie }: { movie: MovieDetails }) {
+  const { theme } = useTheme();
+  const genres = movie.genres.slice(0, MAX_GENRES).join(", ");
+
+  return (
+    <View style={styles.content}>
+      <View style={styles.header}>
+        <View style={styles.poster}>
+          <Poster posterPath={movie.posterPath} size="lg" />
+        </View>
+        <View style={styles.heading}>
+          <Text
+            accessibilityRole="header"
+            style={[styles.title, { color: theme.text }]}
+          >
+            {movie.title}
+          </Text>
+          <Text style={[styles.info, { color: theme.textMuted }]}>
+            {formatYearAndRuntime(movie.releaseDate, movie.runtime)}
+          </Text>
+          {genres.length > 0 && (
+            <Text style={[styles.info, { color: theme.textSubtle }]}>
+              {genres}
+            </Text>
+          )}
+        </View>
+      </View>
+      <Text
+        style={[
+          styles.description,
+          { color: movie.description ? theme.text : theme.textMuted },
+        ]}
+      >
+        {movie.description ?? "No description available."}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
+  content: {
+    alignSelf: "center",
+    width: "100%",
+    // The side padding doesn't count toward the maximum width.
+    maxWidth: maxContentWidth + spacing.lg * 2,
+    paddingHorizontal: spacing.lg,
+    gap: spacing.lg,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.md,
+  },
+  poster: {
+    marginTop: -posterOverlap,
+  },
+  // Starts below the backdrop, so a long title grows down, not over the image.
+  heading: {
+    flex: 1,
+    paddingTop: spacing.xl,
+    gap: spacing.sm,
+  },
+  title: {
+    fontSize: fontSize.lg,
+    fontFamily: fontFamily.bold,
+  },
+  info: {
+    fontSize: fontSize.xs,
+    fontFamily: fontFamily.regular,
+  },
+  description: {
+    fontSize: fontSize.md,
+    fontFamily: fontFamily.regular,
+    lineHeight: lineHeight.md,
+  },
+  message: {
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: maxContentWidth,
+    padding: spacing.xl,
+    gap: spacing.sm,
+  },
+  messageText: {
+    fontSize: fontSize.md,
+    fontFamily: fontFamily.regular,
+    textAlign: "center",
+  },
+});

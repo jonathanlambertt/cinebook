@@ -1,6 +1,13 @@
-import { Pressable, StyleSheet, Text } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import {
+  disabledOpacity,
   fontFamily,
   fontSize,
   letterSpacing,
@@ -14,11 +21,23 @@ type ButtonProps = {
   onPress: () => void;
 };
 
+type PrimaryButtonProps = ButtonProps & {
+  /** Faded, and can't be pressed. */
+  disabled?: boolean;
+  /** Shows a spinner in place of the label, and can't be pressed. */
+  loading?: boolean;
+};
+
 /**
  * A full-width button in the brand accent, for the screen's main action. Until
  * the brand colors in the theme are chosen, it falls back to neutrals.
  */
-export function PrimaryButton({ label, onPress }: ButtonProps) {
+export function PrimaryButton({
+  label,
+  onPress,
+  disabled = false,
+  loading = false,
+}: PrimaryButtonProps) {
   const { theme } = useTheme();
   const background = theme.accent ?? theme.text;
   const backgroundPressed = theme.accentPressed ?? theme.textMuted;
@@ -27,13 +46,27 @@ export function PrimaryButton({ label, onPress }: ButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled, busy: loading }}
+      disabled={disabled || loading}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: pressed ? backgroundPressed : background },
+        disabled && styles.disabled,
       ]}
     >
-      <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
+      {/* The label stays, hidden, so the button keeps its size. */}
+      <Text
+        style={[styles.label, { color: labelColor }, loading && styles.hidden]}
+      >
+        {label}
+      </Text>
+      {loading && (
+        <View style={styles.spinner}>
+          <ActivityIndicator color={labelColor} />
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -97,6 +130,18 @@ const styles = StyleSheet.create({
   },
   outlined: {
     borderWidth: StyleSheet.hairlineWidth * 2,
+  },
+  disabled: {
+    opacity: disabledOpacity,
+  },
+  hidden: {
+    opacity: 0,
+  },
+  spinner: {
+    position: "absolute",
+    inset: 0,
+    alignItems: "center",
+    justifyContent: "center",
   },
   label: {
     fontSize: fontSize.md,

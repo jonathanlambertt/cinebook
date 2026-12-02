@@ -1,20 +1,14 @@
 /**
- * The TMDB API. Every TMDB request goes through this file, so it's the only one
- * to change when requests move behind a server.
- *
- * The token is built into the app, where it can be read out of a released copy.
- * Move it behind a server before release.
+ * Movie data from TMDB. Every TMDB request goes through this file, to the tmdb
+ * edge function (`supabase/functions/tmdb`), which holds the TMDB token so the
+ * app doesn't. Only signed-in users can call it.
  */
 
-// Expo only fills this in when it's written out exactly like this.
-const accessToken = process.env.EXPO_PUBLIC_TMDB_READ_ACCESS_TOKEN;
+import { FunctionsHttpError, FunctionsRelayError } from "@supabase/supabase-js";
 
-const API_URL = "https://api.themoviedb.org/3";
+import { supabase } from "@/lib/supabase";
+
 const IMAGE_URL = "https://image.tmdb.org/t/p";
-const LANGUAGE = "en-US";
-
-/** TMDB rejects pages past this one. */
-const MAX_PAGE = 500;
 
 export type Movie = {
   id: number;
@@ -25,74 +19,132 @@ export type Movie = {
   releaseDate: string | null;
 };
 
+export type MovieDetails = Movie & {
+  /** For `backdropUrl`. Null when TMDB has no backdrop. */
+  backdropPath: string | null;
+  /** In minutes. Null when unknown. */
+  runtime: number | null;
+  /** Genre names, in TMDB's order. */
+  genres: string[];
+  /** Null when TMDB has no description. */
+  description: string | null;
+};
+
 export type MoviePage = {
   movies: Movie[];
   /** Null on the last page. */
   nextPage: number | null;
 };
 
-/** TMDB answered with an error, or there's no token to ask it with. */
-export class TmdbError extends Error {
-  /** The HTTP status. Null when the token is missing, so nothing was sent. */
-  readonly status: number | null;
+/** The `code` the edge function sends with each of its errors. */
+const PROXY_ERROR_CODES = [
+  "not_configured",
+  "tmdb",
+  "bad_request",
+  "unknown_route",
+  "method_not_allowed",
+  "cache_failed",
+  "internal",
+] as const;
 
-  constructor(status: number | null) {
+type ProxyErrorCode = (typeof PROXY_ERROR_CODES)[number];
+
+function isProxyErrorCode(value: unknown): value is ProxyErrorCode {
+  return PROXY_ERROR_CODES.some((code) => code === value);
+}
+
+/** The edge function, or the platform in front of it, answered with an error. */
+export class TmdbError extends Error {
+  /** The HTTP status. */
+  readonly status: number;
+  /**
+   * What the edge function says went wrong. Null when the error came from the
+   * platform instead, e.g. the function isn't deployed or the session expired.
+   */
+  readonly code: ProxyErrorCode | null;
+
+  constructor(status: number, code: ProxyErrorCode | null) {
     super(
-      status === null
-        ? "EXPO_PUBLIC_TMDB_READ_ACCESS_TOKEN is not set"
-        : `TMDB responded with status ${status}`,
+      code === null
+        ? `The tmdb function couldn't be reached (status ${status})`
+        : `The tmdb function responded with status ${status} (${code})`,
     );
     this.name = "TmdbError";
     this.status = status;
+    this.code = code;
   }
 
-  /** The token is missing, or TMDB rejected it. */
-  get isTokenProblem() {
-    return this.status === null || this.status === 401;
+  /**
+   * The backend isn't set up: the function isn't deployed, or it has no
+   * working TMDB token. Only a developer can fix these.
+   */
+  get isSetupProblem() {
+    return (
+      this.code === "not_configured" ||
+      (this.code === null && this.status === 404)
+    );
   }
 
-  /** The same request could succeed later: rate limited, or TMDB is down. */
+  /** The same request could succeed later: rate limited, or a server is down. */
   get isTemporary() {
-    return this.status !== null && (this.status === 429 || this.status >= 500);
+    return (
+      !this.isSetupProblem && (this.status === 429 || this.status >= 500)
+    );
   }
 }
 
-async function request<T>(
-  path: string,
-  params: Record<string, string | number | boolean>,
-  signal: AbortSignal,
-): Promise<T> {
-  if (!accessToken) {
-    throw new TmdbError(null);
+/** The error's `code`, when the edge function sent one. */
+async function readProxyErrorCode(
+  response: Response,
+): Promise<ProxyErrorCode | null> {
+  try {
+    const body: unknown = await response.json();
+    const code =
+      typeof body === "object" && body !== null && "code" in body
+        ? body.code
+        : null;
+    return isProxyErrorCode(code) ? code : null;
+  } catch {
+    return null;
   }
+}
 
-  const query = Object.entries(params)
-    .map(([name, value]) => `${name}=${encodeURIComponent(value)}`)
-    .join("&");
-  const response = await fetch(`${API_URL}${path}?${query}`, {
-    headers: {
-      Accept: "application/json",
-      Authorization: `Bearer ${accessToken}`,
-    },
+/** A GET to the edge function. `path` goes after /tmdb/, query string included. */
+async function request<T>(path: string, signal: AbortSignal): Promise<T> {
+  const { data, error } = await supabase.functions.invoke<T>(`tmdb/${path}`, {
+    method: "GET",
     signal,
   });
 
-  if (!response.ok) {
-    throw new TmdbError(response.status);
+  if (error instanceof FunctionsHttpError) {
+    const response: Response = error.context;
+    throw new TmdbError(response.status, await readProxyErrorCode(response));
   }
-  return (await response.json()) as T;
+  if (error instanceof FunctionsRelayError) {
+    const response: Response = error.context;
+    throw new TmdbError(response.status, null);
+  }
+  if (error) {
+    // A network failure, or the request was cancelled: not a TmdbError, so
+    // it's retried and shown as a connection problem.
+    throw error;
+  }
+  return data as T;
 }
 
-// Only the fields the app uses.
+// The edge function's responses.
 type SearchResponse = {
   page: number;
-  total_pages: number;
-  results: {
-    id: number;
-    title: string;
-    poster_path: string | null;
-    release_date?: string; // empty when unknown
-  }[];
+  /** Capped at the last page TMDB serves. */
+  totalPages: number;
+  results: Movie[];
+};
+
+type DetailsResponse = Movie & {
+  backdropPath: string | null;
+  runtime: number | null;
+  genres: string[];
+  overview: string | null;
 };
 
 /** One page of movies matching a title, best matches first. */
@@ -102,44 +154,35 @@ export async function searchMovies(
   signal: AbortSignal,
 ): Promise<MoviePage> {
   const response = await request<SearchResponse>(
-    "/search/movie",
-    { query, page, include_adult: false, language: LANGUAGE },
+    `search?query=${encodeURIComponent(query)}&page=${page}`,
     signal,
   );
-  const lastPage = Math.min(response.total_pages, MAX_PAGE);
 
   return {
-    movies: response.results.map((movie) => ({
-      id: movie.id,
-      title: movie.title,
-      posterPath: movie.poster_path,
-      releaseDate: movie.release_date || null,
-    })),
-    nextPage: response.page < lastPage ? response.page + 1 : null,
+    movies: response.results,
+    nextPage: response.page < response.totalPages ? response.page + 1 : null,
   };
 }
 
-type DetailsResponse = {
-  runtime: number | null; // 0 when unknown
-};
-
-/**
- * A movie's runtime in minutes, or null when unknown. Search results don't
- * include it, so it takes a request per movie.
- */
-export async function getMovieRuntime(
+/** A movie with the details that search results don't include. */
+export async function getMovieDetails(
   id: number,
   signal: AbortSignal,
-): Promise<number | null> {
-  const { runtime } = await request<DetailsResponse>(
-    `/movie/${id}`,
-    { language: LANGUAGE },
+): Promise<MovieDetails> {
+  const { overview, ...movie } = await request<DetailsResponse>(
+    `movie/${id}`,
     signal,
   );
-  return runtime || null;
+
+  return { ...movie, description: overview };
 }
 
-/** A poster image's URL, 342px wide: sharp at the theme's `posterWidth`. */
+/** A poster image's URL, 342px wide: sharp at each of the theme's `posterWidth`s. */
 export function posterUrl(posterPath: string): string {
   return `${IMAGE_URL}/w342${posterPath}`;
+}
+
+/** A backdrop image's URL, 1280px wide: sharp across a phone's screen. */
+export function backdropUrl(backdropPath: string): string {
+  return `${IMAGE_URL}/w1280${backdropPath}`;
 }

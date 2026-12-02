@@ -7,3 +7,15 @@ export function formatRuntime(totalMinutes: number): string {
   if (minutes === 0) return `${hours}h`;
   return `${hours}h ${minutes}m`;
 }
+
+/**
+ * A movie's release year and runtime, as "2010 · 2h 28m". The runtime is left
+ * out when it's unknown.
+ */
+export function formatYearAndRuntime(
+  releaseDate: string | null,
+  runtime: number | null | undefined,
+): string {
+  const year = releaseDate?.slice(0, 4) ?? "Release date unknown";
+  return runtime ? `${year} · ${formatRuntime(runtime)}` : year;
+}

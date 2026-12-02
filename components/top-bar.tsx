@@ -1,25 +1,15 @@
-import { router } from "expo-router";
 import ArrowLeft from "lucide-react-native/icons/arrow-left";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { iconSize, maxContentWidth, radius, spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { goBack } from "@/lib/go-back";
 
 /**
- * The top of a screen that hides the native header: a back button. It goes
- * to the landing screen when there's nothing to go back to (e.g. the screen
- * was opened from a deep link).
+ * The top of a screen that hides the native header: a back button.
  */
 export function TopBar() {
   const { theme } = useTheme();
-
-  const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace("/");
-    }
-  };
 
   return (
     <View style={styles.bar}>
@@ -27,7 +17,7 @@ export function TopBar() {
         accessibilityRole="button"
         accessibilityLabel="Back"
         hitSlop={spacing.sm}
-        onPress={handleBack}
+        onPress={goBack}
         style={({ pressed }) => [
           styles.button,
           pressed && { backgroundColor: theme.surface },

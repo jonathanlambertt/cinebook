@@ -14,17 +14,11 @@ import { useTheme } from "@/hooks/use-theme";
 
 /**
  * The first screen: the wordmark and tagline, with the buttons along the bottom
- * within reach of a thumb. "What is Cinebook?" opens the About slides.
- *
- * Accounts aren't built, so Get started goes straight to Home and Sign in does
- * nothing yet.
+ * within reach of a thumb. Get started opens sign-up, Sign in opens sign-in, and
+ * "What is Cinebook?" opens the About slides. Only shown when signed out.
  */
 export default function LandingScreen() {
   const { theme } = useTheme();
-
-  // Replaces the landing screen, so Back from Home doesn't return to it.
-  const handleGetStarted = () => router.replace("/home");
-  const handleSignIn = () => {};
 
   return (
     <SafeAreaView
@@ -39,8 +33,14 @@ export default function LandingScreen() {
         </View>
 
         <View style={styles.actions}>
-          <PrimaryButton label="Get started" onPress={handleGetStarted} />
-          <SecondaryButton label="Sign in" onPress={handleSignIn} />
+          <PrimaryButton
+            label="Get started"
+            onPress={() => router.push("/sign-up")}
+          />
+          <SecondaryButton
+            label="Sign in"
+            onPress={() => router.push("/sign-in")}
+          />
           <TextButton
             label="What is Cinebook?"
             onPress={() => router.push("/about")}

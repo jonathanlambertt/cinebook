@@ -6,7 +6,7 @@ import {
 } from "@tanstack/react-query";
 
 import {
-  getMovieRuntime,
+  getMovieDetails,
   type Movie,
   type MoviePage,
   searchMovies,
@@ -42,12 +42,15 @@ export function useMovieSearch(title: string) {
   });
 }
 
-/** A movie's runtime in minutes, or null when unknown. */
-export function useMovieRuntime(id: number) {
+/**
+ * A movie and its details. Search result rows use this too, so the movie screen
+ * usually opens with its details already loaded.
+ */
+export function useMovieDetails(id: number) {
   return useQuery({
-    queryKey: ["tmdb", "runtime", id],
-    queryFn: ({ signal }) => getMovieRuntime(id, signal),
-    // Runtimes hardly ever change, so fetch each one once per session.
+    queryKey: ["tmdb", "movie", id],
+    queryFn: ({ signal }) => getMovieDetails(id, signal),
+    // Details hardly ever change, so fetch each movie's once per session.
     staleTime: Infinity,
     gcTime: 60 * MINUTE,
   });

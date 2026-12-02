@@ -1,10 +1,11 @@
-import { StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Poster } from "@/components/poster";
-import { fontFamily, fontSize, spacing } from "@/constants/theme";
-import { useMovieRuntime } from "@/hooks/use-movies";
+import { fontFamily, fontSize, radius, spacing } from "@/constants/theme";
+import { useMovieDetails } from "@/hooks/use-movies";
 import { useTheme } from "@/hooks/use-theme";
-import { formatRuntime } from "@/lib/format";
+import { formatYearAndRuntime } from "@/lib/format";
 import type { Movie } from "@/lib/tmdb";
 
 type MovieRowProps = {
@@ -12,33 +13,39 @@ type MovieRowProps = {
 };
 
 /**
- * A movie in a list: poster, title, release year and runtime. The runtime is
- * fetched when the row appears, and left out when it's unknown or fails to load.
+ * A movie in a list: poster, title, release year and runtime. Tapping it opens
+ * the movie's screen. The runtime is fetched when the row appears, and left out
+ * when it's unknown or fails to load.
  */
 export function MovieRow({ movie }: MovieRowProps) {
   const { theme } = useTheme();
-  const { data: runtime } = useMovieRuntime(movie.id);
+  const { data: details } = useMovieDetails(movie.id);
 
-  const releaseYear = movie.releaseDate?.slice(0, 4);
-  const details = [
-    releaseYear ?? "Release date unknown",
-    runtime && formatRuntime(runtime),
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const handlePress = () => {
+    // So the search bar doesn't keep focus behind the movie's screen.
+    Keyboard.dismiss();
+    router.push({ pathname: "/movie/[id]", params: { id: movie.id } });
+  };
 
   return (
-    <View accessible style={styles.row}>
+    <Pressable
+      accessibilityRole="button"
+      onPress={handlePress}
+      style={({ pressed }) => [
+        styles.row,
+        pressed && { backgroundColor: theme.surface },
+      ]}
+    >
       <Poster posterPath={movie.posterPath} />
       <View style={styles.text}>
         <Text numberOfLines={2} style={[styles.title, { color: theme.text }]}>
           {movie.title}
         </Text>
         <Text style={[styles.details, { color: theme.textMuted }]}>
-          {details}
+          {formatYearAndRuntime(movie.releaseDate, details?.runtime)}
         </Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -46,7 +53,11 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: spacing.sm,
+    padding: spacing.sm,
+    // Keeps the poster lined up with the search bar, with the pressed background
+    // reaching past it.
+    marginHorizontal: -spacing.sm,
+    borderRadius: radius.md,
     gap: spacing.lg,
   },
   text: {

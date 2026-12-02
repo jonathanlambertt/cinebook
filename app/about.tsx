@@ -64,10 +64,8 @@ const LAST_PAGE = SLIDES.length - 1;
 
 /**
  * What Cinebook is, opened from "What is Cinebook?" on the landing screen:
- * slides to swipe or tap through.
- *
- * Account creation isn't built, so "Get started" on the last slide goes
- * straight to Home.
+ * slides to swipe or tap through. "Get started" on the last slide opens
+ * sign-up.
  */
 export default function AboutScreen() {
   const { theme } = useTheme();
@@ -105,14 +103,8 @@ export default function AboutScreen() {
   const goToPage = (target: number) =>
     pagerRef.current?.scrollTo({ x: target * pageWidth, animated: true });
 
-  // Close back to the landing screen, then replace it, so Back from Home doesn't
-  // return to either.
-  const handleGetStarted = () => {
-    if (router.canDismiss()) {
-      router.dismissAll();
-    }
-    router.replace("/home");
-  };
+  // Replaces the slides, so Back from sign-up returns to the landing screen.
+  const handleGetStarted = () => router.replace("/sign-up");
 
   return (
     <SafeAreaView
