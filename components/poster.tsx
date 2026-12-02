@@ -16,23 +16,30 @@ import { posterUrl } from "@/lib/tmdb";
 type PosterProps = {
   /** Null shows a blank poster with a film icon. */
   posterPath: string | null;
-  /** Defaults to the size for lists. */
-  size?: PosterSize;
+  /**
+   * Defaults to the size for lists. "fill" takes the width of its container,
+   * e.g. a column of a grid.
+   */
+  size?: PosterSize | "fill";
 };
 
 /**
  * A movie poster. Hidden from screen readers: always show it beside the movie's
- * title.
+ * title, or give whatever contains it the title as its label.
  */
 export function Poster({ posterPath, size = "sm" }: PosterProps) {
   const { theme } = useTheme();
+  const fill = size === "fill";
 
   return (
     <View
       aria-hidden
       style={[
         styles.poster,
-        { width: posterWidth[size], backgroundColor: theme.poster },
+        {
+          width: fill ? "100%" : posterWidth[size],
+          backgroundColor: theme.poster,
+        },
       ]}
     >
       {posterPath === null ? (
@@ -43,7 +50,8 @@ export function Poster({ posterPath, size = "sm" }: PosterProps) {
         />
       ) : (
         <Image
-          source={posterUrl(posterPath)}
+          // A grid column can be wider than any of the fixed sizes.
+          source={posterUrl(posterPath, fill)}
           contentFit="cover"
           // Keeps posters from blinking as rows scroll out of view and back.
           cachePolicy="memory-disk"

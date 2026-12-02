@@ -174,16 +174,27 @@ export const wordmarkHeight = {
 /** How faded a disabled control is. */
 export const disabledOpacity = 0.4;
 
+/** How faded a pressed poster is. */
+export const pressedOpacity = 0.7;
+
 /** Maximum content width so the layout stays readable on tablets. */
 export const maxContentWidth = 420;
 
-/** Movie poster widths. */
+/** Movie poster widths. Grids size theirs to fit their columns instead. */
 export const posterWidth = {
   sm: 80, // lists
   lg: 84, // the movie screen
 } as const;
 
 export type PosterSize = keyof typeof posterWidth;
+
+/** Grids of posters: how many columns, and the gap between posters. */
+export const posterGrid = {
+  lg: { columns: 3, gap: spacing.md }, // Home's popular movies
+  sm: { columns: 4, gap: spacing.sm }, // the watchlist
+} as const;
+
+export type PosterGridSize = keyof typeof posterGrid;
 
 /** Posters are always 2:3. */
 export const posterAspectRatio = 2 / 3;

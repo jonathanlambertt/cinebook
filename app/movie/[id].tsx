@@ -17,6 +17,7 @@ import { Backdrop } from "@/components/backdrop";
 import { BackdropBackButton } from "@/components/backdrop-back-button";
 import { TextButton } from "@/components/button";
 import { Poster } from "@/components/poster";
+import { WatchlistButton } from "@/components/watchlist-button";
 import {
   fontFamily,
   fontSize,
@@ -34,8 +35,8 @@ import type { MovieDetails } from "@/lib/tmdb";
 const MAX_GENRES = 2;
 
 /**
- * A movie's details, opened from a search result: its backdrop along the top,
- * with the poster overlapping it.
+ * A movie's details, opened from a search result or a poster grid: its backdrop
+ * along the top, with the poster overlapping it, and a watchlist button.
  */
 export default function MovieScreen() {
   const { theme } = useTheme();
@@ -117,6 +118,7 @@ function Details({ movie }: { movie: MovieDetails }) {
           )}
         </View>
       </View>
+      <WatchlistButton movie={movie} />
       <Text
         style={[
           styles.description,

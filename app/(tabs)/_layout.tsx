@@ -1,4 +1,5 @@
 import { Tabs } from "expo-router/js-tabs";
+import Bookmark from "lucide-react-native/icons/bookmark";
 import House from "lucide-react-native/icons/house";
 import User from "lucide-react-native/icons/user";
 import { StyleSheet, Text } from "react-native";
@@ -39,6 +40,15 @@ export default function TabsLayout() {
         options={{
           title: "Home",
           tabBarIcon: ({ color }) => <House color={color} size={iconSize.lg} />,
+        }}
+      />
+      <Tabs.Screen
+        name="watchlist"
+        options={{
+          title: "Watchlist",
+          tabBarIcon: ({ color }) => (
+            <Bookmark color={color} size={iconSize.lg} />
+          ),
         }}
       />
       <Tabs.Screen

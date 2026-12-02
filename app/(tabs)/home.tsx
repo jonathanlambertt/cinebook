@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { MovieSearchResults } from "@/components/movie-search-results";
+import { PopularMovies } from "@/components/popular-movies";
 import { SearchBar } from "@/components/search-bar";
 import { Wordmark } from "@/components/wordmark";
 import { maxContentWidth, spacing, wordmarkHeight } from "@/constants/theme";
@@ -10,7 +11,8 @@ import { useTheme } from "@/hooks/use-theme";
 
 /**
  * The first screen after signing in or signing up: the wordmark with a search
- * bar below it, and the movies found as you type. Empty until then.
+ * bar below it, and the movies found as you type. Until then, this week's
+ * popular movies.
  */
 export default function HomeScreen() {
   const { theme } = useTheme();
@@ -33,7 +35,11 @@ export default function HomeScreen() {
           onChangeText={setQuery}
         />
       </View>
-      {title.length > 0 && <MovieSearchResults title={title} />}
+      {title.length > 0 ? (
+        <MovieSearchResults title={title} />
+      ) : (
+        <PopularMovies />
+      )}
     </SafeAreaView>
   );
 }

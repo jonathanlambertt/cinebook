@@ -7,6 +7,7 @@ import {
 
 import {
   getMovieDetails,
+  getTrendingMovies,
   type Movie,
   type MoviePage,
   searchMovies,
@@ -53,5 +54,15 @@ export function useMovieDetails(id: number) {
     // Details hardly ever change, so fetch each movie's once per session.
     staleTime: Infinity,
     gcTime: 60 * MINUTE,
+  });
+}
+
+/** This week's most popular movies. */
+export function useTrendingMovies() {
+  return useQuery({
+    queryKey: ["tmdb", "trending"],
+    queryFn: ({ signal }) => getTrendingMovies(signal),
+    // TMDB updates its trending list about once a day.
+    staleTime: 60 * MINUTE,
   });
 }

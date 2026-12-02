@@ -1,0 +1,83 @@
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+
+import { TextButton } from "@/components/button";
+import { PosterGrid } from "@/components/poster-grid";
+import {
+  fontFamily,
+  fontSize,
+  maxContentWidth,
+  posterGrid,
+  spacing,
+} from "@/constants/theme";
+import { useTrendingMovies } from "@/hooks/use-movies";
+import { useTheme } from "@/hooks/use-theme";
+import { loadErrorMessage } from "@/lib/error-message";
+import type { Movie } from "@/lib/tmdb";
+
+const { columns } = posterGrid.lg;
+
+/**
+ * TMDB sends 20 movies. Only whole rows are shown, so the grid doesn't end on a
+ * half-empty one.
+ */
+function wholeRows(movies: Movie[]): Movie[] {
+  return movies.slice(0, movies.length - (movies.length % columns));
+}
+
+/**
+ * This week's most popular movies, as a grid of posters under a heading.
+ * Tapping a poster opens the movie's screen.
+ */
+export function PopularMovies() {
+  const { theme } = useTheme();
+  const trending = useTrendingMovies();
+
+  return (
+    <PosterGrid
+      size="lg"
+      movies={trending.data ? wholeRows(trending.data) : []}
+      header={
+        <Text
+          accessibilityRole="header"
+          style={[styles.heading, { color: theme.text }]}
+        >
+          Popular this week
+        </Text>
+      }
+      empty={
+        trending.isError ? (
+          <View style={styles.message}>
+            <Text style={[styles.messageText, { color: theme.textMuted }]}>
+              {loadErrorMessage(trending.error, "popular movies")}
+            </Text>
+            <TextButton label="Try again" onPress={() => trending.refetch()} />
+          </View>
+        ) : trending.isPending ? (
+          <View style={styles.message}>
+            <ActivityIndicator color={theme.textMuted} />
+          </View>
+        ) : undefined
+      }
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  heading: {
+    marginBottom: spacing.md,
+    fontSize: fontSize.lg,
+    fontFamily: fontFamily.bold,
+  },
+  message: {
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: maxContentWidth,
+    padding: spacing.xl,
+    gap: spacing.sm,
+  },
+  messageText: {
+    fontSize: fontSize.md,
+    fontFamily: fontFamily.regular,
+    textAlign: "center",
+  },
+});

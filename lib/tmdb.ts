@@ -109,8 +109,11 @@ async function readProxyErrorCode(
   }
 }
 
-/** A GET to the edge function. `path` goes after /tmdb/, query string included. */
-async function request<T>(path: string, signal: AbortSignal): Promise<T> {
+/**
+ * A GET to the edge function. `path` goes after /tmdb/, query string included.
+ * Queries pass their `signal`; mutations, which can't be cancelled, don't.
+ */
+async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
   const { data, error } = await supabase.functions.invoke<T>(`tmdb/${path}`, {
     method: "GET",
     signal,
@@ -133,6 +136,7 @@ async function request<T>(path: string, signal: AbortSignal): Promise<T> {
 }
 
 // The edge function's responses.
+/** Search results, and trending movies. */
 type SearchResponse = {
   page: number;
   /** Capped at the last page TMDB serves. */
@@ -177,9 +181,26 @@ export async function getMovieDetails(
   return { ...movie, description: overview };
 }
 
-/** A poster image's URL, 342px wide: sharp at each of the theme's `posterWidth`s. */
-export function posterUrl(posterPath: string): string {
-  return `${IMAGE_URL}/w342${posterPath}`;
+/**
+ * Saves a movie to the shared `films` cache, which only the edge function can
+ * write. Rows that point at a film, such as a watchlist entry, need it first.
+ */
+export async function cacheMovie(id: number): Promise<void> {
+  await request<DetailsResponse>(`movie/${id}?cache=true`);
+}
+
+/** This week's most popular movies on TMDB, most popular first. */
+export async function getTrendingMovies(signal: AbortSignal): Promise<Movie[]> {
+  const response = await request<SearchResponse>("trending", signal);
+  return response.results;
+}
+
+/**
+ * A poster image's URL: 342px wide, sharp at each of the theme's `posterWidth`s,
+ * or 500px for posters that fill a column of a grid.
+ */
+export function posterUrl(posterPath: string, large = false): string {
+  return `${IMAGE_URL}/${large ? "w500" : "w342"}${posterPath}`;
 }
 
 /** A backdrop image's URL, 1280px wide: sharp across a phone's screen. */
