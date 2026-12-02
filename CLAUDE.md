@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Cinebook is a social movie logging app for **iOS and Android**, built on Expo SDK 58 + Expo Router + strict TypeScript. So far it has the landing screen (`app/index.tsx`), the About slides (`app/about.tsx`, opened from "What is Cinebook?") and the tab bar (`app/(tabs)/`) with three tabs: Home, which shows a 3-column poster grid of this week's popular movies until you search for movies as you type; Watchlist, a 4-column poster grid of the movies you've saved; and Profile, which only has Sign out for now. Tapping a poster or a search result opens the movie screen (`app/movie/[id].tsx`), which covers the tab bar and has the button that adds the movie to your watchlist or removes it. Accounts are email and password: Get started opens sign-up (`app/sign-up.tsx`) and Sign in opens sign-in (`app/sign-in.tsx`). Email confirmation is off in the Supabase project for now, so signing up signs you straight in.
+Cinebook is a social movie logging app for **iOS and Android**, built on Expo SDK 58 + Expo Router + strict TypeScript. So far it has the landing screen (`app/index.tsx`), the About slides (`app/about.tsx`, opened from "What is Cinebook?") and the tab bar (`app/(tabs)/`) with three tabs: Home, which shows a 3-column poster grid of this week's popular movies until you search for movies as you type; Watchlist, a 4-column poster grid of the movies you've saved; and Profile, which only has Sign out for now. Tapping a poster or a search result opens the movie screen (`app/movie/[id].tsx`), which covers the tab bar. Above the description it has "Rate this movie" (or "Your rating 8/10" once rated), which opens the rate screen (`app/rate/[id].tsx`), a modal with the rating scrubber; below the description, the button that adds the movie to your watchlist or removes it. Accounts are email and password: Get started opens sign-up (`app/sign-up.tsx`) and Sign in opens sign-in (`app/sign-in.tsx`). Email confirmation is off in the Supabase project for now, so signing up signs you straight in.
 
 Not decided yet (don't treat these as settled): brand color, app icon and splash image, and the bundle ID / Android package.
 
@@ -39,7 +39,8 @@ iOS and Android only. Web is not a target: don't add `react-native-web`/`react-d
 
 - Routes live in `app/` at the repo root. `app/_layout.tsx` splits them with `Stack.Protected`: the landing, About, sign-in and sign-up screens for signed-out people, everything else for signed-in ones. Add each new screen to one of the two guards. Signing in or out moves to the right screen by itself, so don't navigate after it. Screens behind the tab bar go in `app/(tabs)/`, whose layout imports `Tabs` from `expo-router/js-tabs` (the `expo-router` export is deprecated). Non-route code goes in top-level `components/`, `constants/`, `hooks/`, etc. The `@/*` alias maps to the repo root.
 - `pnpm-workspace.yaml` must keep `nodeLinker: hoisted` — pnpm's symlinked layout breaks Metro and native module resolution. pnpm 11 reads settings only from that file.
-- `app.json` enables the `typedRoutes` and `reactCompiler` experiments.
+- `app.json` enables the `typedRoutes` and `reactCompiler` experiments. The route types in `.expo/types/router.d.ts` are written by the dev server, so start it once after adding a route, or `pnpm typecheck` rejects links to it.
+- Gestures use `react-native-gesture-handler` v3's hooks (`usePanGesture`, not the deprecated `Gesture.Pan()`), inside the `GestureHandlerRootView` in `app/_layout.tsx`. Animations use `react-native-reanimated` v4: read and write shared values with `.get()` and `.set()`, which the React Compiler needs.
 
 ## Data
 
@@ -50,6 +51,7 @@ iOS and Android only. Web is not a target: don't add `react-native-web`/`react-d
 - The edge function is Deno code: `tsc` and ESLint skip `supabase/functions`.
 - TMDB search results have no runtime, so each `MovieRow` fetches its movie's details with `useMovieDetails`. The movie screen uses the same query, so it usually opens already loaded. TMDB allows about 40 requests a second.
 - Show posters with `Poster` (`components/poster.tsx`) and backdrops with `Backdrop` (`components/backdrop.tsx`), which use `expo-image`.
+- Ratings and the watchlist point at a `films` row, so saving one first calls `cacheMovie` (`lib/tmdb.ts`) to have the edge function write it. A rating is one row per user and movie in `ratings`, from 1 to 10, saved with an upsert.
 
 ## Styling and theming
 
@@ -62,3 +64,4 @@ iOS and Android only. Web is not a target: don't add `react-native-web`/`react-d
 - Show the wordmark with `Wordmark` (`components/wordmark.tsx`), an SVG outline of "Cinebook" in Vadelma. Size it with its `height` prop, from `wordmarkHeight`. Don't add the Vadelma font file to the project: it's a commercial font and the repo is public.
 - `backdrop` holds the colors drawn on top of a movie's backdrop, the same in light and dark mode. Use them only there.
 - `signInProvider` holds the Apple and Google sign-in button colors, which those companies' branding rules set. Use them only on those buttons.
+- `ratingRamp` holds the rating colors, red at 1 to teal at 10. Get a rating's color with `ratingColor` (`lib/rating-scale.ts`), and use them only for ratings, never for buttons or links.

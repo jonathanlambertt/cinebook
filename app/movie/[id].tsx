@@ -17,6 +17,7 @@ import { Backdrop } from "@/components/backdrop";
 import { BackdropBackButton } from "@/components/backdrop-back-button";
 import { TextButton } from "@/components/button";
 import { Poster } from "@/components/poster";
+import { RatingButton } from "@/components/rating-button";
 import { WatchlistButton } from "@/components/watchlist-button";
 import {
   fontFamily,
@@ -36,7 +37,8 @@ const MAX_GENRES = 2;
 
 /**
  * A movie's details, opened from a search result or a poster grid: its backdrop
- * along the top, with the poster overlapping it, and a watchlist button.
+ * along the top, with the poster overlapping it. Has buttons to rate the movie,
+ * above its description, and to add it to the watchlist, below.
  */
 export default function MovieScreen() {
   const { theme } = useTheme();
@@ -118,7 +120,7 @@ function Details({ movie }: { movie: MovieDetails }) {
           )}
         </View>
       </View>
-      <WatchlistButton movie={movie} />
+      <RatingButton movieId={movie.id} />
       <Text
         style={[
           styles.description,
@@ -127,6 +129,7 @@ function Details({ movie }: { movie: MovieDetails }) {
       >
         {movie.description ?? "No description available."}
       </Text>
+      <WatchlistButton movie={movie} />
     </View>
   );
 }

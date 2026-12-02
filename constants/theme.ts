@@ -106,6 +106,33 @@ export const backdrop = {
 export type ColorSchemeName = keyof typeof colors;
 export type ThemeColors = (typeof colors)[ColorSchemeName];
 
+/** A rating from 1 to 10, and its color as [red, green, blue]. */
+export type RatingStop = readonly [
+  rating: number,
+  rgb: readonly [number, number, number],
+];
+
+/**
+ * Rating colors, red through amber and green to teal. Ratings between two
+ * stops blend them (`ratingColor` in lib/rating-scale.ts). Light mode's are
+ * darker, for contrast on a light background. Use them only for ratings, never
+ * for buttons or links.
+ */
+export const ratingRamp: Record<ColorSchemeName, readonly RatingStop[]> = {
+  light: [
+    [1, [220, 38, 38]],
+    [5, [217, 119, 6]],
+    [8, [22, 163, 74]],
+    [10, [5, 150, 105]],
+  ],
+  dark: [
+    [1, [229, 72, 77]],
+    [5, [245, 165, 36]],
+    [8, [70, 193, 126]],
+    [10, [52, 199, 149]],
+  ],
+};
+
 /** 4px base scale. */
 export const spacing = {
   xs: 4,
@@ -204,6 +231,26 @@ export const posterOverlap = 42;
 
 /** Backdrops are always 16:9. */
 export const backdropAspectRatio = 16 / 9;
+
+/** The rating scrubber: its big number, and the ticks along its ruler. */
+export const ratingScrubber = {
+  numberSize: 76,
+  tickWidth: 3,
+  tickHeight: 16,
+  tickRadius: 2,
+  tickColumnWidth: 20, // each tick and its number
+} as const;
+
+/**
+ * How the rating scrubber's number pulses at each new rating: up to `scale`
+ * over `duration` ms, then springs back. Skipped when reduce motion is on.
+ */
+export const ratingPulse = {
+  scale: 1.03,
+  duration: 70,
+  damping: 18,
+  stiffness: 200,
+} as const;
 
 /** Lucide icon sizes. */
 export const iconSize = {
