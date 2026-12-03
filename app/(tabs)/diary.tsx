@@ -81,12 +81,6 @@ export default function DiaryScreen() {
             >
               {section.title}
             </Text>
-            <Text
-              accessibilityLabel={`${section.data.length} movies`}
-              style={[styles.monthCount, { color: theme.textSubtle }]}
-            >
-              {section.data.length}
-            </Text>
           </View>
         )}
         // Only between rows of the same month.
@@ -139,24 +133,14 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   month: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    gap: spacing.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
   monthTitle: {
-    flexShrink: 1,
     fontSize: fontSize.xs,
     fontFamily: fontFamily.semibold,
     letterSpacing: letterSpacing.caps,
     textTransform: "uppercase",
-  },
-  monthCount: {
-    fontSize: fontSize.xs,
-    fontFamily: fontFamily.regular,
-    fontVariant: ["tabular-nums"],
   },
   divider: {
     height: StyleSheet.hairlineWidth,

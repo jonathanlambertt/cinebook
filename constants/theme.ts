@@ -211,7 +211,7 @@ export const maxContentWidth = 420;
 
 /** Movie poster widths. Grids size theirs to fit their columns instead. */
 export const posterWidth = {
-  xs: 36, // the diary
+  xs: 44, // the diary
   sm: 80, // lists
   lg: 84, // the movie screen
 } as const;
