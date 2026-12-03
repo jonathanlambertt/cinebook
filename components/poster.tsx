@@ -45,7 +45,8 @@ export function Poster({ posterPath, size = "sm" }: PosterProps) {
       {posterPath === null ? (
         <Film
           color={theme.textSubtle}
-          size={iconSize.lg}
+          // A large icon crowds the smallest poster.
+          size={size === "xs" ? iconSize.sm : iconSize.lg}
           strokeWidth={iconStrokeWidth.thin}
         />
       ) : (

@@ -62,3 +62,8 @@ export function formatWatchedOn(date: Date): string {
 export function formatMonth(date: Date): string {
   return date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 }
+
+/** e.g. "Mon". */
+export function formatWeekday(date: Date): string {
+  return date.toLocaleDateString("en-US", { weekday: "short" });
+}

@@ -156,6 +156,7 @@ export const radius = {
 export type Radius = keyof typeof radius;
 
 export const fontSize = {
+  '2xs': 10, // tiny labels, e.g. the weekday under a diary date
   xs: 12,
   sm: 14,
   md: 16,
@@ -190,6 +191,7 @@ export const letterSpacing = {
   tight: -1.5,
   normal: 0,
   wide: 0.3,
+  caps: 1, // uppercase labels, e.g. the diary's month headings
 } as const;
 
 /** Heights of the Cinebook wordmark. Its width follows from its shape. */
@@ -209,6 +211,7 @@ export const maxContentWidth = 420;
 
 /** Movie poster widths. Grids size theirs to fit their columns instead. */
 export const posterWidth = {
+  xs: 36, // the diary
   sm: 80, // lists
   lg: 84, // the movie screen
 } as const;
@@ -276,6 +279,7 @@ export const tabBar = {
 
 /** Lucide icon sizes. */
 export const iconSize = {
+  xs: 12,
   sm: 16,
   md: 20,
   lg: 24,

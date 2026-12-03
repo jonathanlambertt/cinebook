@@ -15,6 +15,7 @@ import { ScreenTitle } from "@/components/screen-title";
 import {
   fontFamily,
   fontSize,
+  letterSpacing,
   maxContentWidth,
   spacing,
 } from "@/constants/theme";
@@ -71,17 +72,29 @@ export default function DiaryScreen() {
         keyExtractor={(entry) => entry.id}
         renderItem={({ item }) => <DiaryRow entry={item} />}
         renderSectionHeader={({ section }) => (
-          <Text
-            accessibilityRole="header"
-            // A background, since the heading sticks to the top on iOS.
-            style={[
-              styles.month,
-              { color: theme.textMuted, backgroundColor: theme.background },
-            ]}
-          >
-            {section.title}
-          </Text>
+          // A background, since the heading sticks to the top as its month
+          // scrolls under it.
+          <View style={[styles.month, { backgroundColor: theme.background }]}>
+            <Text
+              accessibilityRole="header"
+              style={[styles.monthTitle, { color: theme.textMuted }]}
+            >
+              {section.title}
+            </Text>
+            <Text
+              accessibilityLabel={`${section.data.length} movies`}
+              style={[styles.monthCount, { color: theme.textSubtle }]}
+            >
+              {section.data.length}
+            </Text>
+          </View>
         )}
+        // Only between rows of the same month.
+        ItemSeparatorComponent={() => (
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
+        )}
+        // Android's default is off.
+        stickySectionHeadersEnabled
         ListEmptyComponent={
           diary.isError ? (
             <View style={styles.message}>
@@ -118,19 +131,35 @@ const styles = StyleSheet.create({
   listContent: {
     alignSelf: "center",
     width: "100%",
-    // The side padding doesn't count toward the maximum width, so the list
-    // lines up with the screen title.
+    // Rows and headings pad themselves (spacing.md) to line up with the screen
+    // title, so they and their backgrounds can run the full width.
     maxWidth: maxContentWidth + spacing.md * 2,
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.sm,
+    paddingBottom: spacing.lg,
     // So an empty diary's message can center itself in the screen.
     flexGrow: 1,
   },
   month: {
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xs,
-    fontSize: fontSize.sm,
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  monthTitle: {
+    flexShrink: 1,
+    fontSize: fontSize.xs,
     fontFamily: fontFamily.semibold,
+    letterSpacing: letterSpacing.caps,
+    textTransform: "uppercase",
+  },
+  monthCount: {
+    fontSize: fontSize.xs,
+    fontFamily: fontFamily.regular,
+    fontVariant: ["tabular-nums"],
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth,
   },
   message: {
     alignSelf: "center",

@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import Heart from "lucide-react-native/icons/heart";
 import Repeat from "lucide-react-native/icons/repeat";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -8,11 +9,11 @@ import {
   fontFamily,
   fontSize,
   iconSize,
-  radius,
+  letterSpacing,
   spacing,
 } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
-import { parseISODate } from "@/lib/dates";
+import { formatWeekday, parseISODate } from "@/lib/dates";
 import type { DiaryEntry } from "@/lib/logs";
 import { MAX_RATING, RATING_WORDS, ratingColor } from "@/lib/rating-scale";
 
@@ -21,9 +22,10 @@ type DiaryRowProps = {
 };
 
 /**
- * A watch in the diary: the day of the month, the movie's poster, title and
- * year, the rating in its color, and whether it was a rewatch. Tapping it opens
- * the movie's screen.
+ * A watch in the diary, across the full width of the list: the day and weekday
+ * it was watched, the movie's poster, title and year, whether it was a rewatch,
+ * and the rating, as a heart in the rating's color beside the number. Tapping
+ * it opens the movie's screen.
  */
 export function DiaryRow({ entry }: DiaryRowProps) {
   const { scheme, theme } = useTheme();
@@ -54,54 +56,73 @@ export function DiaryRow({ entry }: DiaryRowProps) {
         pressed && { backgroundColor: theme.surface },
       ]}
     >
-      <Text style={[styles.day, { color: theme.textMuted }]}>
-        {watchedOn.getDate()}
-      </Text>
-      <Poster posterPath={movie.posterPath} />
+      <View style={styles.date}>
+        <Text style={[styles.day, { color: theme.text }]}>
+          {watchedOn.getDate()}
+        </Text>
+        <Text style={[styles.weekday, { color: theme.textSubtle }]}>
+          {formatWeekday(watchedOn)}
+        </Text>
+      </View>
+      <Poster posterPath={movie.posterPath} size="xs" />
       <View style={styles.text}>
-        <Text numberOfLines={2} style={[styles.title, { color: theme.text }]}>
+        <Text numberOfLines={1} style={[styles.title, { color: theme.text }]}>
           {movie.title}
         </Text>
-        <Text style={[styles.details, { color: theme.textMuted }]}>{year}</Text>
-        <View style={styles.badges}>
-          {rating !== null && (
-            <Text
-              style={[styles.rating, { color: ratingColor(rating, scheme) }]}
-            >
-              {`${rating}/${MAX_RATING}`}
-            </Text>
-          )}
+        <View style={styles.details}>
+          <Text style={[styles.detail, { color: theme.textMuted }]}>
+            {year}
+          </Text>
           {isRewatch && (
             <View style={styles.rewatch}>
-              <Repeat color={theme.textMuted} size={iconSize.sm} />
-              <Text style={[styles.details, { color: theme.textMuted }]}>
+              <Repeat color={theme.textSubtle} size={iconSize.xs} />
+              <Text style={[styles.detail, { color: theme.textSubtle }]}>
                 Rewatch
               </Text>
             </View>
           )}
         </View>
       </View>
+      {rating !== null && (
+        <View style={styles.rating}>
+          <Heart
+            color={ratingColor(rating, scheme)}
+            fill={ratingColor(rating, scheme)}
+            size={iconSize.sm}
+          />
+          <Text style={[styles.ratingNumber, { color: theme.text }]}>
+            {rating}
+          </Text>
+        </View>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  // Padded to line up with the screen title; the pressed background and the
+  // dividers between rows run the full width.
   row: {
     flexDirection: "row",
     alignItems: "center",
-    padding: spacing.sm,
-    // Keeps the content lined up with the screen title, with the pressed
-    // background reaching past it.
-    marginHorizontal: -spacing.sm,
-    borderRadius: radius.md,
-    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    gap: spacing.lg,
+  },
+  date: {
+    width: diaryDayWidth,
+    alignItems: "center",
   },
   day: {
-    width: diaryDayWidth,
     fontSize: fontSize.lg,
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.semibold,
     fontVariant: ["tabular-nums"],
-    textAlign: "center",
+  },
+  weekday: {
+    fontSize: fontSize["2xs"],
+    fontFamily: fontFamily.regular,
+    letterSpacing: letterSpacing.wide,
+    textTransform: "uppercase",
   },
   text: {
     flex: 1,
@@ -109,25 +130,31 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: fontSize.md,
-    fontFamily: fontFamily.semibold,
+    fontFamily: fontFamily.medium,
   },
   details: {
-    fontSize: fontSize.sm,
-    fontFamily: fontFamily.regular,
-  },
-  badges: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.md,
+    gap: spacing.sm,
   },
-  rating: {
-    fontSize: fontSize.sm,
-    fontFamily: fontFamily.bold,
+  detail: {
+    fontSize: fontSize.xs,
+    fontFamily: fontFamily.regular,
     fontVariant: ["tabular-nums"],
   },
   rewatch: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.xs,
+  },
+  rating: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+  ratingNumber: {
+    fontSize: fontSize.md,
+    fontFamily: fontFamily.bold,
+    fontVariant: ["tabular-nums"],
   },
 });
