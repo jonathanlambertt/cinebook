@@ -210,6 +210,12 @@ export const disabledOpacity = 0.4;
 /** How faded a pressed poster is. */
 export const pressedOpacity = 0.7;
 
+/**
+ * The height of the Sign in with Apple button, which has to be set. Matches the
+ * PrimaryButton above it: its padding plus a line of label text.
+ */
+export const authButtonHeight = 52;
+
 /** Maximum content width so the layout stays readable on tablets. */
 export const maxContentWidth = 420;
 

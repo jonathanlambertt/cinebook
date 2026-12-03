@@ -5,6 +5,7 @@ import User from "lucide-react-native/icons/user";
 import { useRef, useState } from "react";
 import { Alert, StyleSheet, Text, type TextInputInstance } from "react-native";
 
+import { AppleSignIn } from "@/components/apple-sign-in";
 import { AuthForm } from "@/components/auth-form";
 import { PrimaryButton, TextButton } from "@/components/button";
 import { TextField } from "@/components/text-field";
@@ -123,6 +124,7 @@ export default function SignUpScreen() {
             disabled={!canSubmit}
             loading={loading}
           />
+          <AppleSignIn type="sign-up" />
           {/* Replaces this screen, so Back still returns to the landing screen. */}
           <TextButton
             label="Have an account? Sign in"

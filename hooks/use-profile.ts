@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 
 import { useSession } from "@/hooks/use-session";
+import { queryClient } from "@/lib/query-client";
 import {
   getLoggedMovieCount,
   getProfile,
@@ -24,6 +25,14 @@ const loggedMovieCountKey = (userId: string | undefined) => [
   "movie-count",
   userId,
 ];
+
+/**
+ * Refetches a user's profile, for a change made outside `useUpdateProfile`,
+ * e.g. the name Sign in with Apple saves.
+ */
+export function invalidateProfile(userId: string) {
+  return queryClient.invalidateQueries({ queryKey: profileKey(userId) });
+}
 
 /** A user's profile: the signed-in user's when given no id. */
 export function useProfile(userId?: string) {

@@ -9,7 +9,13 @@ nodeLinker: hoisted
 #
 # The Supabase CLI gets its binary from a per-platform optional dependency, so
 # it needs no install script.
+#
+# eas-cli pulls in dtrace-provider (optional DTrace bindings for its logger,
+# which work without them) and protobufjs (whose script only checks versions),
+# so neither needs its script.
 allowBuilds:
+  dtrace-provider: false
+  protobufjs: false
   supabase: false
   unrs-resolver: true
 

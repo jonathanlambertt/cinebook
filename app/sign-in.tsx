@@ -4,6 +4,7 @@ import Mail from "lucide-react-native/icons/mail";
 import { useRef, useState } from "react";
 import { Alert, type TextInputInstance } from "react-native";
 
+import { AppleSignIn } from "@/components/apple-sign-in";
 import { AuthForm } from "@/components/auth-form";
 import { PrimaryButton, TextButton } from "@/components/button";
 import { TextField } from "@/components/text-field";
@@ -73,6 +74,7 @@ export default function SignInScreen() {
             disabled={!canSubmit}
             loading={loading}
           />
+          <AppleSignIn type="sign-in" />
           {/* Replaces this screen, so Back still returns to the landing screen. */}
           <TextButton
             label="No account? Sign up"
