@@ -75,8 +75,20 @@ export function PrimaryButton({
   );
 }
 
-/** An outlined, neutral button for a secondary action beside a PrimaryButton. */
-export function SecondaryButton({ label, onPress }: ButtonProps) {
+type SecondaryButtonProps = ButtonProps & {
+  /** Labels it in the danger color, for an action that destroys something. */
+  destructive?: boolean;
+};
+
+/**
+ * An outlined, neutral button for a secondary action beside a PrimaryButton,
+ * or a destructive one.
+ */
+export function SecondaryButton({
+  label,
+  onPress,
+  destructive = false,
+}: SecondaryButtonProps) {
   const { theme } = useTheme();
 
   return (
@@ -92,7 +104,14 @@ export function SecondaryButton({ label, onPress }: ButtonProps) {
         },
       ]}
     >
-      <Text style={[styles.label, { color: theme.text }]}>{label}</Text>
+      <Text
+        style={[
+          styles.label,
+          { color: destructive ? theme.danger : theme.text },
+        ]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }

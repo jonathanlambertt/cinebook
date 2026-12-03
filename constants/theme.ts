@@ -50,6 +50,8 @@ const light = {
   fieldPlaceholder: zinc[500], // placeholder text and icon in a field
   fieldButton: zinc[300], // buttons inside a field, e.g. clear
   poster: zinc[200], // behind a poster as it loads, or when there isn't one
+  segmentSelected: '#ffffff', // the chosen option in a segmented control
+  danger: '#dc2626', // destructive actions, e.g. Delete account
   ...brand,
 } as const;
 
@@ -65,6 +67,8 @@ const dark = {
   fieldPlaceholder: zinc[500],
   fieldButton: zinc[800],
   poster: zinc[900],
+  segmentSelected: zinc[700],
+  danger: '#f87171',
   ...brand,
 } as const;
 

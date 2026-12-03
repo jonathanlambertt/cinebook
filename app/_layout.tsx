@@ -13,13 +13,15 @@ import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { useAppearance } from "@/hooks/use-appearance";
 import { SessionProvider, useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
 import { queryClient } from "@/lib/query-client";
 
 // Keep the splash screen up until Figtree has loaded, so text never flashes in
 // the system font, and until the saved session is read, so someone signed in
-// never glimpses the landing screen.
+// never glimpses the landing screen, and until the saved light or dark mode
+// choice is read, so the app doesn't open in the wrong one.
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
@@ -47,6 +49,7 @@ export default function RootLayout() {
 function RootNavigator() {
   const { theme } = useTheme();
   const { session, loading: sessionLoading } = useSession();
+  const { loaded: appearanceLoaded } = useAppearance();
   const [fontsLoaded, fontError] = useFonts({
     Figtree_400Regular,
     Figtree_500Medium,
@@ -55,7 +58,8 @@ function RootNavigator() {
   });
 
   // On a font error, render anyway and let text fall back to the system font.
-  const ready = (fontsLoaded || fontError) && !sessionLoading;
+  const ready =
+    (fontsLoaded || fontError) && !sessionLoading && appearanceLoaded;
   useEffect(() => {
     if (ready) {
       SplashScreen.hideAsync();
