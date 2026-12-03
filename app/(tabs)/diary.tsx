@@ -12,6 +12,7 @@ import { TextButton } from "@/components/button";
 import { DiaryRow } from "@/components/diary-row";
 import { EmptyState } from "@/components/empty-state";
 import { ScreenTitle } from "@/components/screen-title";
+import { SignedOutTab } from "@/components/signed-out-tab";
 import {
   fontFamily,
   fontSize,
@@ -20,6 +21,7 @@ import {
   spacing,
 } from "@/constants/theme";
 import { useDiary } from "@/hooks/use-logs";
+import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
 import { formatMonth, parseISODate } from "@/lib/dates";
 import type { DiaryEntry } from "@/lib/logs";
@@ -54,9 +56,23 @@ function groupByMonth(entries: DiaryEntry[]): Month[] {
 /**
  * Every movie you've logged, most recently watched first, under a heading for
  * each month. Movies are logged with the tab bar's log button, or from their
- * screens.
+ * screens. Signed out, a prompt to sign up.
  */
 export default function DiaryScreen() {
+  const { session } = useSession();
+  return session ? (
+    <Diary />
+  ) : (
+    <SignedOutTab
+      title="Diary"
+      icon={BookOpen}
+      promptTitle="Keep a movie diary"
+      message="Sign up to log the movies you watch and rate them."
+    />
+  );
+}
+
+function Diary() {
   const { theme } = useTheme();
   const diary = useDiary();
 

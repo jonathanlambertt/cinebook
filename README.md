@@ -3,10 +3,16 @@
 A social movie logging app for iOS and Android. Rate, log, and share your movie taste
 with friends.
 
-Built with Expo SDK 58, Expo Router and TypeScript, on a Supabase backend. So far
-there's a landing screen, a short tour of what Cinebook is, sign-up and sign-in with
-email and password, a Home tab where you can search for movies and tap one to see its
-details, and a Profile tab where you can sign out.
+Built with Expo SDK 58, Expo Router and TypeScript, on a Supabase backend. So far you
+can:
+
+- search for movies and see their details, with or without an account
+- sign up and sign in with email and password
+- log the movies you watch, rate them and keep a watchlist
+- look back through your diary, month by month
+- find people, follow them and see their profiles
+- follow what the people you follow are watching in the Activity feed
+- edit your profile, choose light or dark mode, and sign out or delete your account
 
 ## Getting started
 
@@ -24,7 +30,7 @@ Accounts and data live in Supabase. Movie data comes from
 token out of the app.
 
 1. Create a project in the [Supabase dashboard](https://supabase.com/dashboard). Leave
-   its `public` schema empty: the migration creates everything.
+   its `public` schema empty: the migrations create everything.
 2. In the dashboard, turn off **Authentication → Sign In / Providers → Email → Confirm
    email**, so a new account can sign in straight away.
 3. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key
@@ -37,8 +43,8 @@ token out of the app.
    pnpm exec supabase link <project-ref>
    ```
 
-5. Create the tables, then deploy the edge function with your TMDB token. Use the API
-   Read Access Token (the long one) from
+5. Create the tables, then deploy the edge functions (the TMDB proxy and account
+   deletion) with your TMDB token. Use the API Read Access Token (the long one) from
    [your TMDB API settings](https://www.themoviedb.org/settings/api), not the API Key:
 
    ```bash
@@ -59,6 +65,10 @@ Checks:
 pnpm typecheck
 pnpm lint
 ```
+
+On a fresh clone, run `pnpm start` once before `pnpm typecheck`. The dev server writes
+the route types into `.expo/`, which git ignores, and the type check fails on links
+between screens until it has.
 
 After changing the schema with a new migration in `supabase/migrations/`, run
 `pnpm db:push`, then `pnpm db:types` to regenerate `lib/database.types.ts`.

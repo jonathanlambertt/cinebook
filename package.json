@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit",
     "db:push": "supabase db push --remote",
     "db:types": "supabase gen types --lang typescript --schema public --remote > lib/database.types.ts",
-    "functions:deploy": "supabase functions deploy tmdb --use-api"
+    "functions:deploy": "supabase functions deploy --use-api"
   },
   "dependencies": {
     "@expo-google-fonts/figtree": "^0.4.1",

@@ -5,10 +5,10 @@ import { Figtree_600SemiBold } from "@expo-google-fonts/figtree/600SemiBold";
 import { Figtree_700Bold } from "@expo-google-fonts/figtree/700Bold";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -42,9 +42,13 @@ export default function RootLayout() {
 }
 
 /**
- * Every screen, split by whether you're signed in. Signing in or out flips the
- * guards, and the router moves you to the first screen you're allowed to see:
- * Home when signed in, the landing screen when signed out.
+ * Every screen, split by who can see it: the landing and sign-in screens only
+ * when signed out; the tabs, movie screen and Settings by everyone, so people
+ * can browse movies without an account; the rest only when signed in.
+ *
+ * Signing in flips the guards, which close the sign-in screens and leave you
+ * where you were. Signing out (or deleting your account) goes back to the
+ * landing screen, from the effect below.
  */
 function RootNavigator() {
   const { theme } = useTheme();
@@ -66,11 +70,26 @@ function RootNavigator() {
     }
   }, [ready]);
 
+  const signedIn = session !== null;
+
+  // After signing out, start again from the landing screen, with nothing to go
+  // back to. The guards alone would leave you on whatever screen you were on
+  // that's open to everyone, such as Settings. An effect, so it runs once the
+  // guards have closed the screens that need an account.
+  const wasSignedIn = useRef(signedIn);
+  useEffect(() => {
+    if (wasSignedIn.current && !signedIn) {
+      if (router.canDismiss()) {
+        router.dismissAll();
+      }
+      router.replace("/");
+    }
+    wasSignedIn.current = signedIn;
+  }, [signedIn]);
+
   if (!ready) {
     return null;
   }
-
-  const signedIn = session !== null;
 
   return (
     <Stack
@@ -84,10 +103,14 @@ function RootNavigator() {
         <Stack.Screen name="about" />
         <Stack.Screen name="sign-in" />
         <Stack.Screen name="sign-up" />
+        <Stack.Screen name="join" options={{ presentation: "modal" }} />
       </Stack.Protected>
+      {/* Open to everyone. The tabs come first, so signing in from the landing
+          screen goes to Home. */}
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="movie/[id]" />
+      <Stack.Screen name="settings" />
       <Stack.Protected guard={signedIn}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="movie/[id]" />
         <Stack.Screen name="rate/[id]" options={{ presentation: "modal" }} />
         <Stack.Screen name="log" options={{ presentation: "modal" }} />
         <Stack.Screen name="find-people" />
@@ -95,7 +118,6 @@ function RootNavigator() {
         <Stack.Screen name="user/[id]/followers" />
         <Stack.Screen name="user/[id]/following" />
         <Stack.Screen name="user/[id]/watchlist" />
-        <Stack.Screen name="settings" />
         <Stack.Screen
           name="edit-profile"
           options={{ presentation: "modal" }}

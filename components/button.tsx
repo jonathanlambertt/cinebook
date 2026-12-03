@@ -78,6 +78,8 @@ export function PrimaryButton({
 type SecondaryButtonProps = ButtonProps & {
   /** Labels it in the danger color, for an action that destroys something. */
   destructive?: boolean;
+  /** Shows a spinner in place of the label, and can't be pressed. */
+  loading?: boolean;
 };
 
 /**
@@ -88,12 +90,17 @@ export function SecondaryButton({
   label,
   onPress,
   destructive = false,
+  loading = false,
 }: SecondaryButtonProps) {
   const { theme } = useTheme();
+  const labelColor = destructive ? theme.danger : theme.text;
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ busy: loading }}
+      disabled={loading}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
@@ -104,14 +111,17 @@ export function SecondaryButton({
         },
       ]}
     >
+      {/* The label stays, hidden, so the button keeps its size. */}
       <Text
-        style={[
-          styles.label,
-          { color: destructive ? theme.danger : theme.text },
-        ]}
+        style={[styles.label, { color: labelColor }, loading && styles.hidden]}
       >
         {label}
       </Text>
+      {loading && (
+        <View style={styles.spinner}>
+          <ActivityIndicator color={labelColor} />
+        </View>
+      )}
     </Pressable>
   );
 }

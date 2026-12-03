@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import Settings from "lucide-react-native/icons/settings";
+import User from "lucide-react-native/icons/user";
 import {
   ActivityIndicator,
   ScrollView,
@@ -14,6 +15,7 @@ import { IconButton } from "@/components/icon-button";
 import { ProfileHeader } from "@/components/profile-header";
 import { ProfileStats } from "@/components/profile-stats";
 import { ScreenTitle } from "@/components/screen-title";
+import { SignedOutTab } from "@/components/signed-out-tab";
 import { WatchlistStrip } from "@/components/watchlist-strip";
 import {
   avatar,
@@ -27,26 +29,48 @@ import { useLoggedMovieCount, useMyProfile } from "@/hooks/use-profile";
 import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
 
+/** The gear in the title's row, which opens Settings. */
+function SettingsButton() {
+  return (
+    <IconButton
+      icon={Settings}
+      label="Settings"
+      onPress={() => router.push("/settings")}
+    />
+  );
+}
+
 /**
  * Your profile: your name, username and bio, how many movies you've logged,
  * who follows you and whom you follow, and your watchlist. Edit profile
- * changes the first three, and the gear opens Settings.
+ * changes the first three, and the gear opens Settings. Signed out, a prompt
+ * to sign up, still with the gear, for light or dark mode.
  */
 export default function ProfileScreen() {
+  const { session } = useSession();
+  return session ? (
+    <Profile userId={session.user.id} />
+  ) : (
+    <SignedOutTab
+      title="Profile"
+      action={<SettingsButton />}
+      icon={User}
+      promptTitle="Make it yours"
+      message="Sign up for a profile with your diary, ratings and watchlist."
+    />
+  );
+}
+
+function Profile({ userId }: { userId: string }) {
   const { theme } = useTheme();
   const profile = useMyProfile();
   const movieCount = useLoggedMovieCount();
-  const { session } = useSession();
-  const userId = session?.user.id;
   const followCounts = useFollowCounts(userId);
 
   const editProfile = () => router.push("/edit-profile");
   const openPeople = (
     pathname: "/user/[id]/followers" | "/user/[id]/following",
-  ) => {
-    // Only signed-in screens can reach this.
-    if (userId !== undefined) router.push({ pathname, params: { id: userId } });
-  };
+  ) => router.push({ pathname, params: { id: userId } });
 
   return (
     // The tab bar covers the bottom inset.
@@ -54,16 +78,7 @@ export default function ProfileScreen() {
       edges={["top", "left", "right"]}
       style={[styles.screen, { backgroundColor: theme.background }]}
     >
-      <ScreenTitle
-        title="Profile"
-        action={
-          <IconButton
-            icon={Settings}
-            label="Settings"
-            onPress={() => router.push("/settings")}
-          />
-        }
-      />
+      <ScreenTitle title="Profile" action={<SettingsButton />} />
       <ScrollView contentContainerStyle={styles.content}>
         {profile.data ? (
           <ProfileHeader

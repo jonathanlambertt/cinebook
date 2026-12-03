@@ -14,8 +14,9 @@ import { useTheme } from "@/hooks/use-theme";
 
 /**
  * The first screen: the wordmark and tagline, with the buttons along the bottom
- * within reach of a thumb. Get started opens sign-up, Sign in opens sign-in, and
- * "What is Cinebook?" opens the About slides. Only shown when signed out.
+ * within reach of a thumb. Get started opens sign-up, Sign in opens sign-in,
+ * "Browse movies" opens the tabs without an account, and "What is Cinebook?"
+ * opens the About slides. Only shown when signed out.
  */
 export default function LandingScreen() {
   const { theme } = useTheme();
@@ -40,6 +41,12 @@ export default function LandingScreen() {
           <SecondaryButton
             label="Sign in"
             onPress={() => router.push("/sign-in")}
+          />
+          <TextButton
+            label="Browse movies"
+            // In place of this screen, so the tabs are the first screen and
+            // there's nothing to go back to.
+            onPress={() => router.replace("/home")}
           />
           <TextButton
             label="What is Cinebook?"

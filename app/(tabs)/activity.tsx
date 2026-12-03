@@ -17,6 +17,7 @@ import { TextButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { IconButton } from "@/components/icon-button";
 import { ScreenTitle } from "@/components/screen-title";
+import { SignedOutTab } from "@/components/signed-out-tab";
 import {
   fontFamily,
   fontSize,
@@ -24,15 +25,30 @@ import {
   spacing,
 } from "@/constants/theme";
 import { useActivityFeed } from "@/hooks/use-activity";
+import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
 
 /**
  * What the people you follow have been doing, newest first: the movies they
  * log, rate and add to their watchlists, and whom they follow, along with who
  * follows you. Pull down to refresh; older activity loads on scroll. The
- * header's button finds people to follow.
+ * header's button finds people to follow. Signed out, a prompt to sign up.
  */
 export default function ActivityScreen() {
+  const { session } = useSession();
+  return session ? (
+    <Activity />
+  ) : (
+    <SignedOutTab
+      title="Activity"
+      icon={Bell}
+      promptTitle="See what friends watch"
+      message="Sign up to follow friends and see what they log."
+    />
+  );
+}
+
+function Activity() {
   const { theme } = useTheme();
   const feed = useActivityFeed();
   const events = feed.data;

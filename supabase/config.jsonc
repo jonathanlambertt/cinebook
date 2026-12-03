@@ -466,9 +466,15 @@
   },
 
   "functions": {
-    // The TMDB proxy. Only signed-in users may call it: the gateway checks for a
-    // valid JWT, then withSupabase({ auth: "user" }) checks it's a user's.
+    // The TMDB proxy. Signed-out people browse movies with it too, sending only
+    // the publishable key, which isn't a JWT, so the gateway mustn't require
+    // one: withSupabase({ auth: ["user", "publishable"] }) checks the request.
     "tmdb": {
+      "verify_jwt": false
+    },
+    // Deletes the signed-in user's account. The gateway checks for a valid
+    // JWT, then withSupabase({ auth: "user" }) checks it's a user's.
+    "delete-account": {
       "verify_jwt": true
     }
   },

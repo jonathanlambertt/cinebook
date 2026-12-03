@@ -2,12 +2,15 @@
 //
 // It keeps the TMDB token on the server, out of the app, and is the only thing
 // that writes the shared `films` cache (clients have no write grants on it).
-// Signed-in users only: config.jsonc keeps verify_jwt on, and withSupabase
-// rejects anything that isn't a user's JWT with a 401.
+// The app calls it signed in or out, so people can browse movies without an
+// account: withSupabase accepts a user's JWT, or else the project's publishable
+// key, and rejects anything else with a 401. (config.jsonc turns verify_jwt
+// off, since the publishable key isn't a JWT.) Only signed-in users may cache.
 //
 // Routes, under /tmdb:
 //   GET search?query=&page=      one page of search results
-//   GET movie/:id[?cache=true]   a movie's details; cache=true upserts its films row
+//   GET movie/:id[?cache=true]   a movie's details; cache=true upserts its films
+//                                row, and needs a signed-in user
 //   GET trending                 this week's popular movies
 //
 // lib/tmdb.ts in the app reads these responses; keep the two in step.
@@ -36,6 +39,7 @@ type ErrorCode =
   | "unknown_route"
   | "method_not_allowed"
   | "cache_failed"
+  | "sign_in_required" // only signed-in users may do this
   | "internal";
 
 /** An error to answer with: its status, code and message go back to the app. */
@@ -160,23 +164,29 @@ async function search(url: URL) {
 async function movie(
   id: string | undefined,
   url: URL,
+  signedIn: boolean,
   cacheFilm: (movie: TmdbMovie) => Promise<void>,
 ) {
   if (!id || !/^\d+$/.test(id)) {
     throw new HttpError(400, "bad_request", "The movie id must be a number");
   }
+  // Called with cache=true when a film is logged, rated or watchlisted, so
+  // those rows have a films row to point at. Only signed-in users do those.
+  const cache = url.searchParams.get("cache") === "true";
+  if (cache && !signedIn) {
+    throw new HttpError(401, "sign_in_required", "Sign in to save movies");
+  }
 
   const data = await tmdb<TmdbMovie>(`/movie/${id}`);
-  // Called with cache=true when a film is logged, rated or watchlisted, so
-  // those rows have a films row to point at.
-  if (url.searchParams.get("cache") === "true") {
+  if (cache) {
     await cacheFilm(data);
   }
   return toDetails(data);
 }
 
 export default {
-  fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
+  // A user's JWT when signed in; the publishable key alone when signed out.
+  fetch: withSupabase({ auth: ["user", "publishable"] }, async (req, ctx) => {
     try {
       if (req.method !== "GET") {
         throw new HttpError(405, "method_not_allowed", "Only GET is supported");
@@ -211,7 +221,8 @@ export default {
         return Response.json(await search(url));
       }
       if (route === "movie" && rest.length === 0) {
-        return Response.json(await movie(id, url, cacheFilm));
+        const signedIn = ctx.authMode === "user";
+        return Response.json(await movie(id, url, signedIn, cacheFilm));
       }
       if (route === "trending" && id === undefined) {
         return Response.json(toPage(await tmdb<TmdbPage>("/trending/movie/week")));

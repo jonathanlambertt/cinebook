@@ -8,6 +8,7 @@ import Plus from "lucide-react-native/icons/plus";
 import { Fragment, use, useEffect, useState } from "react";
 import { Keyboard, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
+import { openJoin } from "@/components/require-sign-in";
 import {
   fontFamily,
   fontSize,
@@ -16,6 +17,7 @@ import {
   spacing,
   tabBar,
 } from "@/constants/theme";
+import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
 
 /**
@@ -107,18 +109,24 @@ export function TabBar({
 }
 
 /**
- * Opens the log flow. The opposite of the theme, dark in light mode and light in
- * dark mode, like the primary button, until there's a brand accent.
+ * Opens the log flow, or signed out, asks them to sign up first. The opposite
+ * of the theme, dark in light mode and light in dark mode, like the primary
+ * button, until there's a brand accent.
  */
 function LogButton() {
   const { theme } = useTheme();
+  const { session } = useSession();
   const background = theme.accent ?? theme.text;
   const backgroundPressed = theme.accentPressed ?? theme.textMuted;
   const iconColor = theme.onAccent ?? theme.background;
 
   const handlePress = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    router.push("/log");
+    if (session) {
+      router.push("/log");
+    } else {
+      openJoin("log");
+    }
   };
 
   return (

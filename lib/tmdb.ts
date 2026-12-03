@@ -1,7 +1,8 @@
 /**
  * Movie data from TMDB. Every TMDB request goes through this file, to the tmdb
  * edge function (`supabase/functions/tmdb`), which holds the TMDB token so the
- * app doesn't. Only signed-in users can call it.
+ * app doesn't. It answers signed-out people too, so they can browse movies,
+ * but only signed-in users can cache one (cacheMovie).
  */
 
 import { FunctionsHttpError, FunctionsRelayError } from "@supabase/supabase-js";
@@ -44,6 +45,7 @@ const PROXY_ERROR_CODES = [
   "unknown_route",
   "method_not_allowed",
   "cache_failed",
+  "sign_in_required",
   "internal",
 ] as const;
 
@@ -184,6 +186,7 @@ export async function getMovieDetails(
 /**
  * Saves a movie to the shared `films` cache, which only the edge function can
  * write. Rows that point at a film, such as a watchlist entry, need it first.
+ * Signed-in users only: signed out, it fails with "sign_in_required".
  */
 export async function cacheMovie(id: number): Promise<void> {
   await request<DetailsResponse>(`movie/${id}?cache=true`);
