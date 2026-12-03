@@ -71,8 +71,8 @@ export function PopularMovies({ onSelect }: PopularMoviesProps) {
 const styles = StyleSheet.create({
   heading: {
     marginBottom: spacing.md,
-    fontSize: fontSize.lg,
-    fontFamily: fontFamily.bold,
+    fontSize: fontSize.md,
+    fontFamily: fontFamily.regular,
   },
   message: {
     alignSelf: "center",

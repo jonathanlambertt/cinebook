@@ -255,8 +255,14 @@ export const ratingPulse = {
 /** The diary's column of day numbers, wide enough for "28". */
 export const diaryDayWidth = 28;
 
-/** The log form's review field: room for a few lines before it scrolls. */
-export const reviewFieldMinHeight = 96;
+/**
+ * Multiline fields, such as a log's review or a profile's bio: room for a few
+ * lines before they scroll.
+ */
+export const multilineFieldMinHeight = 96;
+
+/** How many posters the profile's watchlist strip shows before "See all". */
+export const watchlistStripLength = 10;
 
 /**
  * The tab bar, with the round log button in its middle. The button sits inside
@@ -281,3 +287,13 @@ export const iconSize = {
 export const iconStrokeWidth = {
   thin: 1.5,
 } as const;
+
+/**
+ * Avatars, which are circles: the circle's diameter, and the size of the
+ * initials or icon in it.
+ */
+export const avatar = {
+  lg: { size: 72, initialsSize: fontSize.xl, iconSize: iconSize.xl }, // a profile
+} as const;
+
+export type AvatarSize = keyof typeof avatar;

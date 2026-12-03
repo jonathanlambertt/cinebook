@@ -26,7 +26,7 @@ import {
   iconSize,
   maxContentWidth,
   radius,
-  reviewFieldMinHeight,
+  multilineFieldMinHeight,
   spacing,
 } from "@/constants/theme";
 import { useCloseLog } from "@/hooks/use-close-log";
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   review: {
-    minHeight: reviewFieldMinHeight,
+    minHeight: multilineFieldMinHeight,
     padding: spacing.lg,
     borderRadius: radius.lg,
     fontSize: fontSize.md,

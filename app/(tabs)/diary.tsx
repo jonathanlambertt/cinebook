@@ -1,3 +1,4 @@
+import BookOpen from "lucide-react-native/icons/book-open";
 import {
   ActivityIndicator,
   SectionList,
@@ -9,6 +10,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { TextButton } from "@/components/button";
 import { DiaryRow } from "@/components/diary-row";
+import { EmptyState } from "@/components/empty-state";
 import { ScreenTitle } from "@/components/screen-title";
 import {
   fontFamily,
@@ -81,22 +83,23 @@ export default function DiaryScreen() {
           </Text>
         )}
         ListEmptyComponent={
-          <View style={styles.message}>
-            {diary.isError ? (
-              <>
-                <Text style={[styles.messageText, { color: theme.textMuted }]}>
-                  Couldn&apos;t load your diary. Check your connection.
-                </Text>
-                <TextButton label="Try again" onPress={() => diary.refetch()} />
-              </>
-            ) : diary.isPending ? (
-              <ActivityIndicator color={theme.textMuted} />
-            ) : (
+          diary.isError ? (
+            <View style={styles.message}>
               <Text style={[styles.messageText, { color: theme.textMuted }]}>
-                Movies you log will show up here.
+                Couldn&apos;t load your diary. Check your connection.
               </Text>
-            )}
-          </View>
+              <TextButton label="Try again" onPress={() => diary.refetch()} />
+            </View>
+          ) : diary.isPending ? (
+            <View style={styles.message}>
+              <ActivityIndicator color={theme.textMuted} />
+            </View>
+          ) : (
+            <EmptyState
+              icon={BookOpen}
+              message="Movies you log will show up here."
+            />
+          )
         }
         style={styles.list}
         contentContainerStyle={styles.listContent}
@@ -120,6 +123,8 @@ const styles = StyleSheet.create({
     maxWidth: maxContentWidth + spacing.md * 2,
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.sm,
+    // So an empty diary's message can center itself in the screen.
+    flexGrow: 1,
   },
   month: {
     paddingTop: spacing.md,

@@ -114,6 +114,8 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     // The last row's margin adds to this.
     paddingBottom: spacing.sm,
+    // So an EmptyState passed as `empty` can center itself in the grid.
+    flexGrow: 1,
   },
   // Equal columns.
   cell: {

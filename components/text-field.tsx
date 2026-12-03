@@ -22,6 +22,7 @@ type TextFieldProps = Pick<
   | "autoCapitalize"
   | "autoComplete"
   | "keyboardType"
+  | "maxLength"
   | "textContentType"
   | "returnKeyType"
   | "onSubmitEditing"

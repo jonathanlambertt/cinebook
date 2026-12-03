@@ -1,24 +1,41 @@
-import { Alert, StyleSheet, View } from "react-native";
+import { router } from "expo-router";
+import Settings from "lucide-react-native/icons/settings";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { SecondaryButton } from "@/components/button";
+import { SecondaryButton, TextButton } from "@/components/button";
+import { IconButton } from "@/components/icon-button";
+import { ProfileHeader } from "@/components/profile-header";
+import { ProfileStats } from "@/components/profile-stats";
 import { ScreenTitle } from "@/components/screen-title";
-import { maxContentWidth, spacing } from "@/constants/theme";
+import { WatchlistStrip } from "@/components/watchlist-strip";
+import {
+  avatar,
+  fontFamily,
+  fontSize,
+  maxContentWidth,
+  spacing,
+} from "@/constants/theme";
+import { useLoggedMovieCount, useMyProfile } from "@/hooks/use-profile";
 import { useTheme } from "@/hooks/use-theme";
-import { supabase } from "@/lib/supabase";
 
-/** Your profile. For now, just a way to sign out. */
+/**
+ * Your profile: your name, username and bio, how many movies you've logged,
+ * and your watchlist. Edit profile changes the first three, and the gear opens
+ * Settings.
+ */
 export default function ProfileScreen() {
   const { theme } = useTheme();
+  const profile = useMyProfile();
+  const movieCount = useLoggedMovieCount();
 
-  // On success the session ends, and the root layout's guards return to the
-  // landing screen.
-  const handleSignOut = async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      Alert.alert("Couldn't sign out", error.message);
-    }
-  };
+  const editProfile = () => router.push("/edit-profile");
 
   return (
     // The tab bar covers the bottom inset.
@@ -26,10 +43,48 @@ export default function ProfileScreen() {
       edges={["top", "left", "right"]}
       style={[styles.screen, { backgroundColor: theme.background }]}
     >
-      <ScreenTitle title="Profile" />
-      <View style={styles.content}>
-        <SecondaryButton label="Sign out" onPress={handleSignOut} />
-      </View>
+      <ScreenTitle
+        title="Profile"
+        action={
+          <IconButton
+            icon={Settings}
+            label="Settings"
+            onPress={() => router.push("/settings")}
+          />
+        }
+      />
+      <ScrollView contentContainerStyle={styles.content}>
+        {profile.data ? (
+          <ProfileHeader
+            profile={profile.data}
+            onChooseUsername={editProfile}
+          />
+        ) : (
+          <View style={styles.message}>
+            {profile.isError ? (
+              <>
+                <Text style={[styles.messageText, { color: theme.textMuted }]}>
+                  Couldn&apos;t load your profile. Check your connection.
+                </Text>
+                <TextButton label="Try again" onPress={() => profile.refetch()} />
+              </>
+            ) : (
+              <ActivityIndicator color={theme.textMuted} />
+            )}
+          </View>
+        )}
+        <ProfileStats
+          stats={[
+            { count: movieCount.data, label: "Movies" },
+            // Following isn't built yet: these become real counts once there's
+            // a follows table.
+            { count: 0, label: "Followers" },
+            { count: 0, label: "Following" },
+          ]}
+        />
+        <SecondaryButton label="Edit profile" onPress={editProfile} />
+        <WatchlistStrip />
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -38,12 +93,27 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
-  // Lines up with the title.
   content: {
     alignSelf: "center",
     width: "100%",
+    // The side padding doesn't count toward the maximum width, so the profile
+    // lines up with the screen title.
     maxWidth: maxContentWidth + spacing.md * 2,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
+    gap: spacing.xl,
+  },
+  // As tall as the avatar, so the page barely moves when the profile loads.
+  message: {
+    minHeight: avatar.lg.size,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+  },
+  messageText: {
+    fontSize: fontSize.md,
+    fontFamily: fontFamily.regular,
+    textAlign: "center",
   },
 });

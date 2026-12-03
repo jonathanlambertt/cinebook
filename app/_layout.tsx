@@ -86,6 +86,12 @@ function RootNavigator() {
         <Stack.Screen name="movie/[id]" />
         <Stack.Screen name="rate/[id]" options={{ presentation: "modal" }} />
         <Stack.Screen name="log" options={{ presentation: "modal" }} />
+        <Stack.Screen name="watchlist" />
+        <Stack.Screen name="settings" />
+        <Stack.Screen
+          name="edit-profile"
+          options={{ presentation: "modal" }}
+        />
       </Stack.Protected>
     </Stack>
   );

@@ -220,6 +220,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      logged_movie_count: { Args: { profile_id: string }; Returns: number }
     }
     Enums: {
       [_ in never]: never

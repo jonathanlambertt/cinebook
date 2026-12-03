@@ -10,6 +10,7 @@ import { PrimaryButton, TextButton } from "@/components/button";
 import { TextField } from "@/components/text-field";
 import { fontFamily, fontSize, spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { DISPLAY_NAME_MAX_LENGTH } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 
 /** Supabase's minimum password length (Authentication settings). */
@@ -73,6 +74,8 @@ export default function SignUpScreen() {
             placeholder="Display name"
             value={displayName}
             onChangeText={setDisplayName}
+            // The database's limit, which the new profile has to meet.
+            maxLength={DISPLAY_NAME_MAX_LENGTH}
             autoCapitalize="words"
             autoComplete="name"
             textContentType="name"

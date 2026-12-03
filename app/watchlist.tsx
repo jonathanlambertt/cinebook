@@ -1,9 +1,12 @@
+import Bookmark from "lucide-react-native/icons/bookmark";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { TextButton } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
 import { PosterGrid } from "@/components/poster-grid";
 import { ScreenTitle } from "@/components/screen-title";
+import { TopBar } from "@/components/top-bar";
 import {
   fontFamily,
   fontSize,
@@ -15,42 +18,42 @@ import { useWatchlist } from "@/hooks/use-watchlist";
 
 /**
  * The movies you've saved to watch, most recently added first, as a grid of
- * posters. Movies are added from their screens.
+ * posters. Opened from "See all" on your profile; movies are added from their
+ * screens.
  */
 export default function WatchlistScreen() {
   const { theme } = useTheme();
   const watchlist = useWatchlist();
 
   return (
-    // The tab bar covers the bottom inset.
-    <SafeAreaView
-      edges={["top", "left", "right"]}
-      style={[styles.screen, { backgroundColor: theme.background }]}
-    >
+    // Covers the tab bar, so it keeps the bottom inset too.
+    <SafeAreaView style={[styles.screen, { backgroundColor: theme.background }]}>
+      <TopBar />
       <ScreenTitle title="Watchlist" />
       <PosterGrid
         size="sm"
         movies={watchlist.data ?? []}
         empty={
-          <View style={styles.message}>
-            {watchlist.isError ? (
-              <>
-                <Text style={[styles.messageText, { color: theme.textMuted }]}>
-                  Couldn&apos;t load your watchlist. Check your connection.
-                </Text>
-                <TextButton
-                  label="Try again"
-                  onPress={() => watchlist.refetch()}
-                />
-              </>
-            ) : watchlist.isPending ? (
-              <ActivityIndicator color={theme.textMuted} />
-            ) : (
+          watchlist.isError ? (
+            <View style={styles.message}>
               <Text style={[styles.messageText, { color: theme.textMuted }]}>
-                Movies you add to your watchlist will show up here.
+                Couldn&apos;t load your watchlist. Check your connection.
               </Text>
-            )}
-          </View>
+              <TextButton
+                label="Try again"
+                onPress={() => watchlist.refetch()}
+              />
+            </View>
+          ) : watchlist.isPending ? (
+            <View style={styles.message}>
+              <ActivityIndicator color={theme.textMuted} />
+            </View>
+          ) : (
+            <EmptyState
+              icon={Bookmark}
+              message="Movies you add to your watchlist will show up here."
+            />
+          )
         }
       />
     </SafeAreaView>
