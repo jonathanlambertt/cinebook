@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from "expo-router";
 import Bookmark from "lucide-react-native/icons/bookmark";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -13,17 +14,21 @@ import {
   maxContentWidth,
   spacing,
 } from "@/constants/theme";
+import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
 import { useWatchlist } from "@/hooks/use-watchlist";
 
 /**
- * The movies you've saved to watch, most recently added first, as a grid of
- * posters. Opened from "See all" on your profile; movies are added from their
- * screens.
+ * The movies someone has saved to watch, yours or anyone's, most recently
+ * added first, as a grid of posters. Opened from "See all" on a profile;
+ * movies are added from their screens.
  */
 export default function WatchlistScreen() {
+  const { id } = useLocalSearchParams<"/user/[id]/watchlist">();
   const { theme } = useTheme();
-  const watchlist = useWatchlist();
+  const { session } = useSession();
+  const isYours = id === session?.user.id;
+  const watchlist = useWatchlist(id);
 
   return (
     // Covers the tab bar, so it keeps the bottom inset too.
@@ -37,7 +42,7 @@ export default function WatchlistScreen() {
           watchlist.isError ? (
             <View style={styles.message}>
               <Text style={[styles.messageText, { color: theme.textMuted }]}>
-                Couldn&apos;t load your watchlist. Check your connection.
+                {`Couldn't load ${isYours ? "your" : "their"} watchlist. Check your connection.`}
               </Text>
               <TextButton
                 label="Try again"
@@ -51,7 +56,11 @@ export default function WatchlistScreen() {
           ) : (
             <EmptyState
               icon={Bookmark}
-              message="Movies you add to your watchlist will show up here."
+              message={
+                isYours
+                  ? "Movies you add to your watchlist will show up here."
+                  : "Nothing on their watchlist yet."
+              }
             />
           )
         }

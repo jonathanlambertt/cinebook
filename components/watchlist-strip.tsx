@@ -23,17 +23,27 @@ import {
   spacing,
   watchlistStripLength,
 } from "@/constants/theme";
+import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
 import { useWatchlist } from "@/hooks/use-watchlist";
 
+type WatchlistStripProps = {
+  /** Whose watchlist: the signed-in user's when left out. */
+  userId?: string;
+};
+
 /**
- * The profile's watchlist: its newest posters in a row that scrolls sideways,
+ * A profile's watchlist: its newest posters in a row that scrolls sideways,
  * how many movies it has, and "See all", which opens the whole watchlist.
  */
-export function WatchlistStrip() {
+export function WatchlistStrip({ userId }: WatchlistStripProps) {
   const { theme } = useTheme();
-  const watchlist = useWatchlist();
+  const { session } = useSession();
+  const ownerId = userId ?? session?.user.id;
+  const isYours = ownerId === session?.user.id;
+  const watchlist = useWatchlist(ownerId);
   const movies = watchlist.data ?? [];
+  const whose = isYours ? "your" : "their";
 
   return (
     <View style={styles.section}>
@@ -54,12 +64,17 @@ export function WatchlistStrip() {
             </Text>
           )}
         </View>
-        {movies.length > 0 && (
+        {movies.length > 0 && ownerId !== undefined && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="See all of your watchlist"
+            accessibilityLabel={`See all of ${whose} watchlist`}
             hitSlop={spacing.sm}
-            onPress={() => router.push("/watchlist")}
+            onPress={() =>
+              router.push({
+                pathname: "/user/[id]/watchlist",
+                params: { id: ownerId },
+              })
+            }
             style={styles.seeAll}
           >
             {({ pressed }) => {
@@ -104,7 +119,7 @@ export function WatchlistStrip() {
       ) : watchlist.isError ? (
         <View style={styles.message}>
           <Text style={[styles.messageText, { color: theme.textMuted }]}>
-            Couldn&apos;t load your watchlist.
+            {`Couldn't load ${whose} watchlist.`}
           </Text>
           <TextButton label="Try again" onPress={() => watchlist.refetch()} />
         </View>
@@ -112,6 +127,10 @@ export function WatchlistStrip() {
         <View style={styles.message}>
           <ActivityIndicator color={theme.textMuted} />
         </View>
+      ) : !isYours ? (
+        <Text style={[styles.emptyText, { color: theme.textMuted }]}>
+          Nothing on their watchlist yet.
+        </Text>
       ) : (
         // An empty poster slot, where the first movie will go, with a note
         // beside it. Poster-sized, so the profile doesn't move when it fills.

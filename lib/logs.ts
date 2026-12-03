@@ -1,6 +1,7 @@
 /**
- * The signed-in user's diary, in the `logs` table: one row per time they watched
- * a movie. Row level security limits every query here to their own rows.
+ * Diaries, in the `logs` table: one row per time someone watched a movie.
+ * Everyone signed in can read everyone's logs, so every query here filters by
+ * user.
  */
 
 import { supabase } from "@/lib/supabase";
@@ -29,13 +30,17 @@ export type NewLog = {
   review: string | null;
 };
 
-/** The diary, most recently watched first. */
-export async function getDiary(signal: AbortSignal): Promise<DiaryEntry[]> {
+/** A user's diary, most recently watched first. */
+export async function getDiary(
+  userId: string,
+  signal: AbortSignal,
+): Promise<DiaryEntry[]> {
   const { data, error } = await supabase
     .from("logs")
     .select(
       "id, watched_on, rating, is_rewatch, films (id, title, poster_path, release_date)",
     )
+    .eq("user_id", userId)
     .order("watched_on", { ascending: false })
     // Of the movies watched on one day, the last one logged comes first.
     .order("created_at", { ascending: false })
@@ -56,14 +61,16 @@ export async function getDiary(signal: AbortSignal): Promise<DiaryEntry[]> {
   }));
 }
 
-/** Whether the user has logged a movie before. */
+/** Whether a user has logged a movie before. */
 export async function hasLogged(
+  userId: string,
   movieId: number,
   signal: AbortSignal,
 ): Promise<boolean> {
   const { count, error } = await supabase
     .from("logs")
     .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
     .eq("film_id", movieId)
     .abortSignal(signal);
 

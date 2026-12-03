@@ -8,7 +8,7 @@ import {
   spacing,
 } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
-import type { Profile } from "@/lib/profile";
+import { nameOf, type Profile } from "@/lib/profile";
 
 type ProfileHeaderProps = {
   profile: Profile;
@@ -17,20 +17,23 @@ type ProfileHeaderProps = {
    * calls this. Leave it out on other people's profiles.
    */
   onChooseUsername?: () => void;
+  /** Shown in place of a name when they have neither name nor username. */
+  fallbackName?: string;
 };
 
 /**
- * The top of a profile: avatar, name, @username and bio. Takes the profile as
- * a prop, so it can show other people's once following exists.
+ * The top of a profile, yours or someone else's: avatar, name, @username and
+ * bio.
  */
 export function ProfileHeader({
   profile,
   onChooseUsername,
+  fallbackName = "Your profile",
 }: ProfileHeaderProps) {
   const { theme } = useTheme();
   const { displayName, username, bio } = profile;
   const handle = username === null ? null : `@${username}`;
-  const name = displayName ?? handle ?? "Your profile";
+  const name = nameOf(profile, fallbackName);
 
   return (
     <View style={styles.header}>

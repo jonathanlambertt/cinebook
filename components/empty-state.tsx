@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react-native";
 import { StyleSheet, Text, View } from "react-native";
 
+import { SecondaryButton } from "@/components/button";
 import {
   fontFamily,
   fontSize,
@@ -16,14 +17,16 @@ type EmptyStateProps = {
   icon: LucideIcon;
   /** What will show up here, and how it gets here. */
   message: string;
+  /** A button under the message, for the first step to filling the screen. */
+  action?: { label: string; onPress: () => void };
 };
 
 /**
  * A screen with nothing to show yet: a large, faint icon over a short message,
- * centered in the space it fills. In a list, give the list's content container
- * `flexGrow: 1` so there's space to fill.
+ * centered in the space it fills, and maybe a button. In a list, give the
+ * list's content container `flexGrow: 1` so there's space to fill.
  */
-export function EmptyState({ icon: Icon, message }: EmptyStateProps) {
+export function EmptyState({ icon: Icon, message, action }: EmptyStateProps) {
   const { theme } = useTheme();
 
   return (
@@ -36,6 +39,11 @@ export function EmptyState({ icon: Icon, message }: EmptyStateProps) {
       <Text style={[styles.message, { color: theme.textMuted }]}>
         {message}
       </Text>
+      {action && (
+        <View style={styles.action}>
+          <SecondaryButton label={action.label} onPress={action.onPress} />
+        </View>
+      )}
     </View>
   );
 }
@@ -55,5 +63,8 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md,
     fontFamily: fontFamily.regular,
     textAlign: "center",
+  },
+  action: {
+    alignSelf: "stretch",
   },
 });

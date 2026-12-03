@@ -1,6 +1,7 @@
 /**
  * The signed-in user's ratings, in the `ratings` table: one current rating per
- * movie. Row level security limits every query here to their own rows.
+ * movie. Row level security limits reads to their own rows, but queries here
+ * filter by user anyway, so they stay right if ratings become public.
  */
 
 import { supabase } from "@/lib/supabase";
@@ -8,12 +9,14 @@ import { cacheMovie } from "@/lib/tmdb";
 
 /** The user's rating of a movie, from 1 to 10. Null when they haven't rated it. */
 export async function getMyRating(
+  userId: string,
   movieId: number,
   signal: AbortSignal,
 ): Promise<number | null> {
   const { data, error } = await supabase
     .from("ratings")
     .select("rating")
+    .eq("user_id", userId)
     .eq("film_id", movieId)
     .abortSignal(signal)
     .maybeSingle();

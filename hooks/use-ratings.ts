@@ -11,9 +11,15 @@ export const ratingKey = (movieId: number) => ["ratings", movieId];
  * rated it, and undefined until it loads.
  */
 export function useMyRating(movieId: number) {
+  const { session } = useSession();
+
   return useQuery({
     queryKey: ratingKey(movieId),
-    queryFn: ({ signal }) => getMyRating(movieId, signal),
+    queryFn: ({ signal }) => {
+      // Only signed-in screens can reach this.
+      if (!session) throw new Error("Not signed in");
+      return getMyRating(session.user.id, movieId, signal);
+    },
   });
 }
 

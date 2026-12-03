@@ -304,7 +304,16 @@ export const iconStrokeWidth = {
  * initials or icon in it.
  */
 export const avatar = {
+  sm: { size: 44, initialsSize: fontSize.md, iconSize: iconSize.md }, // lists of people
   lg: { size: 72, initialsSize: fontSize.xl, iconSize: iconSize.xl }, // a profile
 } as const;
 
 export type AvatarSize = keyof typeof avatar;
+
+/**
+ * The small Follow button in lists of people. It keeps one width whether it
+ * says "Follow" or "Following", so rows don't shift when it's tapped.
+ */
+export const followButton = {
+  minWidth: 104,
+} as const;

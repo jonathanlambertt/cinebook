@@ -1,7 +1,7 @@
 /**
- * The signed-in user's profile, in the `profiles` table: one row per account,
- * made at sign-up. Row level security limits it to their own row, and they can
- * change only their name, username and bio.
+ * Profiles, in the `profiles` table: one row per account, made at sign-up.
+ * Everyone signed in can read everyone's, and people can change only their own
+ * name, username and bio.
  */
 
 import { supabase } from "@/lib/supabase";
@@ -11,6 +11,13 @@ export type Profile = {
   username: string | null;
   displayName: string | null;
   bio: string | null;
+};
+
+/** Enough of someone to list them: who they are and how to open their profile. */
+export type PersonSummary = {
+  id: string;
+  username: string | null;
+  displayName: string | null;
 };
 
 /**
@@ -23,6 +30,19 @@ export const USERNAME_MAX_LENGTH = 20;
 export const DISPLAY_NAME_MAX_LENGTH = 50;
 export const BIO_MAX_LENGTH = 240;
 
+/** What to call someone with neither a name nor a username. */
+export const NAMELESS_PERSON = "Cinebook member";
+
+/** What to call someone: their name, else their @username. */
+export function nameOf(
+  person: Pick<Profile, "displayName" | "username">,
+  fallback = NAMELESS_PERSON,
+): string {
+  if (person.displayName !== null) return person.displayName;
+  if (person.username !== null) return `@${person.username}`;
+  return fallback;
+}
+
 /** Thrown when saving a username someone else already has. */
 export class UsernameTakenError extends Error {
   constructor() {
@@ -31,8 +51,8 @@ export class UsernameTakenError extends Error {
   }
 }
 
-/** The user's profile. */
-export async function getMyProfile(
+/** A user's profile. */
+export async function getProfile(
   userId: string,
   signal: AbortSignal,
 ): Promise<Profile> {
@@ -70,7 +90,7 @@ export async function updateProfile(
   if (error) throw error;
 }
 
-/** How many different movies the user has logged. */
+/** How many different movies a user has logged. */
 export async function getLoggedMovieCount(
   userId: string,
   signal: AbortSignal,
@@ -81,4 +101,25 @@ export async function getLoggedMovieCount(
 
   if (error) throw error;
   return data;
+}
+
+/**
+ * Up to 30 people whose username starts with the search or whose name contains
+ * it, best matches first, leaving out the signed-in user. A leading @ is
+ * ignored.
+ */
+export async function searchProfiles(
+  search: string,
+  signal: AbortSignal,
+): Promise<PersonSummary[]> {
+  const { data, error } = await supabase
+    .rpc("search_profiles", { search })
+    .abortSignal(signal);
+
+  if (error) throw error;
+  return data.map(({ id, username, display_name }) => ({
+    id,
+    username,
+    displayName: display_name,
+  }));
 }

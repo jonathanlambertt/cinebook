@@ -22,20 +22,31 @@ import {
   maxContentWidth,
   spacing,
 } from "@/constants/theme";
+import { useFollowCounts } from "@/hooks/use-follows";
 import { useLoggedMovieCount, useMyProfile } from "@/hooks/use-profile";
+import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
 
 /**
  * Your profile: your name, username and bio, how many movies you've logged,
- * and your watchlist. Edit profile changes the first three, and the gear opens
- * Settings.
+ * who follows you and whom you follow, and your watchlist. Edit profile
+ * changes the first three, and the gear opens Settings.
  */
 export default function ProfileScreen() {
   const { theme } = useTheme();
   const profile = useMyProfile();
   const movieCount = useLoggedMovieCount();
+  const { session } = useSession();
+  const userId = session?.user.id;
+  const followCounts = useFollowCounts(userId);
 
   const editProfile = () => router.push("/edit-profile");
+  const openPeople = (
+    pathname: "/user/[id]/followers" | "/user/[id]/following",
+  ) => {
+    // Only signed-in screens can reach this.
+    if (userId !== undefined) router.push({ pathname, params: { id: userId } });
+  };
 
   return (
     // The tab bar covers the bottom inset.
@@ -76,10 +87,16 @@ export default function ProfileScreen() {
         <ProfileStats
           stats={[
             { count: movieCount.data, label: "Movies" },
-            // Following isn't built yet: these become real counts once there's
-            // a follows table.
-            { count: 0, label: "Followers" },
-            { count: 0, label: "Following" },
+            {
+              count: followCounts.data?.followers,
+              label: "Followers",
+              onPress: () => openPeople("/user/[id]/followers"),
+            },
+            {
+              count: followCounts.data?.following,
+              label: "Following",
+              onPress: () => openPeople("/user/[id]/following"),
+            },
           ]}
         />
         <SecondaryButton label="Edit profile" onPress={editProfile} />

@@ -1,16 +1,20 @@
 /**
- * The signed-in user's watchlist, in the `watchlist` table. Row level security
- * limits every query here to their own rows.
+ * Watchlists, in the `watchlist` table. Everyone signed in can read everyone's
+ * watchlist, so every query here filters by user.
  */
 
 import { supabase } from "@/lib/supabase";
 import { cacheMovie, type Movie } from "@/lib/tmdb";
 
-/** The watchlist's movies, most recently added first. */
-export async function getWatchlist(signal: AbortSignal): Promise<Movie[]> {
+/** A user's watchlist, most recently added first. */
+export async function getWatchlist(
+  userId: string,
+  signal: AbortSignal,
+): Promise<Movie[]> {
   const { data, error } = await supabase
     .from("watchlist")
     .select("created_at, films (id, title, poster_path, release_date)")
+    .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .abortSignal(signal);
 

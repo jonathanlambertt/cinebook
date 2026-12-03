@@ -1,6 +1,6 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { fontFamily, fontSize, spacing } from "@/constants/theme";
+import { fontFamily, fontSize, radius, spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
 type Stat = {
@@ -8,6 +8,8 @@ type Stat = {
   count: number | undefined;
   /** e.g. "Movies". */
   label: string;
+  /** When given, tapping the stat calls this, e.g. to list the people counted. */
+  onPress?: () => void;
 };
 
 type ProfileStatsProps = {
@@ -20,18 +22,24 @@ export function ProfileStats({ stats }: ProfileStatsProps) {
 
   return (
     <View style={styles.row}>
-      {stats.map(({ count, label }) => {
+      {stats.map(({ count, label, onPress }) => {
         const number = count?.toLocaleString("en-US");
         return (
-          <View
+          <Pressable
             key={label}
             accessible
+            accessibilityRole={onPress ? "button" : undefined}
             accessibilityLabel={
               number === undefined
                 ? `${label}, loading`
                 : `${number} ${label.toLowerCase()}`
             }
-            style={styles.stat}
+            disabled={!onPress}
+            onPress={onPress}
+            style={({ pressed }) => [
+              styles.stat,
+              pressed && { backgroundColor: theme.surface },
+            ]}
           >
             <Text style={[styles.count, { color: theme.text }]}>
               {number ?? "–"}
@@ -39,7 +47,7 @@ export function ProfileStats({ stats }: ProfileStatsProps) {
             <Text style={[styles.label, { color: theme.textMuted }]}>
               {label}
             </Text>
-          </View>
+          </Pressable>
         );
       })}
     </View>
@@ -53,6 +61,8 @@ const styles = StyleSheet.create({
   stat: {
     flex: 1,
     alignItems: "center",
+    paddingVertical: spacing.xs,
+    borderRadius: radius.md,
     gap: spacing.xs,
   },
   count: {

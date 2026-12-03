@@ -90,7 +90,11 @@ function RootNavigator() {
         <Stack.Screen name="movie/[id]" />
         <Stack.Screen name="rate/[id]" options={{ presentation: "modal" }} />
         <Stack.Screen name="log" options={{ presentation: "modal" }} />
-        <Stack.Screen name="watchlist" />
+        <Stack.Screen name="find-people" />
+        <Stack.Screen name="user/[id]/index" />
+        <Stack.Screen name="user/[id]/followers" />
+        <Stack.Screen name="user/[id]/following" />
+        <Stack.Screen name="user/[id]/watchlist" />
         <Stack.Screen name="settings" />
         <Stack.Screen
           name="edit-profile"

@@ -14,21 +14,37 @@ import {
   removeFromWatchlist,
 } from "@/lib/watchlist";
 
-const watchlistQuery = queryOptions({
-  // Signing out clears the query cache, so the key needs no user id.
-  queryKey: ["watchlist"],
-  queryFn: ({ signal }) => getWatchlist(signal),
-});
-
-/** The watchlist's movies, most recently added first. */
-export function useWatchlist() {
-  return useQuery(watchlistQuery);
+/**
+ * A user's watchlist. Undefined is the signed-in user: only signed-in screens
+ * use these, so there always is one.
+ */
+function watchlistQuery(userId: string | undefined) {
+  return queryOptions({
+    queryKey: ["watchlist", userId],
+    queryFn: ({ signal }) => {
+      if (userId === undefined) throw new Error("Not signed in");
+      return getWatchlist(userId, signal);
+    },
+  });
 }
 
-/** Whether a movie is on the watchlist. Undefined until the watchlist loads. */
+/**
+ * A user's watchlist, most recently added first: the signed-in user's when
+ * given no id.
+ */
+export function useWatchlist(userId?: string) {
+  const { session } = useSession();
+  return useQuery(watchlistQuery(userId ?? session?.user.id));
+}
+
+/**
+ * Whether a movie is on the signed-in user's watchlist. Undefined until the
+ * watchlist loads.
+ */
 export function useIsOnWatchlist(movieId: number): boolean | undefined {
+  const { session } = useSession();
   const { data } = useQuery({
-    ...watchlistQuery,
+    ...watchlistQuery(session?.user.id),
     select: (movies) => movies.some((movie) => movie.id === movieId),
   });
   return data;
@@ -41,13 +57,13 @@ type ToggleVariables = {
 };
 
 /**
- * Adds a movie to the watchlist or removes it. The watchlist changes straight
- * away, and goes back if saving fails.
+ * Adds a movie to the signed-in user's watchlist or removes it. The watchlist
+ * changes straight away, and goes back if saving fails.
  */
 export function useToggleWatchlist() {
   const queryClient = useQueryClient();
   const { session } = useSession();
-  const { queryKey } = watchlistQuery;
+  const { queryKey } = watchlistQuery(session?.user.id);
 
   return useMutation({
     mutationFn: async ({ movie, add }: ToggleVariables) => {

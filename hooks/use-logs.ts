@@ -7,19 +7,31 @@ import { getDiary, hasLogged, logMovie, type NewLog } from "@/lib/logs";
 // Signing out clears the query cache, so the keys need no user id.
 const logsKey = ["logs"];
 
-/** The diary, most recently watched first. */
+/** The signed-in user's diary, most recently watched first. */
 export function useDiary() {
+  const { session } = useSession();
+
   return useQuery({
     queryKey: [...logsKey, "diary"],
-    queryFn: ({ signal }) => getDiary(signal),
+    queryFn: ({ signal }) => {
+      // Only signed-in screens can reach this.
+      if (!session) throw new Error("Not signed in");
+      return getDiary(session.user.id, signal);
+    },
   });
 }
 
-/** Whether the user has logged a movie before. Undefined until it loads. */
+/** Whether the signed-in user has logged a movie. Undefined until it loads. */
 export function useHasLogged(movieId: number) {
+  const { session } = useSession();
+
   return useQuery({
     queryKey: [...logsKey, "has-logged", movieId],
-    queryFn: ({ signal }) => hasLogged(movieId, signal),
+    queryFn: ({ signal }) => {
+      // Only signed-in screens can reach this.
+      if (!session) throw new Error("Not signed in");
+      return hasLogged(session.user.id, movieId, signal);
+    },
   });
 }
 
