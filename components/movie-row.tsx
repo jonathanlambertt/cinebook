@@ -10,21 +10,27 @@ import type { Movie } from "@/lib/tmdb";
 
 type MovieRowProps = {
   movie: Movie;
+  /** Called on tap, in place of opening the movie's screen. */
+  onSelect?: (movie: Movie) => void;
 };
 
 /**
  * A movie in a list: poster, title, release year and runtime. Tapping it opens
- * the movie's screen. The runtime is fetched when the row appears, and left out
+ * the movie's screen, unless given `onSelect`. The runtime is fetched when the row appears, and left out
  * when it's unknown or fails to load.
  */
-export function MovieRow({ movie }: MovieRowProps) {
+export function MovieRow({ movie, onSelect }: MovieRowProps) {
   const { theme } = useTheme();
   const { data: details } = useMovieDetails(movie.id);
 
   const handlePress = () => {
     // So the search bar doesn't keep focus behind the movie's screen.
     Keyboard.dismiss();
-    router.push({ pathname: "/movie/[id]", params: { id: movie.id } });
+    if (onSelect) {
+      onSelect(movie);
+    } else {
+      router.push({ pathname: "/movie/[id]", params: { id: movie.id } });
+    }
   };
 
   return (

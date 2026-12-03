@@ -22,6 +22,8 @@ type SearchBarProps = {
   placeholder: string;
   value: string;
   onChangeText: (text: string) => void;
+  /** Focuses it when it appears, bringing up the keyboard. */
+  autoFocus?: boolean;
 };
 
 /**
@@ -32,6 +34,7 @@ export function SearchBar({
   placeholder,
   value,
   onChangeText,
+  autoFocus = false,
 }: SearchBarProps) {
   const { theme } = useTheme();
   const inputRef = useRef<TextInputInstance>(null);
@@ -49,6 +52,7 @@ export function SearchBar({
         ref={inputRef}
         value={value}
         onChangeText={onChangeText}
+        autoFocus={autoFocus}
         accessibilityLabel={placeholder}
         autoCorrect={false}
         cursorColor={cursorColor}

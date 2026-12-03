@@ -27,12 +27,17 @@ const SEARCH_DELAY_MS = 300;
 type MovieSearchResultsProps = {
   /** What to search for. Render this component only when it isn't empty. */
   title: string;
+  /** Called when a movie is tapped, in place of opening its screen. */
+  onSelect?: (movie: Movie) => void;
 };
 
 /**
  * Movies matching a title, updating as it's typed and loading more on scroll.
  */
-export function MovieSearchResults({ title }: MovieSearchResultsProps) {
+export function MovieSearchResults({
+  title,
+  onSelect,
+}: MovieSearchResultsProps) {
   const { theme } = useTheme();
   const listRef = useRef<FlatList<Movie>>(null);
   const searchedTitle = useDebouncedValue(title, SEARCH_DELAY_MS, "");
@@ -91,7 +96,7 @@ export function MovieSearchResults({ title }: MovieSearchResultsProps) {
       ref={listRef}
       data={movies}
       keyExtractor={(movie) => String(movie.id)}
-      renderItem={({ item }) => <MovieRow movie={item} />}
+      renderItem={({ item }) => <MovieRow movie={item} onSelect={onSelect} />}
       onEndReached={handleEndReached}
       onEndReachedThreshold={1}
       // Each row fetches its details, so don't render far past the screen.

@@ -210,7 +210,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      log_movie: {
+        Args: {
+          film_id: number
+          is_rewatch: boolean
+          rating: number
+          review?: string
+          watched_on: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

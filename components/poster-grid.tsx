@@ -20,6 +20,8 @@ type PosterGridProps = {
   header?: ReactElement;
   /** Shown in place of the grid when there are no movies. */
   empty?: ReactElement;
+  /** Called when a poster is tapped, in place of opening its movie's screen. */
+  onSelect?: (movie: Movie) => void;
 };
 
 /** A blank cell, so a short last row's posters keep the width of the rest. */
@@ -27,9 +29,15 @@ type Gap = { gap: true; key: string };
 
 /**
  * A scrolling grid of movie posters. Tapping a poster opens the movie's
- * screen.
+ * screen, unless given `onSelect`.
  */
-export function PosterGrid({ movies, size, header, empty }: PosterGridProps) {
+export function PosterGrid({
+  movies,
+  size,
+  header,
+  empty,
+  onSelect,
+}: PosterGridProps) {
   const { columns, gap } = posterGrid[size];
   const shortBy = (columns - (movies.length % columns)) % columns;
   const cells: (Movie | Gap)[] = [
@@ -50,7 +58,7 @@ export function PosterGrid({ movies, size, header, empty }: PosterGridProps) {
         "gap" in item ? (
           <View style={styles.cell} />
         ) : (
-          <GridPoster movie={item} />
+          <GridPoster movie={item} onSelect={onSelect} />
         )
       }
       numColumns={columns}
@@ -67,7 +75,11 @@ export function PosterGrid({ movies, size, header, empty }: PosterGridProps) {
   );
 }
 
-function GridPoster({ movie }: { movie: Movie }) {
+type GridPosterProps = Pick<PosterGridProps, "onSelect"> & {
+  movie: Movie;
+};
+
+function GridPoster({ movie, onSelect }: GridPosterProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -75,7 +87,11 @@ function GridPoster({ movie }: { movie: Movie }) {
       onPress={() => {
         // So a search bar doesn't keep focus behind the movie's screen.
         Keyboard.dismiss();
-        router.push({ pathname: "/movie/[id]", params: { id: movie.id } });
+        if (onSelect) {
+          onSelect(movie);
+        } else {
+          router.push({ pathname: "/movie/[id]", params: { id: movie.id } });
+        }
       }}
       style={({ pressed }) => [styles.cell, pressed && styles.pressed]}
     >

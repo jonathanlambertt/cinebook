@@ -24,17 +24,23 @@ function wholeRows(movies: Movie[]): Movie[] {
   return movies.slice(0, movies.length - (movies.length % columns));
 }
 
+type PopularMoviesProps = {
+  /** Called when a poster is tapped, in place of opening its movie's screen. */
+  onSelect?: (movie: Movie) => void;
+};
+
 /**
  * This week's most popular movies, as a grid of posters under a heading.
- * Tapping a poster opens the movie's screen.
+ * Tapping a poster opens the movie's screen, unless given `onSelect`.
  */
-export function PopularMovies() {
+export function PopularMovies({ onSelect }: PopularMoviesProps) {
   const { theme } = useTheme();
   const trending = useTrendingMovies();
 
   return (
     <PosterGrid
       size="lg"
+      onSelect={onSelect}
       movies={trending.data ? wholeRows(trending.data) : []}
       header={
         <Text

@@ -4,7 +4,7 @@ import { useSession } from "@/hooks/use-session";
 import { getMyRating, rateMovie, removeRating } from "@/lib/ratings";
 
 // Signing out clears the query cache, so the key needs no user id.
-const ratingKey = (movieId: number) => ["ratings", movieId];
+export const ratingKey = (movieId: number) => ["ratings", movieId];
 
 /**
  * The user's rating of a movie, from 1 to 10. `data` is null when they haven't

@@ -217,7 +217,7 @@ export type PosterSize = keyof typeof posterWidth;
 
 /** Grids of posters: how many columns, and the gap between posters. */
 export const posterGrid = {
-  lg: { columns: 3, gap: spacing.md }, // Home's popular movies
+  lg: { columns: 3, gap: spacing.sm }, // Home's popular movies
   sm: { columns: 4, gap: spacing.sm }, // the watchlist
 } as const;
 
@@ -250,6 +250,22 @@ export const ratingPulse = {
   duration: 70,
   damping: 18,
   stiffness: 200,
+} as const;
+
+/** The diary's column of day numbers, wide enough for "28". */
+export const diaryDayWidth = 28;
+
+/** The log form's review field: room for a few lines before it scrolls. */
+export const reviewFieldMinHeight = 96;
+
+/**
+ * The tab bar, with the round log button in its middle. The button sits inside
+ * the bar, not above it: Android doesn't deliver touches outside a view's parent.
+ */
+export const tabBar = {
+  height: 56, // not counting the bottom safe area
+  logButtonSize: 48,
+  logSlotWidth: 72, // the log button's space between the tabs
 } as const;
 
 /** Lucide icon sizes. */

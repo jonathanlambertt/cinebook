@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Backdrop } from "@/components/backdrop";
 import { BackdropBackButton } from "@/components/backdrop-back-button";
 import { TextButton } from "@/components/button";
+import { LogButton } from "@/components/log-button";
 import { Poster } from "@/components/poster";
 import { RatingButton } from "@/components/rating-button";
 import { WatchlistButton } from "@/components/watchlist-button";
@@ -38,7 +39,7 @@ const MAX_GENRES = 2;
 /**
  * A movie's details, opened from a search result or a poster grid: its backdrop
  * along the top, with the poster overlapping it. Has buttons to rate the movie,
- * above its description, and to add it to the watchlist, below.
+ * above its description, and to log it and add it to the watchlist, below.
  */
 export default function MovieScreen() {
   const { theme } = useTheme();
@@ -129,6 +130,7 @@ function Details({ movie }: { movie: MovieDetails }) {
       >
         {movie.description ?? "No description available."}
       </Text>
+      <LogButton movieId={movie.id} />
       <WatchlistButton movie={movie} />
     </View>
   );

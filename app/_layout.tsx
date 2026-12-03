@@ -85,6 +85,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="movie/[id]" />
         <Stack.Screen name="rate/[id]" options={{ presentation: "modal" }} />
+        <Stack.Screen name="log" options={{ presentation: "modal" }} />
       </Stack.Protected>
     </Stack>
   );
