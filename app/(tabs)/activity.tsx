@@ -1,21 +1,120 @@
 import { router } from "expo-router";
 import Bell from "lucide-react-native/icons/bell";
 import UserPlus from "lucide-react-native/icons/user-plus";
-import { StyleSheet } from "react-native";
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { ActivityRow } from "@/components/activity-row";
+import { TextButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { IconButton } from "@/components/icon-button";
 import { ScreenTitle } from "@/components/screen-title";
+import {
+  fontFamily,
+  fontSize,
+  maxContentWidth,
+  spacing,
+} from "@/constants/theme";
+import { useActivityFeed } from "@/hooks/use-activity";
 import { useTheme } from "@/hooks/use-theme";
 
 /**
- * What the people you follow have been watching. The feed isn't built yet, so
- * for now it's an empty state, with a way to find people to follow.
+ * What the people you follow have been doing, newest first: the movies they
+ * log, rate and add to their watchlists, and whom they follow, along with who
+ * follows you. Pull down to refresh; older activity loads on scroll. The
+ * header's button finds people to follow.
  */
 export default function ActivityScreen() {
   const { theme } = useTheme();
+  const feed = useActivityFeed();
+  const events = feed.data;
+  // Only a pull shows the spinner at the top, not refreshes in the background.
+  const [refreshing, setRefreshing] = useState(false);
   const findPeople = () => router.push("/find-people");
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await feed.refetch();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  // After a failure, wait for "Try again" instead of retrying on every scroll.
+  const handleEndReached = () => {
+    if (feed.hasNextPage && !feed.isFetching && !feed.isFetchNextPageError) {
+      feed.fetchNextPage();
+    }
+  };
+
+  let body;
+  if (!events && feed.isError) {
+    body = (
+      <View style={styles.message}>
+        <Text style={[styles.messageText, { color: theme.textMuted }]}>
+          Couldn&apos;t load activity. Check your connection.
+        </Text>
+        <TextButton label="Try again" onPress={() => feed.refetch()} />
+      </View>
+    );
+  } else if (!events) {
+    body = (
+      <View style={styles.message}>
+        <ActivityIndicator color={theme.textMuted} />
+      </View>
+    );
+  } else {
+    body = (
+      <FlatList
+        data={events}
+        keyExtractor={(event) => event.id}
+        renderItem={({ item }) => <ActivityRow event={item} />}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={1}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={theme.textMuted}
+            colors={[theme.textMuted]}
+          />
+        }
+        ListEmptyComponent={
+          <EmptyState
+            icon={Bell}
+            message="When people you follow log movies, they'll show up here."
+            action={{ label: "Find people to follow", onPress: findPeople }}
+          />
+        }
+        ListFooterComponent={
+          feed.isFetchingNextPage ? (
+            <ActivityIndicator color={theme.textMuted} style={styles.footer} />
+          ) : feed.isFetchNextPageError ? (
+            <View style={styles.footer}>
+              <Text style={[styles.messageText, { color: theme.textMuted }]}>
+                Couldn&apos;t load more activity. Check your connection.
+              </Text>
+              <TextButton
+                label="Try again"
+                onPress={() => feed.fetchNextPage()}
+              />
+            </View>
+          ) : undefined
+        }
+        style={styles.list}
+        contentContainerStyle={styles.listContent}
+      />
+    );
+  }
 
   return (
     // The tab bar covers the bottom inset.
@@ -26,14 +125,14 @@ export default function ActivityScreen() {
       <ScreenTitle
         title="Activity"
         action={
-          <IconButton icon={UserPlus} label="Find people" onPress={findPeople} />
+          <IconButton
+            icon={UserPlus}
+            label="Find people"
+            onPress={findPeople}
+          />
         }
       />
-      <EmptyState
-        icon={Bell}
-        message="When people you follow log movies, they'll show up here."
-        action={{ label: "Find people to follow", onPress: findPeople }}
-      />
+      {body}
     </SafeAreaView>
   );
 }
@@ -41,5 +140,35 @@ export default function ActivityScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+  },
+  list: {
+    flex: 1,
+  },
+  listContent: {
+    // So the empty state can center itself in the space.
+    flexGrow: 1,
+    alignSelf: "center",
+    width: "100%",
+    // The side padding doesn't count toward the maximum width.
+    maxWidth: maxContentWidth + spacing.md * 2,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    gap: spacing.xs,
+  },
+  footer: {
+    paddingVertical: spacing.lg,
+    gap: spacing.sm,
+  },
+  message: {
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: maxContentWidth,
+    padding: spacing.xl,
+    gap: spacing.sm,
+  },
+  messageText: {
+    fontSize: fontSize.md,
+    fontFamily: fontFamily.regular,
+    textAlign: "center",
   },
 });

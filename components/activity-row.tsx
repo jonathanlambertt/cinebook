@@ -1,0 +1,202 @@
+import { router } from "expo-router";
+import Heart from "lucide-react-native/icons/heart";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+
+import { Avatar } from "@/components/avatar";
+import { Poster } from "@/components/poster";
+import {
+  fontFamily,
+  fontSize,
+  iconSize,
+  pressedOpacity,
+  radius,
+  spacing,
+} from "@/constants/theme";
+import { useSession } from "@/hooks/use-session";
+import { useTheme } from "@/hooks/use-theme";
+import type { ActivityEvent } from "@/lib/activity";
+import { formatTimeAgo, parseTimestamp } from "@/lib/dates";
+import { nameOf } from "@/lib/profile";
+import { MAX_RATING, RATING_WORDS, ratingColor } from "@/lib/rating-scale";
+
+type ActivityRowProps = {
+  event: ActivityEvent;
+};
+
+/** One sentence's parts: plain words, and names or titles in bold. */
+type Part = { text: string; bold?: boolean };
+
+/** What happened, as a sentence, e.g. "Alex watched Dune". */
+function sentenceOf(event: ActivityEvent, yourId: string | undefined): Part[] {
+  const actor = { text: nameOf(event.actor), bold: true };
+  switch (event.kind) {
+    case "log":
+    case "rating": {
+      const verb = event.kind === "log" ? " watched " : " rated ";
+      return [actor, { text: verb }, { text: event.movie.title, bold: true }];
+    }
+    case "watchlist":
+      return [
+        actor,
+        { text: " added " },
+        { text: event.movie.title, bold: true },
+        { text: " to their watchlist" },
+      ];
+    case "follow":
+      if (event.target.id === yourId) {
+        return [actor, { text: " followed you" }];
+      }
+      return [
+        actor,
+        { text: " followed " },
+        { text: nameOf(event.target), bold: true },
+      ];
+  }
+}
+
+/** Opens someone's profile. */
+function openProfile(id: string) {
+  router.push({ pathname: "/user/[id]", params: { id } });
+}
+
+/**
+ * Something in the Activity feed: who did it, what they did as a sentence, how
+ * long ago, the rating for a log or a rating, and the movie's poster. Tapping
+ * it opens the movie, or for a follow the person followed (or the follower,
+ * when it was you). Tapping the avatar opens the profile of whoever did it.
+ */
+export function ActivityRow({ event }: ActivityRowProps) {
+  const { scheme, theme } = useTheme();
+  const { session } = useSession();
+  const yourId = session?.user.id;
+  const parts = sentenceOf(event, yourId);
+  const timeAgo = formatTimeAgo(parseTimestamp(event.occurredAt));
+  const movie = event.kind === "follow" ? null : event.movie;
+  const rating =
+    event.kind === "log" || event.kind === "rating" ? event.rating : null;
+
+  const handlePress = () => {
+    if (event.kind !== "follow") {
+      router.push({ pathname: "/movie/[id]", params: { id: event.movie.id } });
+    } else if (event.target.id === yourId) {
+      openProfile(event.actor.id);
+    } else {
+      openProfile(event.target.id);
+    }
+  };
+
+  const accessibilityLabel = [
+    parts.map((part) => part.text).join(""),
+    rating !== null &&
+      `rated ${rating} out of ${MAX_RATING}, ${RATING_WORDS[rating]}`,
+    timeAgo === "now" ? "just now" : timeAgo,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={handlePress}
+      style={({ pressed }) => [
+        styles.row,
+        pressed && { backgroundColor: theme.surface },
+      ]}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${nameOf(event.actor)}'s profile`}
+        hitSlop={spacing.xs}
+        onPress={() => openProfile(event.actor.id)}
+        style={({ pressed }) => pressed && styles.pressed}
+      >
+        <Avatar
+          displayName={event.actor.displayName}
+          username={event.actor.username}
+          size="sm"
+        />
+      </Pressable>
+      <View style={styles.text}>
+        <Text style={[styles.sentence, { color: theme.text }]}>
+          {parts.map((part, index) => (
+            <Text
+              // The parts never change order.
+              key={index}
+              style={part.bold ? styles.bold : styles.plain}
+            >
+              {part.text}
+            </Text>
+          ))}
+        </Text>
+        <View style={styles.meta}>
+          <Text style={[styles.time, { color: theme.textMuted }]}>
+            {timeAgo}
+          </Text>
+          {rating !== null && (
+            <View style={styles.rating}>
+              <Heart
+                color={ratingColor(rating, scheme)}
+                fill={ratingColor(rating, scheme)}
+                size={iconSize.sm}
+              />
+              <Text style={[styles.ratingNumber, { color: theme.text }]}>
+                {rating}
+              </Text>
+            </View>
+          )}
+        </View>
+      </View>
+      {movie && <Poster posterPath={movie.posterPath} size="xs" />}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: spacing.sm,
+    // Keeps the avatar lined up with the screen title, with the pressed
+    // background reaching past it.
+    marginHorizontal: -spacing.sm,
+    borderRadius: radius.md,
+    gap: spacing.md,
+  },
+  pressed: {
+    opacity: pressedOpacity,
+  },
+  text: {
+    flex: 1,
+    gap: spacing.xs,
+  },
+  sentence: {
+    fontSize: fontSize.md,
+    fontFamily: fontFamily.regular,
+  },
+  plain: {
+    fontFamily: fontFamily.regular,
+  },
+  bold: {
+    fontFamily: fontFamily.semibold,
+  },
+  meta: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+  },
+  time: {
+    fontSize: fontSize.sm,
+    fontFamily: fontFamily.regular,
+  },
+  rating: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+  ratingNumber: {
+    fontSize: fontSize.sm,
+    fontFamily: fontFamily.bold,
+    fontVariant: ["tabular-nums"],
+  },
+});

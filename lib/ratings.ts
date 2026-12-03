@@ -1,7 +1,7 @@
 /**
- * The signed-in user's ratings, in the `ratings` table: one current rating per
- * movie. Row level security limits reads to their own rows, but queries here
- * filter by user anyway, so they stay right if ratings become public.
+ * Ratings, in the `ratings` table: each user's current rating of each movie
+ * they've rated. Everyone signed in can read everyone's ratings, so every query
+ * here filters by user.
  */
 
 import { supabase } from "@/lib/supabase";
@@ -35,15 +35,13 @@ export async function rateMovie(
   // function can write.
   await cacheMovie(movieId);
 
-  const { error } = await supabase.from("ratings").upsert(
-    {
-      user_id: userId,
-      film_id: movieId,
-      rating,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "user_id,film_id" },
-  );
+  // The database sets updated_at, so ratings are timed by its clock.
+  const { error } = await supabase
+    .from("ratings")
+    .upsert(
+      { user_id: userId, film_id: movieId, rating },
+      { onConflict: "user_id,film_id" },
+    );
   if (error) throw error;
 }
 

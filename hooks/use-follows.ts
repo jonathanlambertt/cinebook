@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { Alert } from "react-native";
 
+import { activityKey } from "@/hooks/use-activity";
 import { useSession } from "@/hooks/use-session";
 import {
   follow,
@@ -115,7 +116,11 @@ export function useToggleFollow() {
         "Check your connection and try again.",
       );
     },
-    // Counts and lists of followers change too.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: followsKey }),
+    // Counts and lists of followers change too, and so does whose activity
+    // the feed shows.
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: followsKey });
+      queryClient.invalidateQueries({ queryKey: activityKey });
+    },
   });
 }

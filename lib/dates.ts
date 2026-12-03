@@ -1,7 +1,10 @@
 /**
  * Calendar dates, such as the day a movie was watched. They're local days with
- * no time or time zone, stored as "YYYY-MM-DD". `Date` objects here always sit
- * at local midnight.
+ * no time or time zone, stored as "YYYY-MM-DD". `Date` objects for them always
+ * sit at local midnight.
+ *
+ * Also moments from the database, such as when something was logged, which
+ * are full timestamps: read them with parseTimestamp.
  */
 
 /** Midnight at the start of a date's day. */
@@ -66,4 +69,37 @@ export function formatMonth(date: Date): string {
 /** e.g. "Mon". */
 export function formatWeekday(date: Date): string {
   return date.toLocaleDateString("en-US", { weekday: "short" });
+}
+
+/**
+ * A moment from the database, such as when something was logged, e.g.
+ * "2026-12-03T10:15:30.123456+00:00". Unlike a "YYYY-MM-DD" day, it says its
+ * time zone, so `Date` reads it correctly, once its fraction of a second is cut
+ * to the milliseconds that `Date` understands.
+ */
+export function parseTimestamp(timestamp: string): Date {
+  return new Date(timestamp.replace(/(\.\d{3})\d+/, "$1"));
+}
+
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+
+/**
+ * How long ago a moment was, briefly: "now", "5m", "3h" or "2d", and from a
+ * week ago its date, e.g. "Nov 26", with the year if it isn't this year's.
+ */
+export function formatTimeAgo(date: Date, now = new Date()): string {
+  // A clock a little ahead of the phone's still reads as "now".
+  const elapsed = Math.max(0, now.getTime() - date.getTime());
+  if (elapsed < MINUTE_MS) return "now";
+  if (elapsed < HOUR_MS) return `${Math.floor(elapsed / MINUTE_MS)}m`;
+  if (elapsed < DAY_MS) return `${Math.floor(elapsed / HOUR_MS)}h`;
+  if (elapsed < 7 * DAY_MS) return `${Math.floor(elapsed / DAY_MS)}d`;
+
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: date.getFullYear() === now.getFullYear() ? undefined : "numeric",
+  });
 }

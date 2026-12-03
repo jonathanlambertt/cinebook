@@ -244,6 +244,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activity_feed: {
+        Args: { before_at?: string; before_id?: string; page_size?: number }
+        Returns: {
+          actor_display_name: string
+          actor_id: string
+          actor_username: string
+          film_id: number
+          film_poster_path: string
+          film_release_date: string
+          film_title: string
+          id: string
+          kind: string
+          occurred_at: string
+          rating: number
+          target_display_name: string
+          target_id: string
+          target_username: string
+        }[]
+      }
       log_movie: {
         Args: {
           film_id: number
