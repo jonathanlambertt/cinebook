@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react-native";
 import {
   ActivityIndicator,
   Pressable,
@@ -10,6 +11,7 @@ import {
   disabledOpacity,
   fontFamily,
   fontSize,
+  iconSize,
   letterSpacing,
   radius,
   spacing,
@@ -26,6 +28,8 @@ type PrimaryButtonProps = ButtonProps & {
   disabled?: boolean;
   /** Shows a spinner in place of the label, and can't be pressed. */
   loading?: boolean;
+  /** Drawn before the label, in its color. */
+  icon?: LucideIcon;
 };
 
 /**
@@ -37,6 +41,7 @@ export function PrimaryButton({
   onPress,
   disabled = false,
   loading = false,
+  icon: Icon,
 }: PrimaryButtonProps) {
   const { theme } = useTheme();
   const background = theme.accent ?? theme.text;
@@ -57,11 +62,10 @@ export function PrimaryButton({
       ]}
     >
       {/* The label stays, hidden, so the button keeps its size. */}
-      <Text
-        style={[styles.label, { color: labelColor }, loading && styles.hidden]}
-      >
-        {label}
-      </Text>
+      <View style={[styles.content, loading && styles.hidden]}>
+        {Icon && <Icon color={labelColor} size={iconSize.md} />}
+        <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
+      </View>
       {loading && (
         <View style={styles.spinner}>
           <ActivityIndicator color={labelColor} />
@@ -127,6 +131,11 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.xl,
     borderRadius: radius.lg,
+  },
+  content: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
   },
   outlined: {
     borderWidth: StyleSheet.hairlineWidth * 2,

@@ -19,8 +19,9 @@ type MovieActionButtonProps = {
 };
 
 /**
- * A full-width outlined button for something to do with a movie on its screen,
- * such as rating it or adding it to the watchlist.
+ * An outlined button for something to do with a movie on its screen, such as
+ * rating it or adding it to the watchlist. It takes an equal share of the row
+ * it's in, so two sit side by side.
  */
 export function MovieActionButton({
   children,
@@ -57,12 +58,14 @@ export function MovieActionButton({
 
 const styles = StyleSheet.create({
   button: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.sm,
     paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xl,
+    // Narrow enough for its label at half the screen's width.
+    paddingHorizontal: spacing.md,
     borderWidth: StyleSheet.hairlineWidth * 2,
     borderRadius: radius.lg,
   },

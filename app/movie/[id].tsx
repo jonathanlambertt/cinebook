@@ -16,11 +16,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Backdrop } from "@/components/backdrop";
 import { BackdropBackButton } from "@/components/backdrop-back-button";
 import { TextButton } from "@/components/button";
+import { ExpandableText } from "@/components/expandable-text";
 import { LogButton } from "@/components/log-button";
 import { Poster } from "@/components/poster";
 import { RatingButton } from "@/components/rating-button";
 import { WatchlistButton } from "@/components/watchlist-button";
 import {
+  descriptionLines,
   fontFamily,
   fontSize,
   lineHeight,
@@ -38,8 +40,10 @@ const MAX_GENRES = 2;
 
 /**
  * A movie's details, opened from a search result or a poster grid: its backdrop
- * along the top, with the poster overlapping it. Has buttons to rate the movie,
- * above its description, and to log it and add it to the watchlist, below.
+ * along the top, with the poster overlapping it, then its description, cut off
+ * after a few lines until expanded. Below that are the actions: logging the
+ * movie, the main one, then rating it and adding it to the watchlist, side by
+ * side.
  */
 export default function MovieScreen() {
   const { theme } = useTheme();
@@ -121,17 +125,24 @@ function Details({ movie }: { movie: MovieDetails }) {
           )}
         </View>
       </View>
-      <RatingButton movieId={movie.id} />
-      <Text
-        style={[
-          styles.description,
-          { color: movie.description ? theme.text : theme.textMuted },
-        ]}
-      >
-        {movie.description ?? "No description available."}
-      </Text>
-      <LogButton movieId={movie.id} />
-      <WatchlistButton movie={movie} />
+      {movie.description ? (
+        <ExpandableText
+          text={movie.description}
+          lines={descriptionLines}
+          style={[styles.description, { color: theme.text }]}
+        />
+      ) : (
+        <Text style={[styles.description, { color: theme.textMuted }]}>
+          No description available.
+        </Text>
+      )}
+      <View style={styles.actions}>
+        <LogButton movieId={movie.id} />
+        <View style={styles.actionRow}>
+          <RatingButton movieId={movie.id} />
+          <WatchlistButton movie={movie} />
+        </View>
+      </View>
     </View>
   );
 }
@@ -174,6 +185,13 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md,
     fontFamily: fontFamily.regular,
     lineHeight: lineHeight.md,
+  },
+  actions: {
+    gap: spacing.md,
+  },
+  actionRow: {
+    flexDirection: "row",
+    gap: spacing.md,
   },
   message: {
     alignSelf: "center",

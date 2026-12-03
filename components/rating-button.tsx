@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import Heart from "lucide-react-native/icons/heart";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text } from "react-native";
 
 import { MovieActionButton } from "@/components/movie-action-button";
 import {
@@ -8,8 +8,6 @@ import {
   fontSize,
   iconSize,
   letterSpacing,
-  radius,
-  spacing,
 } from "@/constants/theme";
 import { useMyRating } from "@/hooks/use-ratings";
 import { useTheme } from "@/hooks/use-theme";
@@ -20,10 +18,9 @@ type RatingButtonProps = {
 };
 
 /**
- * Opens the rating scrubber for a movie. Reads "Rate this movie" until you've
- * rated it, then "Your rating" with the rating in a badge, e.g. "8/10", and
- * the heart filled in the rating's color. Faded, and can't be pressed, while
- * your rating loads.
+ * Opens the rating scrubber for a movie. Reads "Rate" until you've rated it,
+ * then your rating, e.g. "8/10", beside a heart filled in the rating's color.
+ * Faded, and can't be pressed, while your rating loads.
  */
 export function RatingButton({ movieId }: RatingButtonProps) {
   const { scheme, theme } = useTheme();
@@ -55,20 +52,18 @@ export function RatingButton({ movieId }: RatingButtonProps) {
             fill={ratingColor(rating, scheme)}
             size={iconSize.md}
           />
-          <Text style={[styles.label, { color: theme.text }]}>
-            Your rating
+          <Text
+            numberOfLines={1}
+            style={[styles.label, styles.rating, { color: theme.text }]}
+          >
+            {`${rating}/${MAX_RATING}`}
           </Text>
-          <View style={[styles.badge, { backgroundColor: theme.text }]}>
-            <Text style={[styles.badgeText, { color: theme.background }]}>
-              {`${rating}/${MAX_RATING}`}
-            </Text>
-          </View>
         </>
       ) : (
         <>
           <Heart color={theme.text} size={iconSize.md} />
-          <Text style={[styles.label, { color: theme.text }]}>
-            Rate this movie
+          <Text numberOfLines={1} style={[styles.label, { color: theme.text }]}>
+            Rate
           </Text>
         </>
       )}
@@ -77,19 +72,14 @@ export function RatingButton({ movieId }: RatingButtonProps) {
 }
 
 const styles = StyleSheet.create({
+  // Shrinks to fit a narrow button, ending in "…", rather than overflowing it.
   label: {
+    flexShrink: 1,
     fontSize: fontSize.md,
     fontFamily: fontFamily.semibold,
     letterSpacing: letterSpacing.wide,
   },
-  badge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs / 2,
-    borderRadius: radius.full,
-  },
-  badgeText: {
-    fontSize: fontSize.sm,
-    fontFamily: fontFamily.bold,
+  rating: {
     fontVariant: ["tabular-nums"],
   },
 });

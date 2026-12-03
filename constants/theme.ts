@@ -232,6 +232,9 @@ export const posterAspectRatio = 2 / 3;
 /** How far the movie screen's poster reaches up over the backdrop. */
 export const posterOverlap = 42;
 
+/** How many lines of a movie's description show before "More". */
+export const descriptionLines = 3;
+
 /** Backdrops are always 16:9. */
 export const backdropAspectRatio = 16 / 9;
 
