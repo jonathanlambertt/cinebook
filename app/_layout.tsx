@@ -47,9 +47,9 @@ export default function RootLayout() {
  * when signed out; the tabs, movie screen and Settings by everyone, so people
  * can browse movies without an account; the rest only when signed in.
  *
- * Signing in flips the guards, which close the sign-in screens and leave you
- * where you were. Signing out (or deleting your account) goes back to the
- * landing screen, from the effect below.
+ * Signing in flips the guards, which close the sign-in screens, and the effect
+ * below then opens the Search tab. Signing out (or deleting your account) goes
+ * back to the landing screen, from the same effect.
  */
 function RootNavigator() {
   const { theme } = useTheme();
@@ -74,17 +74,25 @@ function RootNavigator() {
 
   const signedIn = session !== null;
 
-  // After signing out, start again from the landing screen, with nothing to go
-  // back to. The guards alone would leave you on whatever screen you were on
-  // that's open to everyone, such as Settings. An effect, so it runs once the
-  // guards have closed the screens that need an account.
+  // Signing in or out starts again from a known screen, with nothing to go
+  // back to. After signing out that's the landing screen: the guards alone
+  // would leave you on whatever screen you were on that's open to everyone,
+  // such as Settings. After signing in it's the Search tab, even if you signed
+  // in from a prompt on another tab, or from the join sheet on a movie. An
+  // effect, so it runs once the guards have closed the screens that need (or
+  // lack) an account. Only when the session changes, not when the saved one is
+  // read at launch.
   const wasSignedIn = useRef(signedIn);
   useEffect(() => {
-    if (wasSignedIn.current && !signedIn) {
+    if (wasSignedIn.current !== signedIn) {
       if (router.canDismiss()) {
         router.dismissAll();
       }
-      router.replace("/");
+      if (signedIn) {
+        router.navigate("/search");
+      } else {
+        router.replace("/");
+      }
     }
     wasSignedIn.current = signedIn;
   }, [signedIn]);

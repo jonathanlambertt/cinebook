@@ -68,8 +68,8 @@ export default function SignUpScreen() {
         "Open the link we emailed you, then sign in.",
       );
     }
-    // Otherwise the session changes, and the root layout's guards move on to
-    // the Search tab.
+    // Otherwise the session changes, and the root layout moves on to the
+    // Search tab.
   };
 
   return (

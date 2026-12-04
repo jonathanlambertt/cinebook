@@ -4,11 +4,11 @@
  * to an existing account with the same email.
  */
 
-import type { User } from "@supabase/supabase-js";
 import * as AppleAuthentication from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
 
 import { identify, track } from "@/lib/analytics";
+import { isNewAccount } from "@/lib/new-account";
 import { DISPLAY_NAME_MAX_LENGTH } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 
@@ -64,22 +64,6 @@ export async function signInWithApple(): Promise<string | null> {
   }
   return data.user.id;
 }
-
-/**
- * Whether this sign-in just made the account. One flow both signs up and signs
- * in, so tell them apart by the server's timestamps (not this phone's clock):
- * a new account was created moments before this sign-in. An Apple ID linked to
- * an existing email account, or signing in again, has an older account.
- */
-function isNewAccount(user: User): boolean {
-  if (!user.last_sign_in_at) return true;
-  const sinceCreated =
-    Date.parse(user.last_sign_in_at) - Date.parse(user.created_at);
-  return sinceCreated < NEW_ACCOUNT_WINDOW_MS;
-}
-
-/** How soon after an account is made its first sign-in happens, at most. */
-const NEW_ACCOUNT_WINDOW_MS = 60_000;
 
 /** Whether the person closed Apple's sheet without signing in. */
 function isCancellation(error: unknown): boolean {
