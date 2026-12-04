@@ -230,7 +230,7 @@ export type PosterSize = keyof typeof posterWidth;
 
 /** Grids of posters: how many columns, and the gap between posters. */
 export const posterGrid = {
-  lg: { columns: 3, gap: spacing.sm }, // Home's popular movies
+  lg: { columns: 3, gap: spacing.sm }, // Search's popular movies
   sm: { columns: 4, gap: spacing.sm }, // the watchlist
 } as const;
 

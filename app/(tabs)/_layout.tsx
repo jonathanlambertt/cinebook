@@ -1,7 +1,7 @@
 import { Tabs } from "expo-router/js-tabs";
 import Bell from "lucide-react-native/icons/bell";
 import BookOpen from "lucide-react-native/icons/book-open";
-import House from "lucide-react-native/icons/house";
+import Search from "lucide-react-native/icons/search";
 import User from "lucide-react-native/icons/user";
 
 import { TabBar } from "@/components/tab-bar";
@@ -17,10 +17,10 @@ export default function TabsLayout() {
       screenOptions={{ headerShown: false }}
     >
       <Tabs.Screen
-        name="home"
+        name="search"
         options={{
-          title: "Home",
-          tabBarIcon: ({ color, size }) => <House color={color} size={size} />,
+          title: "Search",
+          tabBarIcon: ({ color, size }) => <Search color={color} size={size} />,
         }}
       />
       <Tabs.Screen

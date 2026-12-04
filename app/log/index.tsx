@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   header: {
     alignSelf: "center",
     width: "100%",
-    // The side padding doesn't count toward the maximum width, as on Home.
+    // The side padding doesn't count toward the maximum width, as on Search.
     maxWidth: maxContentWidth + spacing.md * 2,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.lg,

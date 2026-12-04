@@ -30,7 +30,7 @@ export default function SignInScreen() {
       Alert.alert("Couldn't sign in", error.message);
     }
     // On success the session changes, and the root layout's guards move on to
-    // Home.
+    // the Search tab.
   };
 
   return (

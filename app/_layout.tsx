@@ -106,7 +106,7 @@ function RootNavigator() {
         <Stack.Screen name="join" options={{ presentation: "modal" }} />
       </Stack.Protected>
       {/* Open to everyone. The tabs come first, so signing in from the landing
-          screen goes to Home. */}
+          screen goes to Search. */}
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="movie/[id]" />
       <Stack.Screen name="settings" />

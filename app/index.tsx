@@ -46,7 +46,7 @@ export default function LandingScreen() {
             label="Browse movies"
             // In place of this screen, so the tabs are the first screen and
             // there's nothing to go back to.
-            onPress={() => router.replace("/home")}
+            onPress={() => router.replace("/search")}
           />
           <TextButton
             label="What is Cinebook?"

@@ -62,7 +62,7 @@ export default function SignUpScreen() {
       );
     }
     // Otherwise the session changes, and the root layout's guards move on to
-    // Home.
+    // the Search tab.
   };
 
   return (

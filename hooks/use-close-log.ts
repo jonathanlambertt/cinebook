@@ -13,7 +13,7 @@ export function useCloseLog(): () => void {
       rootNavigation.goBack();
     } else {
       // Opened from a link with nothing behind it. The landing screen sends
-      // someone signed in on to Home.
+      // someone signed in on to Search.
       router.replace("/");
     }
   };

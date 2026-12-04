@@ -14,7 +14,7 @@ import { useTheme } from "@/hooks/use-theme";
  * bar below it, and the movies found as you type. Until then, this week's
  * popular movies.
  */
-export default function HomeScreen() {
+export default function SearchScreen() {
   const { theme } = useTheme();
   const [query, setQuery] = useState("");
   const title = query.trim();
