@@ -8,6 +8,7 @@ import { Alert } from "react-native";
 
 import { activityKey } from "@/hooks/use-activity";
 import { useSession } from "@/hooks/use-session";
+import { track } from "@/lib/analytics";
 import {
   follow,
   getFollowCounts,
@@ -108,6 +109,11 @@ export function useToggleFollow() {
         return add ? [personId, ...others] : others;
       });
       return { previous };
+    },
+    onSuccess: (_data, { follow: add }) => {
+      if (add) {
+        track("User Followed");
+      }
     },
     onError: (_error, { follow: add }, context) => {
       queryClient.setQueryData(queryKey, context?.previous);

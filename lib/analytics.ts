@@ -1,0 +1,116 @@
+/**
+ * Product analytics, sent to Mixpanel. Everything the app tracks goes through
+ * here, and every event and its properties are listed in `AnalyticsEvents`, so
+ * a misspelled one fails the type check. docs/analytics.md explains each event
+ * and the reports built on them.
+ *
+ * People are known to Mixpanel only by their user id: never send an email,
+ * name, search text or review.
+ */
+
+import { Mixpanel } from "mixpanel-react-native";
+
+/** Every event the app sends, and its properties. */
+export type AnalyticsEvents = {
+  /** The app launched, or came back from the background. */
+  "App Opened": undefined;
+  /** The focused screen changed. `screen` is its route, such as "/movie/[id]". */
+  "Screen Viewed": { screen: string };
+  "Signed Up": { method: AuthMethod };
+  "Signed In": { method: AuthMethod };
+  /** Once per search, after typing pauses. Never the search text itself. */
+  "Movie Searched": { source: SearchSource; result_count: number };
+  /** A movie's screen opened and loaded. */
+  "Movie Viewed": { movie_id: number; movie_title: string };
+  "Movie Logged": {
+    movie_id: number;
+    rating: number;
+    is_rewatch: boolean;
+    has_review: boolean;
+  };
+  /** Rated from the rate screen. Logging rates too, but sends only Movie Logged. */
+  "Movie Rated": { movie_id: number; rating: number };
+  "Movie Added to Watchlist": { movie_id: number };
+  "User Followed": undefined;
+  /** Someone signed out tried something that needs an account. */
+  "Join Prompt Viewed": { action: "log" | "rate" | "watchlist" };
+};
+
+export type AuthMethod = "email" | "apple";
+
+/** Where a movie search happened: the Search tab or the log flow's picker. */
+export type SearchSource = "search_tab" | "log";
+
+type EventName = keyof AnalyticsEvents;
+
+/** The properties argument, left out for events that have none. */
+type PropsArg<E extends EventName> = AnalyticsEvents[E] extends undefined
+  ? []
+  : [properties: AnalyticsEvents[E]];
+
+// Mixpanel project tokens are public by design, like the Supabase publishable
+// key: each build sends to the project whose token it was built with. Without
+// one, as in a fresh clone, nothing is tracked.
+const token = process.env.EXPO_PUBLIC_MIXPANEL_TOKEN;
+
+// Not Mixpanel's own "automatic events", which it calls legacy: the app tracks
+// App Opened itself.
+const mixpanel = token ? new Mixpanel(token, false) : null;
+
+// Every call waits its turn behind init, which is async, so none is lost or
+// sent before it, and they run in order: identify always finishes before the
+// event that follows it. A failure is logged and never reaches the app.
+let queue: Promise<void> = mixpanel
+  ? mixpanel.init().catch((error: unknown) => warn("init", error))
+  : Promise.resolve();
+
+function enqueue(name: string, call: (client: Mixpanel) => unknown) {
+  if (!mixpanel) return;
+  queue = queue
+    .then(() => call(mixpanel))
+    .then(
+      () => undefined,
+      (error: unknown) => warn(name, error),
+    );
+}
+
+function warn(name: string, error: unknown) {
+  console.warn(`Analytics: ${name} failed:`, error);
+}
+
+// Sent with every event, so reports can split people with an account from
+// people browsing without one. Kept here rather than as a Mixpanel super
+// property, which reset() would clear.
+let signedIn = false;
+
+/** Sends an event, with whether the person is signed in. */
+export function track<E extends EventName>(event: E, ...[properties]: PropsArg<E>) {
+  // Now, not when the queue gets to it, which may be after signing out.
+  const withSignedIn = { ...properties, signed_in: signedIn };
+  enqueue(`track "${event}"`, (client) => client.track(event, withSignedIn));
+}
+
+// The user id last given to identify, so token refreshes don't repeat it.
+let identifiedUserId: string | null = null;
+
+/**
+ * Tells Mixpanel who's using the app. It joins the events this device sent
+ * before, while signed out, to them: that's what connects the landing screen
+ * to signing up in a funnel. Call it before tracking Signed Up or Signed In.
+ */
+export function identify(userId: string) {
+  signedIn = true;
+  if (userId === identifiedUserId) return;
+  identifiedUserId = userId;
+  enqueue("identify", (client) => client.identify(userId));
+}
+
+/**
+ * After signing out: starts a new anonymous id, so the next person to use
+ * this phone isn't joined to the last one.
+ */
+export function reset() {
+  signedIn = false;
+  identifiedUserId = null;
+  enqueue("reset", (client) => client.reset());
+}

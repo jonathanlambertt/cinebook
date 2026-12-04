@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   type LayoutChangeEvent,
@@ -32,6 +32,7 @@ import {
 } from "@/constants/theme";
 import { useMovieDetails } from "@/hooks/use-movies";
 import { useTheme } from "@/hooks/use-theme";
+import { track } from "@/lib/analytics";
 import { loadErrorMessage } from "@/lib/error-message";
 import { formatYearAndRuntime } from "@/lib/format";
 import type { MovieDetails } from "@/lib/tmdb";
@@ -50,6 +51,16 @@ export default function MovieScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<"/movie/[id]">();
   const { data: movie, error, isError, refetch } = useMovieDetails(Number(id));
+
+  // Once per opening, when the movie has loaded: coming back from the rate
+  // screen doesn't count again.
+  const movieId = movie?.id;
+  const movieTitle = movie?.title;
+  useEffect(() => {
+    if (movieId !== undefined && movieTitle !== undefined) {
+      track("Movie Viewed", { movie_id: movieId, movie_title: movieTitle });
+    }
+  }, [movieId, movieTitle]);
 
   // The status bar is light over the backdrop, and follows the theme once the
   // backdrop has scrolled out from behind it.

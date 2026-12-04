@@ -64,7 +64,11 @@ export default function LogSearchScreen() {
         />
       </View>
       {title.length > 0 ? (
-        <MovieSearchResults title={title} onSelect={handleSelect} />
+        <MovieSearchResults
+          title={title}
+          source="log"
+          onSelect={handleSelect}
+        />
       ) : (
         <PopularMovies onSelect={handleSelect} />
       )}

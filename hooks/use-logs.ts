@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ratingKey } from "@/hooks/use-ratings";
 import { useSession } from "@/hooks/use-session";
+import { track } from "@/lib/analytics";
 import { getDiary, hasLogged, logMovie, type NewLog } from "@/lib/logs";
 
 // Signing out clears the query cache, so the keys need no user id.
@@ -49,8 +50,14 @@ export function useLogMovie(movieId: number) {
       if (!session) throw new Error("Not signed in");
       await logMovie({ ...log, movieId });
     },
-    onSuccess: (_data, { rating }) => {
+    onSuccess: (_data, { rating, isRewatch, review }) => {
       queryClient.setQueryData(ratingKey(movieId), rating);
+      track("Movie Logged", {
+        movie_id: movieId,
+        rating,
+        is_rewatch: isRewatch,
+        has_review: review !== null,
+      });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: logsKey });

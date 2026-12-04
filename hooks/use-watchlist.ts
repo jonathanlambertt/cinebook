@@ -7,6 +7,7 @@ import {
 import { Alert } from "react-native";
 
 import { useSession } from "@/hooks/use-session";
+import { track } from "@/lib/analytics";
 import type { Movie } from "@/lib/tmdb";
 import {
   addToWatchlist,
@@ -87,6 +88,11 @@ export function useToggleWatchlist() {
         return [{ id, title, posterPath, releaseDate }, ...others];
       });
       return { previous };
+    },
+    onSuccess: (_data, { movie, add }) => {
+      if (add) {
+        track("Movie Added to Watchlist", { movie_id: movie.id });
+      }
     },
     onError: (_error, { add }, context) => {
       queryClient.setQueryData(queryKey, context?.previous);

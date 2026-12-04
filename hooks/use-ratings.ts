@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useSession } from "@/hooks/use-session";
+import { track } from "@/lib/analytics";
 import { getMyRating, rateMovie, removeRating } from "@/lib/ratings";
 
 // Signing out clears the query cache, so the key needs no user id.
@@ -43,6 +44,9 @@ export function useSetRating(movieId: number) {
     },
     onSuccess: (_data, rating) => {
       queryClient.setQueryData(ratingKey(movieId), rating);
+      if (rating !== null) {
+        track("Movie Rated", { movie_id: movieId, rating });
+      }
     },
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: ratingKey(movieId) }),

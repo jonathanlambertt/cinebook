@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 
+import { identify, reset } from "@/lib/analytics";
 import { queryClient } from "@/lib/query-client";
 import { supabase } from "@/lib/supabase";
 
@@ -43,6 +44,11 @@ export function SessionProvider({ children }: PropsWithChildren) {
       // So the next account never sees the last one's data.
       if (event === "SIGNED_OUT") {
         queryClient.clear();
+        reset();
+      }
+      // Also at launch, when the saved session arrives, as Mixpanel asks.
+      if (session) {
+        identify(session.user.id);
       }
       setState({ session, loading: false });
     });

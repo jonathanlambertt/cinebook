@@ -36,7 +36,7 @@ export default function SearchScreen() {
         />
       </View>
       {title.length > 0 ? (
-        <MovieSearchResults title={title} />
+        <MovieSearchResults title={title} source="search_tab" />
       ) : (
         <PopularMovies />
       )}

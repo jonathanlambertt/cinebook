@@ -14,6 +14,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { useAppearance } from "@/hooks/use-appearance";
+import { useScreenTracking } from "@/hooks/use-screen-tracking";
 import { SessionProvider, useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
 import { queryClient } from "@/lib/query-client";
@@ -69,6 +70,7 @@ function RootNavigator() {
       SplashScreen.hideAsync();
     }
   }, [ready]);
+  useScreenTracking(Boolean(ready));
 
   const signedIn = session !== null;
 

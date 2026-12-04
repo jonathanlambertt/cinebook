@@ -18,15 +18,21 @@ import {
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useMovieSearch } from "@/hooks/use-movies";
 import { useTheme } from "@/hooks/use-theme";
+import { type SearchSource, track } from "@/lib/analytics";
 import { loadErrorMessage } from "@/lib/error-message";
 import type { Movie } from "@/lib/tmdb";
 
 // How long typing has to pause before searching.
 const SEARCH_DELAY_MS = 300;
 
+// How long typing has to pause before the search counts in analytics.
+const TRACK_SEARCH_DELAY_MS = 1000;
+
 type MovieSearchResultsProps = {
   /** What to search for. Render this component only when it isn't empty. */
   title: string;
+  /** Where the search is, for analytics. */
+  source: SearchSource;
   /** Called when a movie is tapped, in place of opening its screen. */
   onSelect?: (movie: Movie) => void;
 };
@@ -36,6 +42,7 @@ type MovieSearchResultsProps = {
  */
 export function MovieSearchResults({
   title,
+  source,
   onSelect,
 }: MovieSearchResultsProps) {
   const { theme } = useTheme();
@@ -48,6 +55,25 @@ export function MovieSearchResults({
   useEffect(() => {
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
   }, [searchedTitle]);
+
+  // Typing searches as it goes ("inc", "incep"...), so count a search only
+  // once the title has settled and its results have loaded, and each title
+  // once. Never the title itself: only how many movies it found.
+  const settledTitle = useDebouncedValue(title, TRACK_SEARCH_DELAY_MS, "");
+  const trackedTitle = useRef<string | null>(null);
+  const resultCount =
+    movies && !search.isPlaceholderData ? movies.length : undefined;
+  useEffect(() => {
+    if (
+      resultCount === undefined ||
+      settledTitle !== searchedTitle ||
+      settledTitle === trackedTitle.current
+    ) {
+      return;
+    }
+    trackedTitle.current = settledTitle;
+    track("Movie Searched", { source, result_count: resultCount });
+  }, [resultCount, settledTitle, searchedTitle, source]);
 
   // Also true when only loading more failed, so the movies come first.
   if (!movies && search.isError) {

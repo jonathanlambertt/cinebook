@@ -8,6 +8,7 @@ import { AppleSignIn } from "@/components/apple-sign-in";
 import { AuthForm } from "@/components/auth-form";
 import { PrimaryButton, TextButton } from "@/components/button";
 import { TextField } from "@/components/text-field";
+import { identify, track } from "@/lib/analytics";
 import { supabase } from "@/lib/supabase";
 
 /** Sign in with email and password. */
@@ -21,14 +22,17 @@ export default function SignInScreen() {
   const handleSignIn = async () => {
     if (!canSubmit || loading) return;
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,
     });
     setLoading(false);
     if (error) {
       Alert.alert("Couldn't sign in", error.message);
+      return;
     }
+    identify(data.user.id);
+    track("Signed In", { method: "email" });
     // On success the session changes, and the root layout's guards move on to
     // the Search tab.
   };

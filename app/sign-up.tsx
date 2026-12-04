@@ -11,6 +11,7 @@ import { PrimaryButton, TextButton } from "@/components/button";
 import { TextField } from "@/components/text-field";
 import { fontFamily, fontSize, spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { identify, track } from "@/lib/analytics";
 import { DISPLAY_NAME_MAX_LENGTH } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 
@@ -53,6 +54,12 @@ export default function SignUpScreen() {
       );
       return;
     }
+    // Mixpanel joins this to the account at identify: now, or when they first
+    // sign in, if the account needs confirming first (below).
+    if (data.session) {
+      identify(data.session.user.id);
+    }
+    track("Signed Up", { method: "email" });
     // Only happens if email confirmation is turned on in Supabase: the account
     // exists, but can't sign in until the email's link is opened.
     if (!data.session) {

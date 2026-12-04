@@ -53,6 +53,16 @@ token out of the app.
    pnpm functions:deploy
    ```
 
+### Analytics (optional)
+
+The app sends product analytics to [Mixpanel](https://mixpanel.com). To see them, make a
+Mixpanel project for development and put its token in `.env.local` as
+`EXPO_PUBLIC_MIXPANEL_TOKEN`. Without one, nothing is tracked.
+[docs/analytics.md](docs/analytics.md) lists the events and the reports built on them.
+
+Mixpanel's native module needs a development build (`pnpm ios` / `pnpm android`). In
+Expo Go, it falls back to its JavaScript mode and logs a warning.
+
 ### Run it
 
 ```bash

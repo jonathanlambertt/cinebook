@@ -1,0 +1,80 @@
+# Analytics
+
+Cinebook sends product analytics to [Mixpanel](https://mixpanel.com), through
+`lib/analytics.ts`. This is the tracking plan: what the app sends, and how each metric
+is built from it.
+
+## Projects
+
+There are two Mixpanel projects, both in the US region:
+
+- **Cinebook Dev**: its token goes in `.env.local`, for local builds.
+- **Cinebook**: its token is in EAS's `production` environment, for TestFlight and
+  App Store builds:
+
+  ```bash
+  pnpm exec eas env:create --environment production --name EXPO_PUBLIC_MIXPANEL_TOKEN --value <token> --visibility plaintext
+  ```
+
+Without a token, the app tracks nothing. Both projects should use **Simplified ID
+Merge** (Project Settings → Identity Merge), the default for new projects.
+
+## Who's who
+
+Before signing up or in, Mixpanel knows a person only by an id it makes for the
+device. Signing up or in calls `identify` with the Supabase user id, and Mixpanel joins
+the device's earlier events to that user: that's how a funnel connects the landing
+screen to signing up. Signing out calls `reset`, which starts a new anonymous id, so
+two accounts on one phone are never joined.
+
+Only the user id identifies someone. Never send an email, name, search text or review.
+
+## Events
+
+Every event also has `signed_in` (true or false). Mixpanel adds the OS, app version
+and device itself.
+
+| Event | Properties | When |
+|---|---|---|
+| App Opened | | The app launches, or comes back from the background |
+| Screen Viewed | `screen` | The focused screen changes. `screen` is its route: `/` (landing), `/search`, `/movie/[id]`, `/sign-up`… |
+| Signed Up | `method`: `email` or `apple` | An account is created |
+| Signed In | `method`: `email` or `apple` | Someone signs in to an existing account |
+| Movie Searched ★ | `source`: `search_tab` or `log`, `result_count` | A search, counted once typing pauses for a second and results load. `result_count` is the first page's, so at most 20 |
+| Movie Viewed | `movie_id`, `movie_title` | A movie's screen opens and loads |
+| Movie Logged ★ | `movie_id`, `rating`, `is_rewatch`, `has_review` | A log is saved |
+| Movie Rated ★ | `movie_id`, `rating` | A rating is saved from the rate screen (logging sends only Movie Logged) |
+| Movie Added to Watchlist ★ | `movie_id` | A movie is added to the watchlist |
+| User Followed ★ | | Someone follows someone |
+| Join Prompt Viewed | `action`: `log`, `rate` or `watchlist` | Someone signed out tries something that needs an account |
+
+Actions are tracked once the server has saved them, so failures don't count. Removing
+a rating, removing from the watchlist and unfollowing aren't tracked.
+
+★ **Valuable Action**: a custom event in Mixpanel (Lexicon → Custom Events) that
+matches any of the starred events. It's what "using the product" means in the reports
+below. Opening a movie's screen doesn't count. To change the definition, edit the
+custom event in both projects. A new action worth counting needs adding there too.
+
+## Reports
+
+All on the "Cinebook – Core Metrics" dashboard.
+
+1. **Daily active users**: Insights, Valuable Action, unique users, by day, broken down
+   by `signed_in`. App Opened (unique users) alongside, to compare opening the app with
+   using it.
+2. **New user retention**: Retention, from Signed Up to Valuable Action, by day. Read
+   Day 7 and Day 30. "On" counts people active on exactly that day, and "On or after"
+   counts that day or any later one.
+3. **Landing bounce**: Funnel, from Screen Viewed `screen = /` to Screen Viewed
+   `screen ≠ /`, within 1 day. The conversion is the share who did anything else, and
+   the rest bounced. Signed-in people never see the landing screen, so this measures
+   new and signed-out visitors.
+4. **Sign-ups**: Insights, Signed Up, total by day or week, broken down by `method`.
+5. **Main funnel**: Screen Viewed `/` → Screen Viewed `/sign-up` → Signed Up → Valuable
+   Action, within 7 days. Flows, starting at Screen Viewed `/`, shows the paths people
+   actually take.
+6. **Movie screen to action**: Funnels from Movie Viewed to each of Movie Logged, Movie
+   Rated and Movie Added to Watchlist, within 1 day, holding `movie_id` constant,
+   broken down by `signed_in`. Join Prompt Viewed shows how many signed-out people hit
+   the sign-up wall.
