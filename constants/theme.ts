@@ -52,6 +52,9 @@ const light = {
   poster: zinc[200], // behind a poster as it loads, or when there isn't one
   segmentSelected: '#ffffff', // the chosen option in a segmented control
   danger: '#dc2626', // destructive actions, e.g. Delete account
+  // The landing screen's background: a CSS gradient for `backgroundImage`, a
+  // clear middle that darkens toward the edges, like a cinema screen.
+  vignette: `radial-gradient(ellipse at 50% 40%, ${zinc[50]} 40%, ${zinc[300]})`,
   ...brand,
 } as const;
 
@@ -69,6 +72,7 @@ const dark = {
   poster: zinc[900],
   segmentSelected: zinc[700],
   danger: '#f87171',
+  vignette: `radial-gradient(ellipse at 50% 40%, ${zinc[900]} 20%, ${zinc[950]})`,
   ...brand,
 } as const;
 

@@ -110,7 +110,6 @@ function RootNavigator() {
     >
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="index" />
-        <Stack.Screen name="about" />
         <Stack.Screen name="sign-in" />
         <Stack.Screen name="sign-up" />
         <Stack.Screen name="join" options={{ presentation: "modal" }} />
