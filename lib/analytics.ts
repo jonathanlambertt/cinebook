@@ -55,7 +55,11 @@ const token = process.env.EXPO_PUBLIC_MIXPANEL_TOKEN;
 
 // Not Mixpanel's own "automatic events", which it calls legacy: the app tracks
 // App Opened itself.
-const mixpanel = token ? new Mixpanel(token, false) : null;
+//
+// Local switch: set to false to send nothing to Mixpanel (no init, no events),
+// then back to true. Commit it as true.
+const ANALYTICS_ENABLED = false;
+const mixpanel = ANALYTICS_ENABLED && token ? new Mixpanel(token, false) : null;
 
 // Every call waits its turn behind init, which is async, so none is lost or
 // sent before it, and they run in order: identify always finishes before the
@@ -84,7 +88,10 @@ function warn(name: string, error: unknown) {
 let signedIn = false;
 
 /** Sends an event, with whether the person is signed in. */
-export function track<E extends EventName>(event: E, ...[properties]: PropsArg<E>) {
+export function track<E extends EventName>(
+  event: E,
+  ...[properties]: PropsArg<E>
+) {
   // Now, not when the queue gets to it, which may be after signing out.
   const withSignedIn = { ...properties, signed_in: signedIn };
   enqueue(`track "${event}"`, (client) => client.track(event, withSignedIn));
