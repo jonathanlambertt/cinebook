@@ -43,3 +43,6 @@ example
 /ios
 /android
 
+
+# Commercial font files never go in this public repo.
+*.otf
