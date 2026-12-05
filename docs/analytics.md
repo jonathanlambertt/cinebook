@@ -16,7 +16,10 @@ There are two Mixpanel projects, both in the US region:
   pnpm exec eas env:create --environment production --name EXPO_PUBLIC_MIXPANEL_TOKEN --value <token> --visibility plaintext
   ```
 
-Without a token, the app tracks nothing. Both projects should use **Simplified ID
+Without a token, the app tracks nothing. Expo Go never sends anything either: it lacks
+Mixpanel's native code, and the library's JavaScript fallback sends the screen after
+signing out as the user who signed out. Test analytics in a local build (`pnpm ios`),
+which behaves like TestFlight. Both projects should use **Simplified ID
 Merge** (Project Settings → Identity Merge), the default for new projects.
 
 ## Who's who
@@ -74,7 +77,20 @@ All on the "Cinebook – Core Metrics" dashboard.
 5. **Main funnel**: Screen Viewed `/` → Screen Viewed `/sign-up` → Signed Up → Valuable
    Action, within 7 days. Flows, starting at Screen Viewed `/`, shows the paths people
    actually take.
-6. **Movie screen to action**: Funnels from Movie Viewed to each of Movie Logged, Movie
-   Rated and Movie Added to Watchlist, within 1 day, holding `movie_id` constant,
-   broken down by `signed_in`. Join Prompt Viewed shows how many signed-out people hit
-   the sign-up wall.
+
+## Later
+
+Reports left off the dashboard for now. The app still sends their events, so building
+one later covers past data too.
+
+- **Movie screen to action**: Funnels from Movie Viewed to each of Movie Logged, Movie
+  Rated and Movie Added to Watchlist, within 1 day, counting unique users, broken down
+  by `signed_in` at step 1 (whether they were signed in when they opened the movie).
+  Each shows the share of people who opened a movie's screen and then did that action
+  within a day. Don't hold `movie_id` constant: counting unique users enters each
+  person once, at the first movie they open, so holding it counts only actions on that
+  first movie. Worth adding once there are enough users for the rates to mean
+  something.
+- **Join prompts**: Insights, Join Prompt Viewed, total by day, broken down by
+  `action`: how often signed-out people try to log, rate or add to the watchlist and
+  hit the sign-up wall.

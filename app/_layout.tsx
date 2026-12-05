@@ -70,9 +70,8 @@ function RootNavigator() {
       SplashScreen.hideAsync();
     }
   }, [ready]);
-  useScreenTracking(Boolean(ready));
-
   const signedIn = session !== null;
+  useScreenTracking(Boolean(ready), signedIn);
 
   // Signing in or out starts again from a known screen, with nothing to go
   // back to. After signing out that's the landing screen: the guards alone

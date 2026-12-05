@@ -8,9 +8,16 @@ import { track } from "@/lib/analytics";
  * Tracks App Opened at launch and on each return from the background, and
  * Screen Viewed whenever the focused screen changes. For the root layout, with
  * `ready` true once the splash screen is gone, so the session is known.
+ *
+ * Opening the app signed in can show the landing screen's route ("/") for a
+ * moment, before the guards move on to the tabs. Signed-in people can never be
+ * on the landing screen, so "/" isn't tracked while signed in. Keyed on the
+ * screen to track rather than on `signedIn`, so signing in or out never sends
+ * the screen you're already on again.
  */
-export function useScreenTracking(ready: boolean) {
+export function useScreenTracking(ready: boolean, signedIn: boolean) {
   const screen = screenName(useSegments());
+  const tracked = signedIn && screen === "/" ? null : screen;
 
   useEffect(() => {
     if (!ready) return;
@@ -26,10 +33,10 @@ export function useScreenTracking(ready: boolean) {
   }, [ready]);
 
   useEffect(() => {
-    if (ready) {
-      track("Screen Viewed", { screen });
+    if (ready && tracked !== null) {
+      track("Screen Viewed", { screen: tracked });
     }
-  }, [ready, screen]);
+  }, [ready, tracked]);
 }
 
 /**

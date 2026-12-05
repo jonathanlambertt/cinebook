@@ -8,6 +8,7 @@
  * name, search text or review.
  */
 
+import { isRunningInExpoGo } from "expo";
 import { Mixpanel } from "mixpanel-react-native";
 
 /** Every event the app sends, and its properties. */
@@ -56,10 +57,19 @@ const token = process.env.EXPO_PUBLIC_MIXPANEL_TOKEN;
 // Not Mixpanel's own "automatic events", which it calls legacy: the app tracks
 // App Opened itself.
 //
+// Never from Expo Go, which lacks Mixpanel's native code. There the library
+// falls back to a JavaScript version whose reset finishes too late, so the
+// screen after signing out is sent as the user who signed out, and which
+// reports the OS and app version differently. Test analytics in a local build
+// (`pnpm ios`), which behaves like TestFlight.
+//
 // Local switch: set to false to send nothing to Mixpanel (no init, no events),
 // then back to true. Commit it as true.
-const ANALYTICS_ENABLED = false;
-const mixpanel = ANALYTICS_ENABLED && token ? new Mixpanel(token, false) : null;
+const ANALYTICS_ENABLED = true;
+const mixpanel =
+  ANALYTICS_ENABLED && token && !isRunningInExpoGo()
+    ? new Mixpanel(token, false)
+    : null;
 
 // Every call waits its turn behind init, which is async, so none is lost or
 // sent before it, and they run in order: identify always finishes before the
