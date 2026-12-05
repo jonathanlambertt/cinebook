@@ -29,29 +29,49 @@ Accounts and data live in Supabase. Movie data comes from
 [TMDB](https://www.themoviedb.org), through a Supabase edge function that keeps the TMDB
 token out of the app.
 
+There are two projects: **test**, which Expo and local builds (`pnpm ios`) use, and
+**production**, which TestFlight and App Store builds use. Set each up the same way.
+
 1. Create a project in the [Supabase dashboard](https://supabase.com/dashboard). Leave
    its `public` schema empty: the migrations create everything.
 2. In the dashboard, turn off **Authentication → Sign In / Providers → Email → Confirm
-   email**, so a new account can sign in straight away.
-3. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key
-   from **Project Settings → API Keys**. Git ignores `.env.local`.
-4. Sign in to the Supabase CLI and link this folder to the project. Linking asks for the
-   database password:
+   email**, so a new account can sign in straight away. Under **Apple**, enable the
+   provider and list `app.cinebook` under Client IDs.
+3. Test project: copy `.env.example` to `.env.local` and fill in its URL and publishable
+   key from **Project Settings → API Keys**. Git ignores `.env.local`. Production
+   project: put its URL and key in EAS's `production` environment instead (the builder
+   never sees `.env.local`):
+
+   ```bash
+   pnpm exec eas env:list production
+   pnpm exec eas env:set --environment production --name EXPO_PUBLIC_SUPABASE_URL --value <url> --visibility plaintext --non-interactive
+   pnpm exec eas env:set --environment production --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value <key> --visibility plaintext --non-interactive
+   ```
+
+4. Sign in to the Supabase CLI and link this folder to the **test** project. Linking
+   asks for the database password:
 
    ```bash
    pnpm exec supabase login
-   pnpm exec supabase link <project-ref>
+   pnpm exec supabase link <test project ref>
    ```
 
 5. Create the tables, then deploy the edge functions (the TMDB proxy and account
    deletion) with your TMDB token. Use the API Read Access Token (the long one) from
-   [your TMDB API settings](https://www.themoviedb.org/settings/api), not the API Key:
+   [your TMDB API settings](https://www.themoviedb.org/settings/api), not the API Key.
+   The `:prod` scripts and `--remote=<ref>` do the same for production:
 
    ```bash
    pnpm db:push
    pnpm exec supabase secrets set TMDB_API_KEY=<your read access token>
    pnpm functions:deploy
+
+   pnpm db:push:prod
+   pnpm exec supabase secrets set TMDB_API_KEY=<your read access token> --remote=<production ref>
+   pnpm functions:deploy:prod
    ```
+
+After adding a migration, push it to test first, then to production.
 
 ### Analytics (optional)
 

@@ -8,6 +8,7 @@ import { Alert, StyleSheet, Text, type TextInputInstance } from "react-native";
 import { AppleSignIn } from "@/components/apple-sign-in";
 import { AuthForm } from "@/components/auth-form";
 import { PrimaryButton, TextButton } from "@/components/button";
+import { LegalNotice } from "@/components/legal-notice";
 import { TextField } from "@/components/text-field";
 import { fontFamily, fontSize, spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
@@ -137,6 +138,7 @@ export default function SignUpScreen() {
             label="Have an account? Sign in"
             onPress={() => router.replace("/sign-in")}
           />
+          <LegalNotice />
         </>
       }
     />

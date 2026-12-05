@@ -13,7 +13,7 @@ There are two Mixpanel projects, both in the US region:
   App Store builds:
 
   ```bash
-  pnpm exec eas env:create --environment production --name EXPO_PUBLIC_MIXPANEL_TOKEN --value <token> --visibility plaintext
+  pnpm exec eas env:set --environment production --name EXPO_PUBLIC_MIXPANEL_TOKEN --value <token> --visibility plaintext --non-interactive
   ```
 
 Without a token, the app tracks nothing. Expo Go never sends anything either: it lacks
@@ -31,6 +31,33 @@ screen to signing up. Signing out calls `reset`, which starts a new anonymous id
 two accounts on one phone are never joined.
 
 Only the user id identifies someone. Never send an email, name, search text or review.
+
+## Filtering out your own activity
+
+Mixpanel knows a person only by their Supabase user id, so that's what marks your own
+accounts. Once you use the production app yourself, take your accounts out of the
+reports, since a handful of users makes your own activity a large share of every
+number. (Local builds send to the Dev project, so only TestFlight and App Store
+installs need this.)
+
+1. Copy each account's **User UID** from the production Supabase project
+   (Authentication → Users).
+2. Make a CSV with no header row and a line per account: `<user id>,true`. In
+   Mixpanel's **Users** tab, choose Add/Edit Profile → Import from CSV, assign the first
+   column to `$distinct_id` and name the second column `internal`. Mixpanel makes a
+   profile for an id that has none, and a profile joins events sent before it existed.
+   ([Mixpanel: creating a cohort via CSV](https://docs.mixpanel.com/docs/users/cohorts))
+3. Exclude them. A **Data View** (Growth plan and above) with a user profile filter on
+   `internal` leaves them out of every report and board
+   ([Mixpanel: Data Views](https://docs.mixpanel.com/docs/data-governance/data-views-and-classification)).
+   Without one, filter each report on the same property, or on a cohort built from it.
+   Mixpanel's docs don't spell out the menu wording for excluding people, so check
+   that real users still show and the count fell by the accounts you expected.
+
+Deleting an account in the app doesn't delete its events from Mixpanel. To keep the
+throwaway accounts from testing a release out of the reports, start the date range
+after that day, or list their ids as internal too. Marking an account internal also
+removes its past events from the reports, since profiles join past events.
 
 ## Events
 

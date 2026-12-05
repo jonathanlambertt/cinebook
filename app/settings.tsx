@@ -3,13 +3,14 @@ import Smartphone from "lucide-react-native/icons/smartphone";
 import Sun from "lucide-react-native/icons/sun";
 import { router } from "expo-router";
 import { type ReactNode, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Linking, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { PrimaryButton, SecondaryButton } from "@/components/button";
 import { ScreenTitle } from "@/components/screen-title";
 import { type Segment, SegmentedControl } from "@/components/segmented-control";
 import { TopBar } from "@/components/top-bar";
+import { PRIVACY_URL, TERMS_URL } from "@/constants/legal";
 import {
   fontFamily,
   fontSize,
@@ -34,8 +35,9 @@ const APPEARANCE_OPTIONS: readonly Segment<AppearancePreference>[] = [
 ];
 
 /**
- * Settings, opened from the gear on your profile: light or dark mode, and your
- * account. Signed out, the account section offers sign-up and sign-in.
+ * Settings, opened from the gear on your profile: light or dark mode, your
+ * account, and links to the terms and privacy policy. Signed out, the account
+ * section offers sign-up and sign-in.
  */
 export default function SettingsScreen() {
   const { theme } = useTheme();
@@ -57,6 +59,16 @@ export default function SettingsScreen() {
         </SettingsSection>
         <SettingsSection title="Account">
           {session ? <AccountActions /> : <SignedOutAccountActions />}
+        </SettingsSection>
+        <SettingsSection title="About">
+          <SecondaryButton
+            label="Terms of Service"
+            onPress={() => void Linking.openURL(TERMS_URL)}
+          />
+          <SecondaryButton
+            label="Privacy Policy"
+            onPress={() => void Linking.openURL(PRIVACY_URL)}
+          />
         </SettingsSection>
       </ScrollView>
     </SafeAreaView>

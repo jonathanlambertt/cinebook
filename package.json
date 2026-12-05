@@ -13,8 +13,10 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "db:push": "supabase db push --remote",
+    "db:push:prod": "supabase db push --remote=nzcgbltwtlrmrelalxwk",
     "db:types": "supabase gen types --lang typescript --schema public --remote > lib/database.types.ts",
     "functions:deploy": "supabase functions deploy --use-api",
+    "functions:deploy:prod": "supabase functions deploy --use-api --remote=nzcgbltwtlrmrelalxwk",
     "build:ios": "eas build --platform ios --profile production --auto-submit"
   },
   "dependencies": {
