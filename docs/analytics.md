@@ -34,30 +34,35 @@ Only the user id identifies someone. Never send an email, name, search text or r
 
 ## Filtering out your own activity
 
-Mixpanel knows a person only by their Supabase user id, so that's what marks your own
-accounts. Once you use the production app yourself, take your accounts out of the
-reports, since a handful of users makes your own activity a large share of every
-number. (Local builds send to the Dev project, so only TestFlight and App Store
-installs need this.)
+Every event sent after `identify` carries the Supabase user id as the event property
+`$user_id`, which reports call **User ID**. The app never creates Mixpanel user
+profiles, so filter on that property. Once you use the production app yourself, take
+your accounts out of the reports, since a handful of users makes your own activity a
+large share of every number. (Local builds send to the Dev project, so only TestFlight
+and App Store installs need this.)
 
-1. Copy each account's **User UID** from the production Supabase project
-   (Authentication → Users).
-2. Make a CSV with no header row and a line per account: `<user id>,true`. In
-   Mixpanel's **Users** tab, choose Add/Edit Profile → Import from CSV, assign the first
-   column to `$distinct_id` and name the second column `internal`. Mixpanel makes a
-   profile for an id that has none, and a profile joins events sent before it existed.
-   ([Mixpanel: creating a cohort via CSV](https://docs.mixpanel.com/docs/users/cohorts))
-3. Exclude them. A **Data View** (Growth plan and above) with a user profile filter on
-   `internal` leaves them out of every report and board
+1. Get each account's id. Yours: the **User UID** in the production Supabase project
+   (Authentication → Users). A deleted account's: Mixpanel's Insights, Signed Up over
+   all time, broken down by **User ID**.
+2. On each report, click the global **Filter** and add **User ID is not `<id>`** for
+   every account, set to match **all**. Or make a **Data View** (Growth plan and
+   above) with those filters once, and every report and board uses it
    ([Mixpanel: Data Views](https://docs.mixpanel.com/docs/data-governance/data-views-and-classification)).
-   Without one, filter each report on the same property, or on a cohort built from it.
-   Mixpanel's docs don't spell out the menu wording for excluding people, so check
-   that real users still show and the count fell by the accounts you expected.
+   Mixpanel's docs don't spell out the operator wording or whether one filter can take
+   several ids, so use one filter per id if the menu doesn't offer several.
+3. Check the numbers: Signed Up should fall by the accounts you excluded.
+
+Which events can be filtered: the ones tracked after sign-in carry a User ID (Signed Up,
+Signed In, Movie Logged, Movie Rated, Movie Added to Watchlist, User Followed, and so
+Valuable Action). The ones before it don't (the landing and sign-up Screen Viewed events
+and Join Prompt Viewed), and App Opened, Movie Searched and Movie Viewed carry it only
+while signed in. So the filter can't remove your own visits from Landing bounce or from
+the Main funnel's first two steps. That fades as real traffic grows. Until then, a
+funnel from Signed Up to Valuable Action reads cleanly.
 
 Deleting an account in the app doesn't delete its events from Mixpanel. To keep the
-throwaway accounts from testing a release out of the reports, start the date range
-after that day, or list their ids as internal too. Marking an account internal also
-removes its past events from the reports, since profiles join past events.
+accounts used to test a release out of the reports, start the date range after that
+day, or exclude their ids too.
 
 ## Events
 
