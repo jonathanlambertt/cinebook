@@ -16,7 +16,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { PrimaryButton } from "@/components/button";
+import { PrimaryButton, TextButton } from "@/components/button";
 import { Poster } from "@/components/poster";
 import { RatingScrubber } from "@/components/rating-scrubber";
 import {
@@ -43,9 +43,9 @@ import {
 
 /**
  * Logs a watch of a movie, as the log flow's second step or straight from the
- * movie's screen: a rating (required), the day it was watched (today unless
- * moved back), whether it was a rewatch, and an optional review. Saving also
- * makes the rating your rating of the movie, then closes the log flow.
+ * movie's screen: an optional rating, the day it was watched (today unless
+ * moved back), whether it was a rewatch, and an optional review. Saving a
+ * rating also makes it your rating of the movie. Then it closes the log flow.
  */
 export default function LogFormScreen() {
   const { theme } = useTheme();
@@ -69,7 +69,7 @@ export default function LogFormScreen() {
   const switchOnColor = theme.accent ?? theme.text;
 
   const save = () => {
-    if (rating === null || logMovie.isPending) return;
+    if (logMovie.isPending) return;
     logMovie.mutate(
       {
         watchedOn: toISODate(watchedOn),
@@ -137,7 +137,13 @@ export default function LogFormScreen() {
           </Pressable>
         </View>
 
-        <RatingScrubber value={rating} onChange={setRating} />
+        <View style={styles.rating}>
+          <RatingScrubber value={rating} onChange={setRating} />
+          {/* The scrubber only picks, so this takes a rating back. */}
+          {rating !== null && (
+            <TextButton label="Clear rating" onPress={() => setRating(null)} />
+          )}
+        </View>
 
         <View style={[styles.group, { borderColor: theme.borderStrong }]}>
           <View style={styles.row}>
@@ -214,8 +220,7 @@ export default function LogFormScreen() {
         />
 
         <PrimaryButton
-          label={rating === null ? "Rate to log" : "Log movie"}
-          disabled={rating === null}
+          label="Log movie"
           loading={logMovie.isPending}
           onPress={save}
         />
@@ -236,6 +241,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.lg,
     gap: spacing.xl,
+  },
+  rating: {
+    gap: spacing.sm,
   },
   header: {
     flexDirection: "row",

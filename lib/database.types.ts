@@ -267,7 +267,7 @@ export type Database = {
         Args: {
           film_id: number
           is_rewatch: boolean
-          rating: number
+          rating?: number
           review?: string
           watched_on: string
         }

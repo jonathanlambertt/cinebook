@@ -12,7 +12,7 @@ export type DiaryEntry = {
   id: string;
   /** The day it was watched, as YYYY-MM-DD. */
   watchedOn: string;
-  /** From 1 to 10. The app always saves one, but the table allows none. */
+  /** From 1 to 10. Null when the log has none. */
   rating: number | null;
   /** Watched before, according to the user. */
   isRewatch: boolean;
@@ -23,8 +23,8 @@ export type NewLog = {
   movieId: number;
   /** As YYYY-MM-DD. */
   watchedOn: string;
-  /** From 1 to 10. Also becomes the user's rating of the movie. */
-  rating: number;
+  /** From 1 to 10, or null for none. A rating also becomes the user's rating of the movie. */
+  rating: number | null;
   isRewatch: boolean;
   /** Null for none. */
   review: string | null;
@@ -79,9 +79,10 @@ export async function hasLogged(
 }
 
 /**
- * Adds a watch of a movie to the diary, and makes its rating the user's rating
- * of the movie. The `log_movie` database function saves both together, so
- * neither is saved without the other.
+ * Adds a watch of a movie to the diary, and, when it has a rating, makes that
+ * the user's rating of the movie. The `log_movie` database function saves both
+ * together, so neither is saved without the other. A log with no rating leaves
+ * the user's rating of the movie as it was.
  */
 export async function logMovie(log: NewLog): Promise<void> {
   // A log points at the movie's films row, which only the edge function can
@@ -91,9 +92,9 @@ export async function logMovie(log: NewLog): Promise<void> {
   const { error } = await supabase.rpc("log_movie", {
     film_id: log.movieId,
     watched_on: log.watchedOn,
-    rating: log.rating,
     is_rewatch: log.isRewatch,
-    // Left out, the function saves no review.
+    // Left out, the function saves no rating and no review.
+    rating: log.rating ?? undefined,
     review: log.review ?? undefined,
   });
   if (error) throw error;

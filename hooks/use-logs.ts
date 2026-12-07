@@ -51,7 +51,8 @@ export function useLogMovie(movieId: number) {
       await logMovie({ ...log, movieId });
     },
     onSuccess: (_data, { rating, isRewatch, review }) => {
-      queryClient.setQueryData(ratingKey(movieId), rating);
+      // A log with no rating leaves the user's rating as it was.
+      if (rating !== null) queryClient.setQueryData(ratingKey(movieId), rating);
       track("Movie Logged", {
         movie_id: movieId,
         rating,

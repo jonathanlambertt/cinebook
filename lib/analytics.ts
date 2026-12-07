@@ -25,7 +25,8 @@ export type AnalyticsEvents = {
   "Movie Viewed": { movie_id: number; movie_title: string };
   "Movie Logged": {
     movie_id: number;
-    rating: number;
+    /** Null when logged without a rating. */
+    rating: number | null;
     is_rewatch: boolean;
     has_review: boolean;
   };

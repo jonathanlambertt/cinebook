@@ -77,7 +77,7 @@ and device itself.
 | Signed In | `method`: `email` or `apple` | Someone signs in to an existing account |
 | Movie Searched ★ | `source`: `search_tab` or `log`, `result_count` | A search, counted once typing pauses for a second and results load. `result_count` is the first page's, so at most 20 |
 | Movie Viewed | `movie_id`, `movie_title` | A movie's screen opens and loads |
-| Movie Logged ★ | `movie_id`, `rating`, `is_rewatch`, `has_review` | A log is saved |
+| Movie Logged ★ | `movie_id`, `rating` (null when logged without one), `is_rewatch`, `has_review` | A log is saved |
 | Movie Rated ★ | `movie_id`, `rating` | A rating is saved from the rate screen (logging sends only Movie Logged) |
 | Movie Added to Watchlist ★ | `movie_id` | A movie is added to the watchlist |
 | User Followed ★ | | Someone follows someone |
