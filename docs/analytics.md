@@ -114,6 +114,17 @@ All on the "Cinebook – Core Metrics" dashboard.
 5. **Main funnel**: Screen Viewed `/` → Screen Viewed `/sign-up` → Signed Up → Valuable
    Action, within 7 days. Flows, starting at Screen Viewed `/`, shows the paths people
    actually take.
+6. **Monthly active users**: Insights, Valuable Action, unique users, by month, filtered
+   to `signed_in` = true (Movie Searched is a Valuable Action that signed-out people can
+   trigger, and they'd count as device ids). App Opened (unique users, same filter)
+   alongside, to compare opening the app with using it, as in the daily report. Months
+   are calendar months, so ignore the current month's bar until it ends. For a rolling
+   30-day count, use Insights' rolling-window option for unique users. DAU ÷ MAU
+   (stickiness) can be added once there's enough traffic: a formula of Valuable Action
+   unique by day over unique by month, or Mixpanel's Stickiness report. Filter both
+   sides to `signed_in` = true, since the daily report (1) breaks down by `signed_in`
+   instead, and dividing a daily count that includes signed-out device ids by a monthly
+   one that excludes them means nothing.
 
 ## Later
 
