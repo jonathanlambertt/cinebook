@@ -8,7 +8,7 @@ import { Alert } from "react-native";
 
 import { activityKey } from "@/hooks/use-activity";
 import { useSession } from "@/hooks/use-session";
-import { track } from "@/lib/analytics";
+import { type FollowSource, track } from "@/lib/analytics";
 import {
   follow,
   getFollowCounts,
@@ -63,6 +63,15 @@ export function useFollowing(personId: string) {
 }
 
 /**
+ * The ids of everyone the signed-in user follows, including changes still
+ * saving. Undefined until they load.
+ */
+export function useFollowingIds(): string[] | undefined {
+  const { session } = useSession();
+  return useQuery(followingIdsQuery(session?.user.id)).data;
+}
+
+/**
  * Whether the signed-in user follows someone. Undefined until who they follow
  * loads.
  */
@@ -79,6 +88,8 @@ type ToggleVariables = {
   personId: string;
   /** True to follow them, false to stop. */
   follow: boolean;
+  /** Where the button was, for analytics. */
+  source: FollowSource;
 };
 
 /**
@@ -110,9 +121,9 @@ export function useToggleFollow() {
       });
       return { previous };
     },
-    onSuccess: (_data, { follow: add }) => {
+    onSuccess: (_data, { follow: add, source }) => {
       if (add) {
-        track("User Followed");
+        track("User Followed", { source });
       }
     },
     onError: (_error, { follow: add }, context) => {

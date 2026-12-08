@@ -42,6 +42,8 @@ function sentenceOf(event: ActivityEvent, yourId: string | undefined): Part[] {
         { text: event.movie.title, bold: true },
         { text: " to their watchlist" },
       ];
+    case "joined":
+      return [actor, { text: " joined Cinebook from your link" }];
     case "follow":
       if (event.target.id === yourId) {
         return [actor, { text: " followed you" }];
@@ -63,7 +65,7 @@ function openProfile(id: string) {
  * Something in the Activity feed: who did it, what they did as a sentence, how
  * long ago, the rating for a log or a rating, and the movie's poster. Tapping
  * it opens the movie, or for a follow the person followed (or the follower,
- * when it was you). Tapping the avatar opens the profile of whoever did it.
+ * when it was you), or for someone who joined from your link, them. Tapping the avatar opens the profile of whoever did it.
  */
 export function ActivityRow({ event }: ActivityRowProps) {
   const { scheme, theme } = useTheme();
@@ -71,12 +73,15 @@ export function ActivityRow({ event }: ActivityRowProps) {
   const yourId = session?.user.id;
   const parts = sentenceOf(event, yourId);
   const timeAgo = formatTimeAgo(parseTimestamp(event.occurredAt));
-  const movie = event.kind === "follow" ? null : event.movie;
+  const movie =
+    event.kind === "follow" || event.kind === "joined" ? null : event.movie;
   const rating =
     event.kind === "log" || event.kind === "rating" ? event.rating : null;
 
   const handlePress = () => {
-    if (event.kind !== "follow") {
+    if (event.kind === "joined") {
+      openProfile(event.actor.id);
+    } else if (event.kind !== "follow") {
       router.push({ pathname: "/movie/[id]", params: { id: event.movie.id } });
     } else if (event.target.id === yourId) {
       openProfile(event.actor.id);

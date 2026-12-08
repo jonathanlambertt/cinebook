@@ -22,6 +22,7 @@ import {
   spacing,
 } from "@/constants/theme";
 import { useFollowCounts } from "@/hooks/use-follows";
+import { useOnboarded } from "@/hooks/use-onboarding";
 import { useLoggedMovieCount, useProfile } from "@/hooks/use-profile";
 import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
@@ -31,6 +32,10 @@ import { NAMELESS_PERSON, nameOf } from "@/lib/profile";
  * Someone's profile: their name, username and bio, how many movies they've
  * logged, who follows them and whom they follow, a Follow button and their
  * watchlist. Opened from lists of people.
+ *
+ * Opened from Find your friends during onboarding, it's only to look at, plus
+ * Follow: its lists and movies don't open, which keeps people on onboarding
+ * (the movie screen is closed until it's done anyway).
  */
 export default function UserScreen() {
   const { id } = useLocalSearchParams<"/user/[id]">();
@@ -40,6 +45,7 @@ export default function UserScreen() {
   const profile = useProfile(id);
   const movieCount = useLoggedMovieCount(id);
   const followCounts = useFollowCounts(id);
+  const browsable = useOnboarded() !== false;
 
   return (
     // Covers the tab bar, so it keeps the bottom inset too.
@@ -68,27 +74,36 @@ export default function UserScreen() {
             {
               count: followCounts.data?.followers,
               label: "Followers",
-              onPress: () =>
-                router.push({
-                  pathname: "/user/[id]/followers",
-                  params: { id },
-                }),
+              onPress: browsable
+                ? () =>
+                    router.push({
+                      pathname: "/user/[id]/followers",
+                      params: { id },
+                    })
+                : undefined,
             },
             {
               count: followCounts.data?.following,
               label: "Following",
-              onPress: () =>
-                router.push({
-                  pathname: "/user/[id]/following",
-                  params: { id },
-                }),
+              onPress: browsable
+                ? () =>
+                    router.push({
+                      pathname: "/user/[id]/following",
+                      params: { id },
+                    })
+                : undefined,
             },
           ]}
         />
         {!isYou && profile.data && (
-          <FollowButton personId={id} name={nameOf(profile.data)} size="lg" />
+          <FollowButton
+            personId={id}
+            name={nameOf(profile.data)}
+            size="lg"
+            source={browsable ? "profile" : "onboarding"}
+          />
         )}
-        <WatchlistStrip userId={id} />
+        <WatchlistStrip userId={id} browsable={browsable} />
       </ScrollView>
     </SafeAreaView>
   );

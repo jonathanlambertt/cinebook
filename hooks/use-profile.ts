@@ -9,9 +9,12 @@ import { useSession } from "@/hooks/use-session";
 import { queryClient } from "@/lib/query-client";
 import {
   getLoggedMovieCount,
+  getPersonByUsername,
   getProfile,
+  getProfilePreview,
   type Profile,
   searchProfiles,
+  suggestUsername,
   updateProfile,
 } from "@/lib/profile";
 
@@ -69,6 +72,46 @@ export function useLoggedMovieCount(userId?: string) {
       if (id === undefined) throw new Error("Not signed in");
       return getLoggedMovieCount(id, signal);
     },
+  });
+}
+
+/**
+ * Whoever has a username (null when no one does), for profile links. Signed in
+ * only. Off when `enabled` is false.
+ */
+export function usePersonByUsername(username: string, enabled = true) {
+  return useQuery({
+    queryKey: ["profile-by-username", username],
+    queryFn: ({ signal }) => getPersonByUsername(username, signal),
+    enabled,
+  });
+}
+
+/**
+ * The name behind a username (null when no one has it), for profile links
+ * opened signed out. Off when `enabled` is false.
+ */
+export function useProfilePreview(username: string, enabled = true) {
+  return useQuery({
+    queryKey: ["profile-preview", username],
+    queryFn: ({ signal }) => getProfilePreview(username, signal),
+    enabled,
+  });
+}
+
+/**
+ * A free username made from a name, for onboarding: null when the name
+ * doesn't make one. Off while the name is null.
+ */
+export function useUsernameSuggestion(name: string | null) {
+  return useQuery({
+    queryKey: ["username-suggestion", name],
+    queryFn: ({ signal }) => suggestUsername(name ?? "", signal),
+    enabled: name !== null,
+    // Random numbers: keep the first suggestion rather than change it.
+    staleTime: Infinity,
+    // Keeps showing the last name's while the next one loads.
+    placeholderData: keepPreviousData,
   });
 }
 

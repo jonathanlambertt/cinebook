@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react-native";
 import { StyleSheet, Text, View } from "react-native";
 
-import { SecondaryButton } from "@/components/button";
+import { SecondaryButton, TextButton } from "@/components/button";
 import {
   fontFamily,
   fontSize,
@@ -19,6 +19,8 @@ type EmptyStateProps = {
   message: string;
   /** A button under the message, for the first step to filling the screen. */
   action?: { label: string; onPress: () => void };
+  /** A text button under that, for a lesser alternative. */
+  secondaryAction?: { label: string; onPress: () => void };
 };
 
 /**
@@ -26,7 +28,12 @@ type EmptyStateProps = {
  * centered in the space it fills, and maybe a button. In a list, give the
  * list's content container `flexGrow: 1` so there's space to fill.
  */
-export function EmptyState({ icon: Icon, message, action }: EmptyStateProps) {
+export function EmptyState({
+  icon: Icon,
+  message,
+  action,
+  secondaryAction,
+}: EmptyStateProps) {
   const { theme } = useTheme();
 
   return (
@@ -39,9 +46,17 @@ export function EmptyState({ icon: Icon, message, action }: EmptyStateProps) {
       <Text style={[styles.message, { color: theme.textMuted }]}>
         {message}
       </Text>
-      {action && (
+      {(action || secondaryAction) && (
         <View style={styles.action}>
-          <SecondaryButton label={action.label} onPress={action.onPress} />
+          {action && (
+            <SecondaryButton label={action.label} onPress={action.onPress} />
+          )}
+          {secondaryAction && (
+            <TextButton
+              label={secondaryAction.label}
+              onPress={secondaryAction.onPress}
+            />
+          )}
         </View>
       )}
     </View>
@@ -66,5 +81,6 @@ const styles = StyleSheet.create({
   },
   action: {
     alignSelf: "stretch",
+    gap: spacing.xs,
   },
 });

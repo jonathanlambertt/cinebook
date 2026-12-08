@@ -22,13 +22,20 @@ type PeopleScreenProps = {
   people: UseQueryResult<PersonSummary[]>;
   /** Shown when the list is empty. */
   emptyMessage: string;
+  /** A button under that message. */
+  emptyAction?: { label: string; onPress: () => void };
 };
 
 /**
  * A screen listing people, such as someone's followers, with a back button,
  * and loading, error and empty states.
  */
-export function PeopleScreen({ title, people, emptyMessage }: PeopleScreenProps) {
+export function PeopleScreen({
+  title,
+  people,
+  emptyMessage,
+  emptyAction,
+}: PeopleScreenProps) {
   const { theme } = useTheme();
 
   return (
@@ -39,7 +46,13 @@ export function PeopleScreen({ title, people, emptyMessage }: PeopleScreenProps)
       {people.data ? (
         <PeopleList
           people={people.data}
-          empty={<EmptyState icon={Users} message={emptyMessage} />}
+          empty={
+            <EmptyState
+              icon={Users}
+              message={emptyMessage}
+              action={emptyAction}
+            />
+          }
         />
       ) : people.isError ? (
         <View style={styles.message}>

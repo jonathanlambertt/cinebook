@@ -14,21 +14,22 @@ import { useTheme } from "@/hooks/use-theme";
 import { signInWithApple } from "@/lib/apple-auth";
 
 type AppleSignInProps = {
-  /** Sets the button's label: "Sign up with Apple" or "Sign in with Apple". */
-  type: "sign-up" | "sign-in";
+  /** Draws an "or" divider above it, for below the sign-in form. */
+  divider?: boolean;
 };
 
 /**
- * An "or" divider, then Apple's own Sign in with Apple button, for below the
- * email form. Apple draws the button: black in light mode, white in dark.
- * iOS only, so Android shows nothing and keeps email and password.
+ * Apple's own "Continue with Apple" button: under Continue with email on Get
+ * started (SignUpChoices), and under the sign-in form, after an "or" divider.
+ * One flow both makes accounts and signs in. Apple draws the button: black in
+ * light mode, white in dark. iOS only, so Android shows nothing.
  */
-export function AppleSignIn({ type }: AppleSignInProps) {
+export function AppleSignIn({ divider = false }: AppleSignInProps) {
   if (Platform.OS !== "ios") return null;
-  return <AppleSignInIOS type={type} />;
+  return <AppleSignInIOS divider={divider} />;
 }
 
-function AppleSignInIOS({ type }: AppleSignInProps) {
+function AppleSignInIOS({ divider }: Required<AppleSignInProps>) {
   const { scheme, theme } = useTheme();
   // Ignores taps while Apple's sheet or the sign-in is still going.
   const busy = useRef(false);
@@ -50,6 +51,24 @@ function AppleSignInIOS({ type }: AppleSignInProps) {
     }
   };
 
+  const button = (
+    <AppleAuthentication.AppleAuthenticationButton
+      // The native button keeps the style it was made with, so make a new
+      // one when light or dark mode changes.
+      key={scheme}
+      buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+      buttonStyle={
+        scheme === "dark"
+          ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+          : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+      }
+      cornerRadius={radius.lg}
+      style={styles.button}
+      onPress={handlePress}
+    />
+  );
+  if (!divider) return button;
+
   return (
     <View style={styles.container}>
       <View style={styles.divider}>
@@ -57,24 +76,7 @@ function AppleSignInIOS({ type }: AppleSignInProps) {
         <Text style={[styles.or, { color: theme.textMuted }]}>or</Text>
         <View style={[styles.line, { backgroundColor: theme.border }]} />
       </View>
-      <AppleAuthentication.AppleAuthenticationButton
-        // The native button keeps the style it was made with, so make a new
-        // one when light or dark mode changes.
-        key={scheme}
-        buttonType={
-          type === "sign-up"
-            ? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP
-            : AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN
-        }
-        buttonStyle={
-          scheme === "dark"
-            ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
-            : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
-        }
-        cornerRadius={radius.lg}
-        style={styles.button}
-        onPress={handlePress}
-      />
+      {button}
     </View>
   );
 }

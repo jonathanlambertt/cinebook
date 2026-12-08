@@ -6,10 +6,13 @@ import { FollowButton } from "@/components/follow-button";
 import { fontFamily, fontSize, radius, spacing } from "@/constants/theme";
 import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
+import type { FollowSource } from "@/lib/analytics";
 import { nameOf, type PersonSummary } from "@/lib/profile";
 
 type PersonRowProps = {
   person: PersonSummary;
+  /** Where the list is, for analytics. Defaults to "list". */
+  followSource?: FollowSource;
 };
 
 /**
@@ -17,7 +20,7 @@ type PersonRowProps = {
  * it opens their profile. Your own row has no button and opens your Profile
  * tab.
  */
-export function PersonRow({ person }: PersonRowProps) {
+export function PersonRow({ person, followSource = "list" }: PersonRowProps) {
   const { theme } = useTheme();
   const { session } = useSession();
   const isYou = person.id === session?.user.id;
@@ -68,7 +71,14 @@ export function PersonRow({ person }: PersonRowProps) {
           )}
         </View>
       </Pressable>
-      {!isYou && <FollowButton personId={person.id} name={name} size="sm" />}
+      {!isYou && (
+        <FollowButton
+          personId={person.id}
+          name={name}
+          size="sm"
+          source={followSource}
+        />
+      )}
     </View>
   );
 }

@@ -72,16 +72,21 @@ and device itself.
 | Event | Properties | When |
 |---|---|---|
 | App Opened | | The app launches, or comes back from the background |
-| Screen Viewed | `screen` | The focused screen changes. `screen` is its route: `/` (landing), `/search`, `/movie/[id]`, `/sign-up`… |
-| Signed Up | `method`: `email` or `apple` | An account is created |
+| Screen Viewed | `screen` | The focused screen changes. `screen` is its route: `/` (landing), `/search`, `/movie/[id]`, `/sign-up` (on iOS, the choice of email or Apple), `/sign-up/email`, `/sign-in`, `/onboarding`… |
+| Signed Up | `method`: `email` or `apple`, `invited` (they'd opened someone's profile link first) | An account is created |
 | Signed In | `method`: `email` or `apple` | Someone signs in to an existing account |
 | Movie Searched ★ | `source`: `search_tab` or `log`, `result_count` | A search, counted once typing pauses for a second and results load. `result_count` is the first page's, so at most 20 |
 | Movie Viewed | `movie_id`, `movie_title` | A movie's screen opens and loads |
 | Movie Logged ★ | `movie_id`, `rating` (null when logged without one), `is_rewatch`, `has_review` | A log is saved |
 | Movie Rated ★ | `movie_id`, `rating` | A rating is saved from the rate screen (logging sends only Movie Logged) |
 | Movie Added to Watchlist ★ | `movie_id` | A movie is added to the watchlist |
-| User Followed ★ | | Someone follows someone |
-| Join Prompt Viewed | `action`: `log`, `rate` or `watchlist` | Someone signed out tries something that needs an account |
+| User Followed ★ | `source`: `profile` (a profile's button), `list` (a row in Followers, Following or Find people), `onboarding` (a row in onboarding's search) or `invite` (the inviter onboarding pre-selects) | Someone follows someone |
+| Join Prompt Viewed | `action`: `log`, `rate`, `watchlist` or `profile` (a profile link opened signed out) | Someone signed out tries something that needs an account |
+| Profile Shared | `surface`: `profile`, `activity_empty`, `find_people`, `followers_empty` (your empty Followers or Following) or `onboarding` | The share sheet reports the profile link was shared. Android reports it whenever the sheet opens |
+| Profile Link Opened | `found` | A profile link (`cinebook.app/@username`) opens the app and the username is looked up |
+| Onboarding Step Viewed | `step`: `profile` (name and username) or `friends` | An onboarding step opens |
+| Onboarding Step Skipped | `step` | "Later" on the profile step, or Skip on the friends step |
+| Onboarding Completed | `followed_count`, `chose_username`, `skipped` | Onboarding ends, by Done or Skip. `followed_count` is everyone they follow by then |
 
 Actions are tracked once the server has saved them, so failures don't count. Removing
 a rating, removing from the watchlist and unfollowing aren't tracked.
@@ -126,3 +131,20 @@ one later covers past data too.
 - **Join prompts**: Insights, Join Prompt Viewed, total by day, broken down by
   `action`: how often signed-out people try to log, rate or add to the watchlist and
   hit the sign-up wall.
+
+## Invites
+
+Profile links (`https://cinebook.app/@username`) are how people invite friends. Usernames
+are never sent; `Profile Link Opened` says only whether the username exists.
+
+- **Invite funnel**: Funnels, Profile Shared → Signed Up where `invited` is true → User
+  Followed where `source` is `invite`. The first step is the sharer and the rest the
+  invitee, so it can't count one person through; read it as volumes. Who invited whom is
+  in the `invites` table.
+- **Onboarding**: Funnels, Onboarding Step Viewed `profile` → Onboarding Step Viewed
+  `friends` → Onboarding Completed, broken down by `skipped`. The number to move is the
+  share of Onboarding Completed with `followed_count` of 1 or more.
+- **Invite buttons**: Insights, Profile Shared, total, broken down by `surface`.
+
+Decide whether Profile Shared should count as a Valuable Action. If so, add it to the
+custom event in both projects and star it above.

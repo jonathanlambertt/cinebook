@@ -17,6 +17,7 @@ import {
 } from "@/constants/theme";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useProfileSearch } from "@/hooks/use-profile";
+import { useShareProfile } from "@/hooks/use-share-profile";
 import { useTheme } from "@/hooks/use-theme";
 
 // How long typing has to pause before searching.
@@ -32,6 +33,7 @@ export default function FindPeopleScreen() {
   const searched = useDebouncedValue(query.trim(), SEARCH_DELAY_MS, "");
   const search = useProfileSearch(searched);
   const people = search.data;
+  const invite = useShareProfile("find_people");
 
   const message = (content: ReactNode) => (
     <View style={styles.message}>{content}</View>
@@ -62,9 +64,12 @@ export default function FindPeopleScreen() {
       <PeopleList
         people={people}
         empty={message(
-          <Text style={[styles.messageText, { color: theme.textMuted }]}>
-            {`No one found for “${searched}”.`}
-          </Text>,
+          <>
+            <Text style={[styles.messageText, { color: theme.textMuted }]}>
+              {`No one found for “${searched}”. Not on Cinebook yet?`}
+            </Text>
+            <TextButton label="Invite them" onPress={invite} />
+          </>,
         )}
       />
     );

@@ -1,7 +1,7 @@
 /**
  * The Activity feed, from the `activity_feed` database function: what the
- * people you follow log, rate, add to their watchlists and follow, and who
- * follows you, newest first.
+ * people you follow log, rate, add to their watchlists and follow, who follows
+ * you, and who joined from your profile link, newest first.
  */
 
 import type { PersonSummary } from "@/lib/profile";
@@ -44,6 +44,10 @@ export type ActivityEvent = EventBase &
         /** They followed someone, maybe you. */
         kind: "follow";
         target: PersonSummary;
+      }
+    | {
+        /** They made an account from your profile link (an invite). */
+        kind: "joined";
       }
   );
 
@@ -118,6 +122,9 @@ export async function getActivity(
             displayName: row.target_display_name,
           },
         });
+        break;
+      case "joined":
+        events.push({ ...base, kind: "joined" });
         break;
       // Kinds this version of the app doesn't know are left out.
     }

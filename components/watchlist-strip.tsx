@@ -30,13 +30,21 @@ import { useWatchlist } from "@/hooks/use-watchlist";
 type WatchlistStripProps = {
   /** Whose watchlist: the signed-in user's when left out. */
   userId?: string;
+  /**
+   * Whether the posters and "See all" open anything. False leaves only the
+   * posters, to look at (a profile opened during onboarding).
+   */
+  browsable?: boolean;
 };
 
 /**
  * A profile's watchlist: its newest posters in a row that scrolls sideways,
  * how many movies it has, and "See all", which opens the whole watchlist.
  */
-export function WatchlistStrip({ userId }: WatchlistStripProps) {
+export function WatchlistStrip({
+  userId,
+  browsable = true,
+}: WatchlistStripProps) {
   const { theme } = useTheme();
   const { session } = useSession();
   const ownerId = userId ?? session?.user.id;
@@ -64,7 +72,7 @@ export function WatchlistStrip({ userId }: WatchlistStripProps) {
             </Text>
           )}
         </View>
-        {movies.length > 0 && ownerId !== undefined && (
+        {browsable && movies.length > 0 && ownerId !== undefined && (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`See all of ${whose} watchlist`}
@@ -97,8 +105,9 @@ export function WatchlistStrip({ userId }: WatchlistStripProps) {
           keyExtractor={(movie) => String(movie.id)}
           renderItem={({ item: movie }) => (
             <Pressable
-              accessibilityRole="button"
+              accessibilityRole={browsable ? "button" : "image"}
               accessibilityLabel={movie.title}
+              disabled={!browsable}
               onPress={() =>
                 router.push({
                   pathname: "/movie/[id]",

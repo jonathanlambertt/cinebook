@@ -28,8 +28,10 @@ type PrimaryButtonProps = ButtonProps & {
   disabled?: boolean;
   /** Shows a spinner in place of the label, and can't be pressed. */
   loading?: boolean;
-  /** Drawn before the label, in its color. */
+  /** Drawn beside the label, in its color. */
   icon?: LucideIcon;
+  /** Which side of the label the icon goes: before it unless "end". */
+  iconPosition?: "start" | "end";
 };
 
 /**
@@ -42,6 +44,7 @@ export function PrimaryButton({
   disabled = false,
   loading = false,
   icon: Icon,
+  iconPosition = "start",
 }: PrimaryButtonProps) {
   const { theme } = useTheme();
   const background = theme.accent ?? theme.text;
@@ -63,8 +66,13 @@ export function PrimaryButton({
     >
       {/* The label stays, hidden, so the button keeps its size. */}
       <View style={[styles.content, loading && styles.hidden]}>
-        {Icon && <Icon color={labelColor} size={iconSize.md} />}
+        {Icon && iconPosition === "start" && (
+          <Icon color={labelColor} size={iconSize.md} />
+        )}
         <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
+        {Icon && iconPosition === "end" && (
+          <Icon color={labelColor} size={iconSize.md} />
+        )}
       </View>
       {loading && (
         <View style={styles.spinner}>
@@ -80,6 +88,8 @@ type SecondaryButtonProps = ButtonProps & {
   destructive?: boolean;
   /** Shows a spinner in place of the label, and can't be pressed. */
   loading?: boolean;
+  /** Drawn before the label, in its color. */
+  icon?: LucideIcon;
 };
 
 /**
@@ -91,6 +101,7 @@ export function SecondaryButton({
   onPress,
   destructive = false,
   loading = false,
+  icon: Icon,
 }: SecondaryButtonProps) {
   const { theme } = useTheme();
   const labelColor = destructive ? theme.danger : theme.text;
@@ -112,11 +123,10 @@ export function SecondaryButton({
       ]}
     >
       {/* The label stays, hidden, so the button keeps its size. */}
-      <Text
-        style={[styles.label, { color: labelColor }, loading && styles.hidden]}
-      >
-        {label}
-      </Text>
+      <View style={[styles.content, loading && styles.hidden]}>
+        {Icon && <Icon color={labelColor} size={iconSize.md} />}
+        <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
+      </View>
       {loading && (
         <View style={styles.spinner}>
           <ActivityIndicator color={labelColor} />

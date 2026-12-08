@@ -91,6 +91,43 @@ export type Database = {
           },
         ]
       }
+      invites: {
+        Row: {
+          created_at: string
+          invitee_id: string
+          inviter_id: string
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          invitee_id: string
+          inviter_id: string
+          source?: string
+        }
+        Update: {
+          created_at?: string
+          invitee_id?: string
+          inviter_id?: string
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invites_invitee_id_fkey"
+            columns: ["invitee_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invites_inviter_id_fkey"
+            columns: ["inviter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       logs: {
         Row: {
           created_at: string
@@ -147,6 +184,7 @@ export type Database = {
           created_at: string
           display_name: string | null
           id: string
+          onboarded_at: string | null
           username: string | null
         }
         ComputedFields: never
@@ -156,6 +194,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id: string
+          onboarded_at?: string | null
           username?: string | null
         }
         Update: {
@@ -164,6 +203,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          onboarded_at?: string | null
           username?: string | null
         }
         Relationships: []
@@ -263,6 +303,10 @@ export type Database = {
           target_username: string
         }[]
       }
+      finish_onboarding: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       log_movie: {
         Args: {
           film_id: number
@@ -274,6 +318,14 @@ export type Database = {
         Returns: undefined
       }
       logged_movie_count: { Args: { profile_id: string }; Returns: number }
+      profile_preview: {
+        Args: { handle: string }
+        Returns: {
+          display_name: string
+          username: string
+        }[]
+      }
+      record_invite: { Args: { inviter_username: string }; Returns: undefined }
       search_profiles: {
         Args: { search: string }
         Returns: {

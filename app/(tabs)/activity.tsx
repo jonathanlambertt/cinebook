@@ -26,6 +26,7 @@ import {
 } from "@/constants/theme";
 import { useActivityFeed } from "@/hooks/use-activity";
 import { useSession } from "@/hooks/use-session";
+import { useShareProfile } from "@/hooks/use-share-profile";
 import { useTheme } from "@/hooks/use-theme";
 
 /**
@@ -55,6 +56,7 @@ function Activity() {
   // Only a pull shows the spinner at the top, not refreshes in the background.
   const [refreshing, setRefreshing] = useState(false);
   const findPeople = () => router.push("/find-people");
+  const invite = useShareProfile("activity_empty");
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -109,6 +111,7 @@ function Activity() {
             icon={Bell}
             message="When people you follow log movies, they'll show up here."
             action={{ label: "Find people to follow", onPress: findPeople }}
+            secondaryAction={{ label: "Invite friends", onPress: invite }}
           />
         }
         ListFooterComponent={

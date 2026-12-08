@@ -9,6 +9,7 @@ import * as Crypto from "expo-crypto";
 
 import { identify, track } from "@/lib/analytics";
 import { isNewAccount } from "@/lib/new-account";
+import { peekPendingProfile } from "@/lib/pending-profile";
 import { DISPLAY_NAME_MAX_LENGTH } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 
@@ -54,9 +55,14 @@ export async function signInWithApple(): Promise<string | null> {
   if (error) throw error;
 
   identify(data.user.id);
-  track(isNewAccount(data.user) ? "Signed Up" : "Signed In", {
-    method: "apple",
-  });
+  if (isNewAccount(data.user)) {
+    track("Signed Up", {
+      method: "apple",
+      invited: peekPendingProfile() !== null,
+    });
+  } else {
+    track("Signed In", { method: "apple" });
+  }
 
   const name = fullNameOf(credential.fullName);
   if (name !== null) {

@@ -27,6 +27,7 @@ import {
 import { useFollowCounts } from "@/hooks/use-follows";
 import { useLoggedMovieCount, useMyProfile } from "@/hooks/use-profile";
 import { useSession } from "@/hooks/use-session";
+import { useShareProfile } from "@/hooks/use-share-profile";
 import { useTheme } from "@/hooks/use-theme";
 
 /** The gear in the title's row, which opens Settings. */
@@ -43,8 +44,9 @@ function SettingsButton() {
 /**
  * Your profile: your name, username and bio, how many movies you've logged,
  * who follows you and whom you follow, and your watchlist. Edit profile
- * changes the first three, and the gear opens Settings. Signed out, a prompt
- * to sign up, still with the gear, for light or dark mode.
+ * changes the first three, Share profile sends your profile link, and the
+ * gear opens Settings. Signed out, a prompt to sign up, still with the gear,
+ * for light or dark mode.
  */
 export default function ProfileScreen() {
   const { session } = useSession();
@@ -67,6 +69,7 @@ function Profile({ userId }: { userId: string }) {
   const movieCount = useLoggedMovieCount();
   const followCounts = useFollowCounts(userId);
 
+  const shareProfile = useShareProfile("profile");
   const editProfile = () => router.push("/edit-profile");
   const openPeople = (
     pathname: "/user/[id]/followers" | "/user/[id]/following",
@@ -114,7 +117,14 @@ function Profile({ userId }: { userId: string }) {
             },
           ]}
         />
-        <SecondaryButton label="Edit profile" onPress={editProfile} />
+        <View style={styles.actions}>
+          <View style={styles.action}>
+            <SecondaryButton label="Edit profile" onPress={editProfile} />
+          </View>
+          <View style={styles.action}>
+            <SecondaryButton label="Share profile" onPress={shareProfile} />
+          </View>
+        </View>
         <WatchlistStrip />
       </ScrollView>
     </SafeAreaView>
@@ -135,6 +145,13 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     paddingBottom: spacing.xl,
     gap: spacing.xl,
+  },
+  actions: {
+    flexDirection: "row",
+    gap: spacing.md,
+  },
+  action: {
+    flex: 1,
   },
   // As tall as the avatar, so the page barely moves when the profile loads.
   message: {

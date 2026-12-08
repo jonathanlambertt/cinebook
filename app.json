@@ -11,6 +11,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "app.cinebook",
       "usesAppleSignIn": true,
+      "associatedDomains": ["applinks:cinebook.app"],
       "config": {
         "usesNonExemptEncryption": false
       }

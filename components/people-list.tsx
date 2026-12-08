@@ -3,21 +3,26 @@ import { FlatList, StyleSheet } from "react-native";
 
 import { PersonRow } from "@/components/person-row";
 import { maxContentWidth, spacing } from "@/constants/theme";
+import type { FollowSource } from "@/lib/analytics";
 import type { PersonSummary } from "@/lib/profile";
 
 type PeopleListProps = {
   people: PersonSummary[];
   /** Shown in place of the list when there's no one in it. */
   empty?: ReactElement;
+  /** Where the list is, for analytics. Defaults to "list". */
+  followSource?: FollowSource;
 };
 
 /** A scrolling list of people, each opening their profile. */
-export function PeopleList({ people, empty }: PeopleListProps) {
+export function PeopleList({ people, empty, followSource }: PeopleListProps) {
   return (
     <FlatList
       data={people}
       keyExtractor={(person) => person.id}
-      renderItem={({ item }) => <PersonRow person={item} />}
+      renderItem={({ item }) => (
+        <PersonRow person={item} followSource={followSource} />
+      )}
       ListEmptyComponent={empty}
       keyboardDismissMode="on-drag"
       // Otherwise the first tap on a row only closes the keyboard.

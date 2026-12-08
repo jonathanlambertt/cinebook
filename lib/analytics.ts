@@ -17,7 +17,11 @@ export type AnalyticsEvents = {
   "App Opened": undefined;
   /** The focused screen changed. `screen` is its route, such as "/movie/[id]". */
   "Screen Viewed": { screen: string };
-  "Signed Up": { method: AuthMethod };
+  "Signed Up": {
+    method: AuthMethod;
+    /** Whether they'd opened someone's profile link first (an invite). */
+    invited: boolean;
+  };
   "Signed In": { method: AuthMethod };
   /** Once per search, after typing pauses. Never the search text itself. */
   "Movie Searched": { source: SearchSource; result_count: number };
@@ -33,12 +37,42 @@ export type AnalyticsEvents = {
   /** Rated from the rate screen. Logging rates too, but sends only Movie Logged. */
   "Movie Rated": { movie_id: number; rating: number };
   "Movie Added to Watchlist": { movie_id: number };
-  "User Followed": undefined;
+  "User Followed": { source: FollowSource };
   /** Someone signed out tried something that needs an account. */
-  "Join Prompt Viewed": { action: "log" | "rate" | "watchlist" };
+  "Join Prompt Viewed": { action: "log" | "rate" | "watchlist" | "profile" };
+  /** The share sheet reported their profile link was shared. */
+  "Profile Shared": { surface: ShareSurface };
+  /** A profile link (cinebook.app/@username) opened the app and loaded. */
+  "Profile Link Opened": { found: boolean };
+  "Onboarding Step Viewed": { step: OnboardingStep };
+  "Onboarding Step Skipped": { step: OnboardingStep };
+  /** Onboarding finished, by Done or by skipping its last step. */
+  "Onboarding Completed": {
+    /** How many people they follow at the end. */
+    followed_count: number;
+    chose_username: boolean;
+    skipped: boolean;
+  };
 };
 
 export type AuthMethod = "email" | "apple";
+
+/**
+ * Where a follow happened: a profile's button, a row in a list of people, a
+ * search during onboarding, or the inviter onboarding suggests.
+ */
+export type FollowSource = "profile" | "list" | "onboarding" | "invite";
+
+/** Which button shared a profile link. */
+export type ShareSurface =
+  | "profile"
+  | "activity_empty"
+  | "find_people"
+  | "followers_empty"
+  | "onboarding";
+
+/** The steps after sign-up (app/onboarding). */
+export type OnboardingStep = "profile" | "friends";
 
 /** Where a movie search happened: the Search tab or the log flow's picker. */
 export type SearchSource = "search_tab" | "log";

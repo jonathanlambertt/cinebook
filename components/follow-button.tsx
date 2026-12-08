@@ -11,6 +11,7 @@ import {
 } from "@/constants/theme";
 import { useIsFollowing, useToggleFollow } from "@/hooks/use-follows";
 import { useTheme } from "@/hooks/use-theme";
+import type { FollowSource } from "@/lib/analytics";
 
 type FollowButtonProps = {
   personId: string;
@@ -18,6 +19,8 @@ type FollowButtonProps = {
   name: string;
   /** "sm" for a row in a list, "lg" for a full-width button on a profile. */
   size: "sm" | "lg";
+  /** Where the button is, for analytics. */
+  source: FollowSource;
 };
 
 /**
@@ -25,7 +28,12 @@ type FollowButtonProps = {
  * again. Filled in the accent until you follow them, then outlined. Faded, and
  * can't be pressed, until it's known whether you follow them.
  */
-export function FollowButton({ personId, name, size }: FollowButtonProps) {
+export function FollowButton({
+  personId,
+  name,
+  size,
+  source,
+}: FollowButtonProps) {
   const { theme } = useTheme();
   const isFollowing = useIsFollowing(personId);
   const toggleFollow = useToggleFollow();
@@ -47,7 +55,7 @@ export function FollowButton({ personId, name, size }: FollowButtonProps) {
       accessibilityState={{ disabled: loading }}
       disabled={loading}
       onPress={() =>
-        toggleFollow.mutate({ personId, follow: !isFollowing })
+        toggleFollow.mutate({ personId, follow: !isFollowing, source })
       }
       style={({ pressed }) => [
         styles.button,

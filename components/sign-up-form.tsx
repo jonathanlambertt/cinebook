@@ -1,11 +1,10 @@
 import { router } from "expo-router";
+import ArrowRight from "lucide-react-native/icons/arrow-right";
 import Lock from "lucide-react-native/icons/lock";
 import Mail from "lucide-react-native/icons/mail";
-import User from "lucide-react-native/icons/user";
 import { useRef, useState } from "react";
 import { Alert, StyleSheet, Text, type TextInputInstance } from "react-native";
 
-import { AppleSignIn } from "@/components/apple-sign-in";
 import { AuthForm } from "@/components/auth-form";
 import { PrimaryButton, TextButton } from "@/components/button";
 import { LegalNotice } from "@/components/legal-notice";
@@ -13,18 +12,20 @@ import { TextField } from "@/components/text-field";
 import { fontFamily, fontSize, spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { identify, track } from "@/lib/analytics";
-import { DISPLAY_NAME_MAX_LENGTH } from "@/lib/profile";
+import { peekPendingProfile } from "@/lib/pending-profile";
 import { supabase } from "@/lib/supabase";
 
 /** Supabase's minimum password length (Authentication settings). */
 const MIN_PASSWORD_LENGTH = 6;
 
-/** Create an account with a display name, email and password. */
-export default function SignUpScreen() {
+/**
+ * Create an account with an email and password: "Continue with email" on iOS
+ * (app/sign-up/email.tsx), and Get started itself on Android. Their name comes
+ * next, in onboarding.
+ */
+export function SignUpForm() {
   const { theme } = useTheme();
-  const emailRef = useRef<TextInputInstance>(null);
   const passwordRef = useRef<TextInputInstance>(null);
-  const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -37,8 +38,6 @@ export default function SignUpScreen() {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      // The database copies display_name into the new profile.
-      options: { data: { display_name: displayName.trim() || null } },
     });
     setLoading(false);
 
@@ -60,7 +59,10 @@ export default function SignUpScreen() {
     if (data.session) {
       identify(data.session.user.id);
     }
-    track("Signed Up", { method: "email" });
+    track("Signed Up", {
+      method: "email",
+      invited: peekPendingProfile() !== null,
+    });
     // Only happens if email confirmation is turned on in Supabase: the account
     // exists, but can't sign in until the email's link is opened.
     if (!data.session) {
@@ -69,8 +71,8 @@ export default function SignUpScreen() {
         "Open the link we emailed you, then sign in.",
       );
     }
-    // Otherwise the session changes, and the root layout moves on to the
-    // Search tab.
+    // Otherwise the session changes, and the root layout moves on to
+    // onboarding.
   };
 
   return (
@@ -79,21 +81,6 @@ export default function SignUpScreen() {
       fields={
         <>
           <TextField
-            icon={User}
-            placeholder="Display name"
-            value={displayName}
-            onChangeText={setDisplayName}
-            // The database's limit, which the new profile has to meet.
-            maxLength={DISPLAY_NAME_MAX_LENGTH}
-            autoCapitalize="words"
-            autoComplete="name"
-            textContentType="name"
-            returnKeyType="next"
-            submitBehavior="submit"
-            onSubmitEditing={() => emailRef.current?.focus()}
-          />
-          <TextField
-            ref={emailRef}
             icon={Mail}
             placeholder="Email"
             value={email}
@@ -127,13 +114,14 @@ export default function SignUpScreen() {
       actions={
         <>
           <PrimaryButton
-            label="Create account"
+            label="Continue"
+            icon={ArrowRight}
+            iconPosition="end"
             onPress={handleSignUp}
             disabled={!canSubmit}
             loading={loading}
           />
-          <AppleSignIn type="sign-up" />
-          {/* Replaces this screen, so Back still returns to the landing screen. */}
+          {/* Replaces this screen, so Back returns to where it did. */}
           <TextButton
             label="Have an account? Sign in"
             onPress={() => router.replace("/sign-in")}
