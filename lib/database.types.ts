@@ -183,6 +183,7 @@ export type Database = {
           bio: string | null
           created_at: string
           display_name: string | null
+          hidden: boolean
           id: string
           onboarded_at: string | null
           username: string | null
@@ -193,6 +194,7 @@ export type Database = {
           bio?: string | null
           created_at?: string
           display_name?: string | null
+          hidden?: boolean
           id: string
           onboarded_at?: string | null
           username?: string | null
@@ -202,6 +204,7 @@ export type Database = {
           bio?: string | null
           created_at?: string
           display_name?: string | null
+          hidden?: boolean
           id?: string
           onboarded_at?: string | null
           username?: string | null
