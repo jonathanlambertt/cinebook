@@ -8,6 +8,12 @@
 
 import type { TextStyle } from 'react-native';
 
+/** A `#rrggbb` color as `rgba(…)`, for gradients that fade it out. */
+function withAlpha(hex: string, alpha: number): string {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 /** Tailwind Zinc — the neutral ramp both palettes are built from. */
 export const zinc = {
   50: '#fafafa',
@@ -55,6 +61,11 @@ const light = {
   // The landing screen's background: a CSS gradient for `backgroundImage`, a
   // clear middle that darkens toward the edges, like a cinema screen.
   vignette: `radial-gradient(ellipse at 50% 40%, ${zinc[50]} 40%, ${zinc[300]})`,
+  // The landing screen's poster wall fades into the background along its
+  // bottom (wallFade) and behind the status bar (wallFadeTop). Gradients for
+  // `backgroundImage`, from the background color, fully clear, to solid.
+  wallFade: `linear-gradient(to bottom, ${withAlpha(zinc[50], 0)}, ${zinc[50]} 85%)`,
+  wallFadeTop: `linear-gradient(to top, ${withAlpha(zinc[50], 0)}, ${zinc[50]} 60%)`,
   ...brand,
 } as const;
 
@@ -73,6 +84,8 @@ const dark = {
   segmentSelected: zinc[700],
   danger: '#f87171',
   vignette: `radial-gradient(ellipse at 50% 40%, ${zinc[900]} 20%, ${zinc[950]})`,
+  wallFade: `linear-gradient(to bottom, ${withAlpha(zinc[950], 0)}, ${zinc[950]} 85%)`,
+  wallFadeTop: `linear-gradient(to top, ${withAlpha(zinc[950], 0)}, ${zinc[950]} 60%)`,
   ...brand,
 } as const;
 
@@ -245,6 +258,28 @@ export const posterAspectRatio = 2 / 3;
 
 /** How far the movie screen's poster reaches up over the backdrop. */
 export const posterOverlap = 42;
+
+/**
+ * The landing screen's wall of trending posters: tilted rows that drift
+ * sideways, in turn left and right, behind the top of the screen.
+ */
+export const posterWall = {
+  /**
+   * It reaches down to the landing screen's wordmark, but never covers less
+   * than this much of the screen's height.
+   */
+  minHeightRatio: 0.3,
+  rows: 5,
+  /** Posters per row before it repeats. Rows start at different movies. */
+  postersPerRow: 10,
+  posterWidth: 88,
+  gap: spacing.sm,
+  tilt: '-8deg',
+  /** Milliseconds for a row to drift one poster's width. */
+  msPerPoster: 6000,
+  /** How long the wall takes to fade in once its posters arrive. */
+  fadeInMs: 800,
+} as const;
 
 /** How many lines of a movie's description show before "More". */
 export const descriptionLines = 3;

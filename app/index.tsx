@@ -1,81 +1,106 @@
 import { router } from "expo-router";
-import type { LucideIcon } from "lucide-react-native";
-import NotebookPen from "lucide-react-native/icons/notebook-pen";
-import Star from "lucide-react-native/icons/star";
-import Users from "lucide-react-native/icons/users";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useState } from "react";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PrimaryButton, SecondaryButton } from "@/components/button";
+import { PosterWall } from "@/components/poster-wall";
 import { Wordmark } from "@/components/wordmark";
 import {
   fontFamily,
   fontSize,
-  iconSize,
   maxContentWidth,
+  posterWall,
   spacing,
 } from "@/constants/theme";
+import { useTrendingMovies } from "@/hooks/use-movies";
 import { useTheme } from "@/hooks/use-theme";
 
-type Feature = {
-  text: string;
-  Icon: LucideIcon;
-};
-
-const FEATURES: readonly Feature[] = [
-  { text: "Log every movie you see", Icon: NotebookPen },
-  { text: "Rate them from 1 to 10", Icon: Star },
-  { text: "See what friends watch", Icon: Users },
-];
-
 /**
- * The first screen, on a vignette that darkens toward the edges: the
- * wordmark, tagline and what the app does, with the buttons along the bottom
- * within reach of a thumb. Get started opens sign-up, Sign in opens sign-in,
- * and "Just looking? Browse movies" opens the tabs without an account. Only
- * shown when signed out.
+ * The first screen: this week's trending posters drifting across the top,
+ * fading into the background just above the wordmark and tagline, with the
+ * buttons along the bottom within reach of a thumb. Until the posters arrive,
+ * or if they can't, a vignette that darkens toward the edges. Get started
+ * opens sign-up, Sign in opens sign-in, and "Just looking? Browse movies"
+ * opens the tabs without an account. Only shown when signed out.
  */
 export default function LandingScreen() {
   const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const window = useWindowDimensions();
+  const trending = useTrendingMovies();
+  const movies =
+    trending.data?.filter((movie) => movie.posterPath !== null) ?? [];
+  const showWall = movies.length > 0;
+
+  // The wall reaches down to the wordmark, wherever the text and buttons put
+  // it, but never less than this. With large text, everything starts below
+  // it and scrolls, so no text sits on the posters.
+  const minWallHeight = window.height * posterWall.minHeightRatio;
+  const [textTop, setTextTop] = useState(minWallHeight);
+  const wallHeight = Math.max(minWallHeight, textTop);
 
   return (
-    <SafeAreaView
-      style={[
-        styles.screen,
-        {
-          backgroundColor: theme.background,
-          backgroundImage: theme.vignette,
-        },
-      ]}
-    >
+    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+      {!showWall && (
+        <Animated.View
+          exiting={FadeOut.duration(posterWall.fadeInMs)}
+          style={[styles.fill, { backgroundImage: theme.vignette }]}
+        />
+      )}
       {/* Scrolls only if large text makes it too tall for the screen. */}
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[
+          styles.scroll,
+          {
+            paddingTop: minWallHeight,
+            paddingBottom: insets.bottom,
+            paddingLeft: insets.left,
+            paddingRight: insets.right,
+          },
+        ]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.content}>
+        {showWall && (
+          <Animated.View
+            entering={FadeIn.duration(posterWall.fadeInMs)}
+            style={[styles.wall, { height: wallHeight }]}
+          >
+            <PosterWall movies={movies} height={wallHeight} />
+            {/* Behind the status bar, so it stays readable. */}
+            <View
+              style={[
+                styles.fadeTop,
+                {
+                  height: insets.top + spacing.xl,
+                  backgroundImage: theme.wallFadeTop,
+                },
+              ]}
+            />
+            <View
+              style={[styles.fadeBottom, { backgroundImage: theme.wallFade }]}
+            />
+          </Animated.View>
+        )}
+        <View
+          // From the top of the scroll view's content, padding included.
+          onLayout={(event) => setTextTop(event.nativeEvent.layout.y)}
+          style={styles.content}
+        >
           <View style={styles.hero}>
             <Wordmark />
             <Text style={[styles.tagline, { color: theme.textMuted }]}>
               Rate, log, and share your movie taste with friends.
             </Text>
-            <View style={styles.features}>
-              {FEATURES.map(({ text, Icon }) => (
-                <View key={text} style={styles.feature}>
-                  <View aria-hidden>
-                    <Icon
-                      color={theme.accent ?? theme.text}
-                      size={iconSize.md}
-                    />
-                  </View>
-                  <Text style={[styles.featureText, { color: theme.text }]}>
-                    {text}
-                  </Text>
-                </View>
-              ))}
-            </View>
           </View>
-
           <View style={styles.actions}>
             <PrimaryButton
               label="Get started"
@@ -115,7 +140,7 @@ export default function LandingScreen() {
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -123,42 +148,50 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
+  fill: {
+    ...StyleSheet.absoluteFill,
+  },
+  wall: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+  },
+  fadeTop: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+  },
+  // The wall's lower half, clear at the top and solid by the bottom.
+  fadeBottom: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: "55%",
+  },
   scroll: {
     flexGrow: 1,
+    justifyContent: "flex-end",
   },
+  // At the bottom of the screen, below the posters.
   content: {
-    flex: 1,
     alignSelf: "center",
     width: "100%",
     maxWidth: maxContentWidth,
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.lg,
-  },
-  // Takes the space above the buttons and centers the wordmark in it.
-  hero: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
     gap: spacing.xl,
-    paddingVertical: spacing.xl,
+  },
+  hero: {
+    alignItems: "center",
+    gap: spacing.md,
   },
   tagline: {
     fontSize: fontSize.lg,
     fontFamily: fontFamily.regular,
     textAlign: "center",
-  },
-  features: {
-    gap: spacing.md,
-  },
-  feature: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  featureText: {
-    flexShrink: 1,
-    fontSize: fontSize.md,
-    fontFamily: fontFamily.regular,
   },
   actions: {
     gap: spacing.md,
