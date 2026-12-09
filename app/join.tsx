@@ -1,8 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
 import Bookmark from "lucide-react-native/icons/bookmark";
 import Clapperboard from "lucide-react-native/icons/clapperboard";
-import Heart from "lucide-react-native/icons/heart";
 import Pencil from "lucide-react-native/icons/pencil";
+import Star from "lucide-react-native/icons/star";
 import type { LucideIcon } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -23,7 +23,7 @@ const COPY: Record<JoinAction, Copy> = {
     message: "Keep a diary of the movies you watch, with your ratings.",
   },
   rate: {
-    icon: Heart,
+    icon: Star,
     title: "Sign up to rate movies",
     message: "Rate the movies you've seen and see what friends thought.",
   },

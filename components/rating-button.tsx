@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import Heart from "lucide-react-native/icons/heart";
+import Star from "lucide-react-native/icons/star";
 import { StyleSheet, Text } from "react-native";
 
 import { MovieActionButton } from "@/components/movie-action-button";
@@ -21,7 +21,7 @@ type RatingButtonProps = {
 
 /**
  * Opens the rating scrubber for a movie. Reads "Rate" until you've rated it,
- * then your rating, e.g. "8/10", beside a heart filled in the rating's color.
+ * then your rating, e.g. "8/10", beside a star filled in the rating's color.
  * Faded, and can't be pressed, while your rating loads. Signed out, it reads
  * "Rate" and asks them to sign up first.
  */
@@ -43,7 +43,7 @@ function SignedOutRatingButton() {
       onPress={() => openJoin("rate")}
       accessibilityLabel="Rate this movie"
     >
-      <Heart color={theme.text} size={iconSize.md} />
+      <Star color={theme.text} size={iconSize.md} />
       <Text numberOfLines={1} style={[styles.label, { color: theme.text }]}>
         Rate
       </Text>
@@ -76,7 +76,7 @@ function SignedInRatingButton({ movieId }: RatingButtonProps) {
     >
       {rated ? (
         <>
-          <Heart
+          <Star
             color={ratingColor(rating, scheme)}
             fill={ratingColor(rating, scheme)}
             size={iconSize.md}
@@ -90,7 +90,7 @@ function SignedInRatingButton({ movieId }: RatingButtonProps) {
         </>
       ) : (
         <>
-          <Heart color={theme.text} size={iconSize.md} />
+          <Star color={theme.text} size={iconSize.md} />
           <Text numberOfLines={1} style={[styles.label, { color: theme.text }]}>
             Rate
           </Text>

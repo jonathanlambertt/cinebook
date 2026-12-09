@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import Heart from "lucide-react-native/icons/heart";
+import Star from "lucide-react-native/icons/star";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Avatar } from "@/components/avatar";
@@ -140,7 +140,7 @@ export function ActivityRow({ event }: ActivityRowProps) {
           </Text>
           {rating !== null && (
             <View style={styles.rating}>
-              <Heart
+              <Star
                 color={ratingColor(rating, scheme)}
                 fill={ratingColor(rating, scheme)}
                 size={iconSize.sm}

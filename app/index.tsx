@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
-import Heart from "lucide-react-native/icons/heart";
 import NotebookPen from "lucide-react-native/icons/notebook-pen";
+import Star from "lucide-react-native/icons/star";
 import Users from "lucide-react-native/icons/users";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -24,7 +24,7 @@ type Feature = {
 
 const FEATURES: readonly Feature[] = [
   { text: "Log every movie you see", Icon: NotebookPen },
-  { text: "Rate them from 1 to 10", Icon: Heart },
+  { text: "Rate them from 1 to 10", Icon: Star },
   { text: "See what friends watch", Icon: Users },
 ];
 

@@ -1,6 +1,6 @@
 import { router } from "expo-router";
-import Heart from "lucide-react-native/icons/heart";
 import Repeat from "lucide-react-native/icons/repeat";
+import Star from "lucide-react-native/icons/star";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Poster } from "@/components/poster";
@@ -24,7 +24,7 @@ type DiaryRowProps = {
 /**
  * A watch in the diary, across the full width of the list: the day and weekday
  * it was watched, the movie's poster, title and year, whether it was a rewatch,
- * and the rating, as a heart in the rating's color beside the number. Tapping
+ * and the rating, as a star in the rating's color beside the number. Tapping
  * it opens the movie's screen.
  */
 export function DiaryRow({ entry }: DiaryRowProps) {
@@ -85,7 +85,7 @@ export function DiaryRow({ entry }: DiaryRowProps) {
       </View>
       {rating !== null && (
         <View style={styles.rating}>
-          <Heart
+          <Star
             color={ratingColor(rating, scheme)}
             fill={ratingColor(rating, scheme)}
             size={iconSize.sm}
