@@ -1,21 +1,32 @@
+import type { LucideIcon } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
 import Moon from "lucide-react-native/icons/moon";
 import Smartphone from "lucide-react-native/icons/smartphone";
 import Sun from "lucide-react-native/icons/sun";
 import { router } from "expo-router";
 import { type ReactNode, useState } from "react";
-import { Alert, Linking, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Alert,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { PrimaryButton, SecondaryButton } from "@/components/button";
 import { ScreenTitle } from "@/components/screen-title";
-import { type Segment, SegmentedControl } from "@/components/segmented-control";
 import { TopBar } from "@/components/top-bar";
 import { PRIVACY_URL, TERMS_URL } from "@/constants/legal";
 import {
   fontFamily,
   fontSize,
+  iconSize,
   letterSpacing,
   maxContentWidth,
+  radius,
   spacing,
 } from "@/constants/theme";
 import {
@@ -28,7 +39,13 @@ import { useTheme } from "@/hooks/use-theme";
 import { deleteAccount } from "@/lib/account";
 import { supabase } from "@/lib/supabase";
 
-const APPEARANCE_OPTIONS: readonly Segment<AppearancePreference>[] = [
+type AppearanceOptionValue = {
+  value: AppearancePreference;
+  label: string;
+  icon: LucideIcon;
+};
+
+const APPEARANCE_OPTIONS: readonly AppearanceOptionValue[] = [
   { value: "system", label: "System", icon: Smartphone },
   { value: "light", label: "Light", icon: Sun },
   { value: "dark", label: "Dark", icon: Moon },
@@ -36,8 +53,8 @@ const APPEARANCE_OPTIONS: readonly Segment<AppearancePreference>[] = [
 
 /**
  * Settings, opened from the gear on your profile: light or dark mode, your
- * account, and links to the terms and privacy policy. Signed out, the account
- * section offers sign-up and sign-in.
+ * account, and, at the bottom, small links to the terms and privacy policy.
+ * Signed out, the account section offers sign-up and sign-in.
  */
 export default function SettingsScreen() {
   const { theme } = useTheme();
@@ -50,26 +67,33 @@ export default function SettingsScreen() {
       <ScreenTitle title="Settings" />
       <ScrollView contentContainerStyle={styles.content}>
         <SettingsSection title="Appearance">
-          <SegmentedControl
+          <View
+            accessibilityRole="radiogroup"
             accessibilityLabel="Appearance"
-            segments={APPEARANCE_OPTIONS}
-            value={preference}
-            onChange={setAppearance}
-          />
+            style={[
+              styles.options,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            {APPEARANCE_OPTIONS.map((option, index) => (
+              <View key={option.value}>
+                {index > 0 && (
+                  <View
+                    style={[styles.divider, { backgroundColor: theme.border }]}
+                  />
+                )}
+                <AppearanceOption
+                  {...option}
+                  selected={option.value === preference}
+                />
+              </View>
+            ))}
+          </View>
         </SettingsSection>
         <SettingsSection title="Account">
           {session ? <AccountActions /> : <SignedOutAccountActions />}
         </SettingsSection>
-        <SettingsSection title="About">
-          <SecondaryButton
-            label="Terms of Service"
-            onPress={() => void Linking.openURL(TERMS_URL)}
-          />
-          <SecondaryButton
-            label="Privacy Policy"
-            onPress={() => void Linking.openURL(PRIVACY_URL)}
-          />
-        </SettingsSection>
+        <LegalLinks />
       </ScrollView>
     </SafeAreaView>
   );
@@ -142,6 +166,72 @@ function SignedOutAccountActions() {
   );
 }
 
+type AppearanceOptionProps = AppearanceOptionValue & { selected: boolean };
+
+/** A row in the appearance list: its icon and name, and a check when chosen. */
+function AppearanceOption({
+  value,
+  label,
+  icon: Icon,
+  selected,
+}: AppearanceOptionProps) {
+  const { theme } = useTheme();
+
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: selected }}
+      onPress={() => setAppearance(value)}
+      style={({ pressed }) => [
+        styles.option,
+        pressed && { backgroundColor: theme.fieldButton },
+      ]}
+    >
+      <Icon color={theme.textMuted} size={iconSize.md} />
+      <Text style={[styles.optionLabel, { color: theme.text }]}>{label}</Text>
+      {selected && <Check color={theme.text} size={iconSize.md} />}
+    </Pressable>
+  );
+}
+
+/** The terms and privacy policy, as a quiet line of links at the bottom. */
+function LegalLinks() {
+  const { theme } = useTheme();
+
+  return (
+    <Text style={[styles.legal, { color: theme.textSubtle }]}>
+      <LegalLink label="Terms of Service" url={TERMS_URL} />
+      {"  ·  "}
+      <LegalLink label="Privacy Policy" url={PRIVACY_URL} />
+    </Text>
+  );
+}
+
+type LegalLinkProps = {
+  label: string;
+  url: string;
+};
+
+/** One link in `LegalLinks`, darker while pressed. */
+function LegalLink({ label, url }: LegalLinkProps) {
+  const { theme } = useTheme();
+  const [pressed, setPressed] = useState(false);
+
+  return (
+    <Text
+      accessibilityRole="link"
+      onPress={() => void Linking.openURL(url)}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      suppressHighlighting
+      style={{ color: pressed ? theme.text : theme.textMuted }}
+    >
+      {label}
+    </Text>
+  );
+}
+
 type SettingsSectionProps = {
   title: string;
   children: ReactNode;
@@ -179,6 +269,33 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: spacing.md,
+  },
+  options: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.md,
+    overflow: "hidden",
+  },
+  option: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+  },
+  optionLabel: {
+    flex: 1,
+    fontSize: fontSize.md,
+    fontFamily: fontFamily.medium,
+  },
+  // Starts after the icon, lined up with the labels.
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: spacing.md * 2 + iconSize.md,
+  },
+  legal: {
+    fontSize: fontSize.sm,
+    fontFamily: fontFamily.regular,
+    textAlign: "center",
   },
   sectionTitle: {
     fontSize: fontSize.xs,

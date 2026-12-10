@@ -45,6 +45,8 @@ export default function FindPeopleScreen() {
       <EmptyState
         icon={Users}
         message="Search for friends by their name or username."
+        // The keyboard is up, covering the bottom of the screen.
+        placement="top"
       />
     );
   } else if (!people && search.isError) {

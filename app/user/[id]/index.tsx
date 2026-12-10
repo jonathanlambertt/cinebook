@@ -31,7 +31,8 @@ import { NAMELESS_PERSON, nameOf } from "@/lib/profile";
 /**
  * Someone's profile: their name, username and bio, how many movies they've
  * logged, who follows them and whom they follow, a Follow button and their
- * watchlist. Opened from lists of people.
+ * watchlist. Opened from lists of people. Tapping the movie count opens their
+ * diary, and the other counts their lists of people.
  *
  * Opened from Find your friends during onboarding, it's only to look at, plus
  * Follow: its lists and movies don't open, which keeps people on onboarding
@@ -70,7 +71,19 @@ export default function UserScreen() {
         )}
         <ProfileStats
           stats={[
-            { count: movieCount.data, label: "Movies" },
+            {
+              count: movieCount.data,
+              label: "Movies",
+              onPress: !browsable
+                ? undefined
+                : isYou
+                  ? () => router.navigate("/diary")
+                  : () =>
+                      router.push({
+                        pathname: "/user/[id]/diary",
+                        params: { id },
+                      }),
+            },
             {
               count: followCounts.data?.followers,
               label: "Followers",

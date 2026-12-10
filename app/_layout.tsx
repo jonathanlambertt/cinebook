@@ -7,12 +7,12 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { router, Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { statusBarStyle } from "@/constants/theme";
 import { useAppearance } from "@/hooks/use-appearance";
 import { useOnboarded } from "@/hooks/use-onboarding";
 import { useScreenTracking } from "@/hooks/use-screen-tracking";
@@ -35,8 +35,6 @@ export default function RootLayout() {
       <SessionProvider>
         <QueryClientProvider client={queryClient}>
           <SafeAreaProvider>
-            {/* First, so a screen's own StatusBar mounts after it and wins. */}
-            <StatusBar style="auto" />
             <RootNavigator />
           </SafeAreaProvider>
         </QueryClientProvider>
@@ -59,7 +57,7 @@ export default function RootLayout() {
  * account) goes back to the landing screen, from the same effect.
  */
 function RootNavigator() {
-  const { theme } = useTheme();
+  const { scheme, theme } = useTheme();
   const { session, loading: sessionLoading } = useSession();
   const { loaded: appearanceLoaded } = useAppearance();
   const [fontsLoaded, fontError] = useFonts({
@@ -144,6 +142,10 @@ function RootNavigator() {
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: theme.background },
+        // Set on every screen: left unset, iOS follows the phone's light or
+        // dark setting rather than the app's, and re-checks it on every
+        // navigation, so it could flip back to the wrong one.
+        statusBarStyle: statusBarStyle[scheme],
       }}
     >
       {/* Each group says where its screens go once closed. Otherwise Expo
@@ -181,6 +183,7 @@ function RootNavigator() {
         <Stack.Screen name="user/[id]/followers" />
         <Stack.Screen name="user/[id]/following" />
         <Stack.Screen name="user/[id]/watchlist" />
+        <Stack.Screen name="user/[id]/diary" />
         <Stack.Screen
           name="edit-profile"
           options={{ presentation: "modal" }}

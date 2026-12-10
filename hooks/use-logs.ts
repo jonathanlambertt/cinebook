@@ -5,20 +5,15 @@ import { useSession } from "@/hooks/use-session";
 import { track } from "@/lib/analytics";
 import { getDiary, hasLogged, logMovie, type NewLog } from "@/lib/logs";
 
-// Signing out clears the query cache, so the keys need no user id.
+// Signing out clears the query cache, so the keys for your own logs need no
+// user id. Keys for anyone's include theirs.
 const logsKey = ["logs"];
 
-/** The signed-in user's diary, most recently watched first. */
-export function useDiary() {
-  const { session } = useSession();
-
+/** Someone's diary, yours or anyone's, most recently watched first. */
+export function useDiary(userId: string) {
   return useQuery({
-    queryKey: [...logsKey, "diary"],
-    queryFn: ({ signal }) => {
-      // Only signed-in screens can reach this.
-      if (!session) throw new Error("Not signed in");
-      return getDiary(session.user.id, signal);
-    },
+    queryKey: [...logsKey, "diary", userId],
+    queryFn: ({ signal }) => getDiary(userId, signal),
   });
 }
 

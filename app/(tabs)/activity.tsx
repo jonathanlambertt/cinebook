@@ -23,6 +23,7 @@ import {
   fontSize,
   maxContentWidth,
   spacing,
+  titleActionIconSize,
 } from "@/constants/theme";
 import { useActivityFeed } from "@/hooks/use-activity";
 import { useSession } from "@/hooks/use-session";
@@ -148,6 +149,7 @@ function Activity() {
             icon={UserPlus}
             label="Find people"
             onPress={findPeople}
+            size={titleActionIconSize}
           />
         }
       />

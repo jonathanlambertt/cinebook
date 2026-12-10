@@ -21,11 +21,16 @@ type EmptyStateProps = {
   action?: { label: string; onPress: () => void };
   /** A text button under that, for a lesser alternative. */
   secondaryAction?: { label: string; onPress: () => void };
+  /**
+   * Where it sits in its space: centered, or near the top, e.g. above a
+   * keyboard. Defaults to center.
+   */
+  placement?: "center" | "top";
 };
 
 /**
  * A screen with nothing to show yet: a large, faint icon over a short message,
- * centered in the space it fills, and maybe a button. In a list, give the
+ * centered in the space it fills (or near its top), and maybe a button. In a list, give the
  * list's content container `flexGrow: 1` so there's space to fill.
  */
 export function EmptyState({
@@ -33,11 +38,12 @@ export function EmptyState({
   message,
   action,
   secondaryAction,
+  placement = "center",
 }: EmptyStateProps) {
   const { theme } = useTheme();
 
   return (
-    <View style={styles.empty}>
+    <View style={[styles.empty, placement === "top" && styles.top]}>
       <Icon
         color={theme.textSubtle}
         size={iconSize["2xl"]}
@@ -73,6 +79,10 @@ const styles = StyleSheet.create({
     maxWidth: maxContentWidth,
     padding: spacing.xl,
     gap: spacing.lg,
+  },
+  top: {
+    justifyContent: "flex-start",
+    paddingTop: spacing["2xl"],
   },
   message: {
     fontSize: fontSize.md,

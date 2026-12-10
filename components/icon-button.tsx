@@ -9,10 +9,17 @@ type IconButtonProps = {
   /** Read by screen readers, since the button has no text. */
   label: string;
   onPress: () => void;
+  /** The icon's size. Defaults to iconSize.lg. */
+  size?: number;
 };
 
 /** A round, borderless button with just an icon, such as Settings. */
-export function IconButton({ icon: Icon, label, onPress }: IconButtonProps) {
+export function IconButton({
+  icon: Icon,
+  label,
+  onPress,
+  size = iconSize.lg,
+}: IconButtonProps) {
   const { theme } = useTheme();
 
   return (
@@ -26,7 +33,7 @@ export function IconButton({ icon: Icon, label, onPress }: IconButtonProps) {
         pressed && { backgroundColor: theme.surface },
       ]}
     >
-      <Icon color={theme.textMuted} size={iconSize.lg} />
+      <Icon color={theme.textMuted} size={size} />
     </Pressable>
   );
 }

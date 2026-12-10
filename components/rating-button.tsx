@@ -13,7 +13,7 @@ import {
 import { useMyRating } from "@/hooks/use-ratings";
 import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
-import { MAX_RATING, RATING_WORDS, ratingColor } from "@/lib/rating-scale";
+import { MAX_RATING, RATING_WORDS } from "@/lib/rating-scale";
 
 type RatingButtonProps = {
   movieId: number;
@@ -21,7 +21,7 @@ type RatingButtonProps = {
 
 /**
  * Opens the rating scrubber for a movie. Reads "Rate" until you've rated it,
- * then your rating, e.g. "8/10", beside a star filled in the rating's color.
+ * then your rating, e.g. "8/10", beside a filled-in star.
  * Faded, and can't be pressed, while your rating loads. Signed out, it reads
  * "Rate" and asks them to sign up first.
  */
@@ -52,7 +52,7 @@ function SignedOutRatingButton() {
 }
 
 function SignedInRatingButton({ movieId }: RatingButtonProps) {
-  const { scheme, theme } = useTheme();
+  const { theme } = useTheme();
   const { data: rating, isError } = useMyRating(movieId);
   // Rating it again replaces a rating that didn't load, so only wait while
   // it's loading.
@@ -76,11 +76,7 @@ function SignedInRatingButton({ movieId }: RatingButtonProps) {
     >
       {rated ? (
         <>
-          <Star
-            color={ratingColor(rating, scheme)}
-            fill={ratingColor(rating, scheme)}
-            size={iconSize.md}
-          />
+          <Star color={theme.text} fill={theme.text} size={iconSize.md} />
           <Text
             numberOfLines={1}
             style={[styles.label, styles.rating, { color: theme.text }]}

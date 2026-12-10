@@ -56,7 +56,6 @@ const light = {
   fieldPlaceholder: zinc[500], // placeholder text and icon in a field
   fieldButton: zinc[300], // buttons inside a field, e.g. clear
   poster: zinc[200], // behind a poster as it loads, or when there isn't one
-  segmentSelected: '#ffffff', // the chosen option in a segmented control
   danger: '#dc2626', // destructive actions, e.g. Delete account
   // The landing screen's background: a CSS gradient for `backgroundImage`, a
   // clear middle that darkens toward the edges, like a cinema screen.
@@ -81,7 +80,6 @@ const dark = {
   fieldPlaceholder: zinc[500],
   fieldButton: zinc[800],
   poster: zinc[900],
-  segmentSelected: zinc[700],
   danger: '#f87171',
   vignette: `radial-gradient(ellipse at 50% 40%, ${zinc[900]} 20%, ${zinc[950]})`,
   wallFade: `linear-gradient(to bottom, ${withAlpha(zinc[950], 0)}, ${zinc[950]} 85%)`,
@@ -126,6 +124,17 @@ export const backdrop = {
 
 export type ColorSchemeName = keyof typeof colors;
 export type ThemeColors = (typeof colors)[ColorSchemeName];
+
+/**
+ * The status bar's text and icons in each mode: dark on the light background,
+ * light on the dark one. Set on every screen as the native stack's
+ * `statusBarStyle` (app/_layout.tsx), since left unset, iOS picks from the
+ * phone's own setting and ignores the one chosen in Settings.
+ */
+export const statusBarStyle = {
+  light: 'dark',
+  dark: 'light',
+} as const satisfies Record<ColorSchemeName, 'light' | 'dark'>;
 
 /** A rating from 1 to 10, and its color as [red, green, blue]. */
 export type RatingStop = readonly [
@@ -276,7 +285,7 @@ export const posterWall = {
   gap: spacing.sm,
   tilt: '-8deg',
   /** Milliseconds for a row to drift one poster's width. */
-  msPerPoster: 6000,
+  msPerPoster: 8000,
   /** How long the wall takes to fade in once its posters arrive. */
   fadeInMs: 800,
 } as const;
@@ -338,6 +347,12 @@ export const iconSize = {
   xl: 40,
   '2xl': 64,
 } as const;
+
+/**
+ * An icon button in a screen title's row, such as Profile's gear: as big as
+ * the title's text (fontSize.xl).
+ */
+export const titleActionIconSize = 28;
 
 /** Lucide stroke widths, on its 24px grid. Icons default to 2. */
 export const iconStrokeWidth = {

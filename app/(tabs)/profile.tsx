@@ -23,6 +23,7 @@ import {
   fontSize,
   maxContentWidth,
   spacing,
+  titleActionIconSize,
 } from "@/constants/theme";
 import { useFollowCounts } from "@/hooks/use-follows";
 import { useLoggedMovieCount, useMyProfile } from "@/hooks/use-profile";
@@ -37,6 +38,7 @@ function SettingsButton() {
       icon={Settings}
       label="Settings"
       onPress={() => router.push("/settings")}
+      size={titleActionIconSize}
     />
   );
 }
@@ -45,7 +47,8 @@ function SettingsButton() {
  * Your profile: your name, username and bio, how many movies you've logged,
  * who follows you and whom you follow, and your watchlist. Edit profile
  * changes the first three, Share profile sends your profile link, and the
- * gear opens Settings. Signed out, a prompt to sign up, still with the gear,
+ * gear opens Settings. Tapping the movie count opens your Diary tab, and the
+ * other counts their lists of people. Signed out, a prompt to sign up, still with the gear,
  * for light or dark mode.
  */
 export default function ProfileScreen() {
@@ -104,7 +107,11 @@ function Profile({ userId }: { userId: string }) {
         )}
         <ProfileStats
           stats={[
-            { count: movieCount.data, label: "Movies" },
+            {
+              count: movieCount.data,
+              label: "Movies",
+              onPress: () => router.navigate("/diary"),
+            },
             {
               count: followCounts.data?.followers,
               label: "Followers",

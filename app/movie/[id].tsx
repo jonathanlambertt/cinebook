@@ -1,5 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -29,6 +28,7 @@ import {
   maxContentWidth,
   posterOverlap,
   spacing,
+  statusBarStyle,
 } from "@/constants/theme";
 import { useMovieDetails } from "@/hooks/use-movies";
 import { useTheme } from "@/hooks/use-theme";
@@ -47,7 +47,7 @@ const MAX_GENRES = 2;
  * side.
  */
 export default function MovieScreen() {
-  const { theme } = useTheme();
+  const { scheme, theme } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<"/movie/[id]">();
   const { data: movie, error, isError, refetch } = useMovieDetails(Number(id));
@@ -76,7 +76,11 @@ export default function MovieScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
-      <StatusBar style={isPastBackdrop ? "auto" : "light"} />
+      <Stack.Screen
+        options={{
+          statusBarStyle: isPastBackdrop ? statusBarStyle[scheme] : "light",
+        }}
+      />
       {/* Before the content, so screen readers reach it first. */}
       <BackdropBackButton />
       <ScrollView

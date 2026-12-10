@@ -1,6 +1,5 @@
 import { router } from "expo-router";
 import Repeat from "lucide-react-native/icons/repeat";
-import Star from "lucide-react-native/icons/star";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Poster } from "@/components/poster";
@@ -15,7 +14,7 @@ import {
 import { useTheme } from "@/hooks/use-theme";
 import { formatWeekday, parseISODate } from "@/lib/dates";
 import type { DiaryEntry } from "@/lib/logs";
-import { MAX_RATING, RATING_WORDS, ratingColor } from "@/lib/rating-scale";
+import { MAX_RATING, RATING_WORDS } from "@/lib/rating-scale";
 
 type DiaryRowProps = {
   entry: DiaryEntry;
@@ -24,11 +23,10 @@ type DiaryRowProps = {
 /**
  * A watch in the diary, across the full width of the list: the day and weekday
  * it was watched, the movie's poster, title and year, whether it was a rewatch,
- * and the rating, as a star in the rating's color beside the number. Tapping
- * it opens the movie's screen.
+ * and the rating, e.g. "8/10". Tapping it opens the movie's screen.
  */
 export function DiaryRow({ entry }: DiaryRowProps) {
-  const { scheme, theme } = useTheme();
+  const { theme } = useTheme();
   const { movie, rating, isRewatch } = entry;
   const watchedOn = parseISODate(entry.watchedOn);
   const year = movie.releaseDate?.slice(0, 4) ?? "Release date unknown";
@@ -84,16 +82,12 @@ export function DiaryRow({ entry }: DiaryRowProps) {
         </View>
       </View>
       {rating !== null && (
-        <View style={styles.rating}>
-          <Star
-            color={ratingColor(rating, scheme)}
-            fill={ratingColor(rating, scheme)}
-            size={iconSize.sm}
-          />
-          <Text style={[styles.ratingNumber, { color: theme.text }]}>
-            {rating}
+        <Text style={[styles.rating, { color: theme.text }]}>
+          {rating}
+          <Text style={[styles.ratingScale, { color: theme.textSubtle }]}>
+            {`/${MAX_RATING}`}
           </Text>
-        </View>
+        </Text>
       )}
     </Pressable>
   );
@@ -148,13 +142,11 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   rating: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
-  },
-  ratingNumber: {
     fontSize: fontSize.md,
     fontFamily: fontFamily.bold,
     fontVariant: ["tabular-nums"],
+  },
+  ratingScale: {
+    fontFamily: fontFamily.regular,
   },
 });

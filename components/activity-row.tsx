@@ -1,5 +1,4 @@
 import { router } from "expo-router";
-import Star from "lucide-react-native/icons/star";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Avatar } from "@/components/avatar";
@@ -7,7 +6,6 @@ import { Poster } from "@/components/poster";
 import {
   fontFamily,
   fontSize,
-  iconSize,
   pressedOpacity,
   radius,
   spacing,
@@ -17,7 +15,7 @@ import { useTheme } from "@/hooks/use-theme";
 import type { ActivityEvent } from "@/lib/activity";
 import { formatTimeAgo, parseTimestamp } from "@/lib/dates";
 import { nameOf } from "@/lib/profile";
-import { MAX_RATING, RATING_WORDS, ratingColor } from "@/lib/rating-scale";
+import { MAX_RATING, RATING_WORDS } from "@/lib/rating-scale";
 
 type ActivityRowProps = {
   event: ActivityEvent;
@@ -63,12 +61,13 @@ function openProfile(id: string) {
 
 /**
  * Something in the Activity feed: who did it, what they did as a sentence, how
- * long ago, the rating for a log or a rating, and the movie's poster. Tapping
- * it opens the movie, or for a follow the person followed (or the follower,
- * when it was you), or for someone who joined from your link, them. Tapping the avatar opens the profile of whoever did it.
+ * long ago, the rating for a log or a rating (e.g. "8/10"), and the movie's
+ * poster. Tapping it opens the movie, or for a follow the person followed (or
+ * the follower, when it was you), or for someone who joined from your link,
+ * them. Tapping the avatar opens the profile of whoever did it.
  */
 export function ActivityRow({ event }: ActivityRowProps) {
-  const { scheme, theme } = useTheme();
+  const { theme } = useTheme();
   const { session } = useSession();
   const yourId = session?.user.id;
   const parts = sentenceOf(event, yourId);
@@ -139,16 +138,12 @@ export function ActivityRow({ event }: ActivityRowProps) {
             {timeAgo}
           </Text>
           {rating !== null && (
-            <View style={styles.rating}>
-              <Star
-                color={ratingColor(rating, scheme)}
-                fill={ratingColor(rating, scheme)}
-                size={iconSize.sm}
-              />
-              <Text style={[styles.ratingNumber, { color: theme.text }]}>
-                {rating}
+            <Text style={[styles.rating, { color: theme.text }]}>
+              {rating}
+              <Text style={[styles.ratingScale, { color: theme.textSubtle }]}>
+                {`/${MAX_RATING}`}
               </Text>
-            </View>
+            </Text>
           )}
         </View>
       </View>
@@ -195,13 +190,11 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.regular,
   },
   rating: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
-  },
-  ratingNumber: {
     fontSize: fontSize.sm,
     fontFamily: fontFamily.bold,
     fontVariant: ["tabular-nums"],
+  },
+  ratingScale: {
+    fontFamily: fontFamily.regular,
   },
 });
