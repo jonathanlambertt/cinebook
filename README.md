@@ -71,6 +71,34 @@ There are two projects: **test**, which Expo and local builds (`pnpm ios`) use, 
    pnpm functions:deploy:prod
    ```
 
+6. In the dashboard, turn on **Authentication → Rate Limits → IP forwarding**. Signing
+   in by username goes through the `sign-in` edge function, which passes on each
+   person's IP address, so the per-IP sign-in limit doesn't count everyone as one.
+
+7. Push notifications. Turn on enhanced push security on
+   [expo.dev](https://expo.dev) under **Access tokens** and create a token. Then give
+   each project the token and a random secret of your choosing (the same secret in
+   both places, a different one for each project):
+
+   ```bash
+   pnpm exec supabase secrets set EXPO_ACCESS_TOKEN=<expo token> PUSH_WEBHOOK_SECRET=<random secret>
+   pnpm exec supabase secrets set EXPO_ACCESS_TOKEN=<expo token> PUSH_WEBHOOK_SECRET=<another random secret> --remote=<production ref>
+   ```
+
+   In each project's **SQL Editor**, save its URL and that secret in Vault, where the
+   database's triggers read them:
+
+   ```sql
+   select vault.create_secret('https://<project ref>.supabase.co', 'project_url');
+   select vault.create_secret('<that project''s random secret>', 'push_webhook_secret');
+   ```
+
+   Until both are set, nothing is sent. iOS also needs an Apple push key: say yes when
+   `pnpm build:ios` offers to set up push notifications, or run
+   `pnpm exec eas credentials`. Android needs a Firebase project, its
+   `google-services.json` (`android.googleServicesFile` in `app.json`) and an FCM V1
+   service account key uploaded with `eas credentials`; that isn't set up yet.
+
 After adding a migration, push it to test first, then to production.
 
 ### Analytics (optional)

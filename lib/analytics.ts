@@ -22,7 +22,7 @@ export type AnalyticsEvents = {
     /** Whether they'd opened someone's profile link first (an invite). */
     invited: boolean;
   };
-  "Signed In": { method: AuthMethod };
+  "Signed In": { method: SignInMethod };
   /** Once per search, after typing pauses. Never the search text itself. */
   "Movie Searched": { source: SearchSource; result_count: number };
   /** A movie's screen opened and loaded. */
@@ -53,9 +53,19 @@ export type AnalyticsEvents = {
     chose_username: boolean;
     skipped: boolean;
   };
+  /** The system's notification prompt was answered. */
+  "Notification Permission Answered": {
+    granted: boolean;
+    source: "onboarding" | "first_follow" | "settings";
+  };
+  /** A push notification was tapped. `kind` is what it was about. */
+  "Notification Opened": { kind: string };
 };
 
 export type AuthMethod = "email" | "apple";
+
+/** Signing in can also take a username in place of the email. */
+export type SignInMethod = AuthMethod | "username";
 
 /**
  * Where a follow happened: a profile's button, a row in a list of people, a
@@ -72,7 +82,7 @@ export type ShareSurface =
   | "onboarding";
 
 /** The steps after sign-up (app/onboarding). */
-export type OnboardingStep = "profile" | "friends";
+export type OnboardingStep = "profile" | "friends" | "notifications";
 
 /** Where a movie search happened: the Search tab or the log flow's picker. */
 export type SearchSource = "search_tab" | "log";

@@ -211,6 +211,36 @@ export type Database = {
         }
         Relationships: []
       }
+      push_tokens: {
+        Row: {
+          platform: string
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          platform: string
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          platform?: string
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ratings: {
         Row: {
           film_id: number
@@ -329,6 +359,10 @@ export type Database = {
         }[]
       }
       record_invite: { Args: { inviter_username: string }; Returns: undefined }
+      register_push_token: {
+        Args: { platform: string; token: string }
+        Returns: undefined
+      }
       search_profiles: {
         Args: { search: string }
         Returns: {
@@ -337,6 +371,8 @@ export type Database = {
           username: string
         }[]
       }
+      send_push: { Args: { payload: Json }; Returns: undefined }
+      unregister_push_token: { Args: { token: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

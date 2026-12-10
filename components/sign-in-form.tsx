@@ -1,6 +1,6 @@
 import { router } from "expo-router";
+import AtSign from "lucide-react-native/icons/at-sign";
 import Lock from "lucide-react-native/icons/lock";
-import Mail from "lucide-react-native/icons/mail";
 import { useRef, useState } from "react";
 import { Alert, type TextInputInstance } from "react-native";
 
@@ -10,33 +10,36 @@ import { PrimaryButton, TextButton } from "@/components/button";
 import { LegalNotice } from "@/components/legal-notice";
 import { TextField } from "@/components/text-field";
 import { identify, track } from "@/lib/analytics";
-import { supabase } from "@/lib/supabase";
+import { signInWithPassword } from "@/lib/auth";
 
 /**
- * Sign in with email and password, or, on iOS, with Apple below an "or"
- * divider. The Sign in screen (app/sign-in.tsx).
+ * Sign in with an email or username and a password, or, on iOS, with Apple
+ * below an "or" divider. The Sign in screen (app/sign-in.tsx).
  */
 export function SignInForm() {
   const passwordRef = useRef<TextInputInstance>(null);
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const canSubmit = email.trim().length > 0 && password.length > 0;
+  const canSubmit = identifier.trim().length > 0 && password.length > 0;
 
   const handleSignIn = async () => {
     if (!canSubmit || loading) return;
     setLoading(true);
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-    setLoading(false);
-    if (error) {
-      Alert.alert("Couldn't sign in", error.message);
+    let result: Awaited<ReturnType<typeof signInWithPassword>>;
+    try {
+      result = await signInWithPassword(identifier, password);
+    } catch (error) {
+      Alert.alert(
+        "Couldn't sign in",
+        error instanceof Error ? error.message : String(error),
+      );
       return;
+    } finally {
+      setLoading(false);
     }
-    identify(data.user.id);
-    track("Signed In", { method: "email" });
+    identify(result.user.id);
+    track("Signed In", { method: result.method });
     // On success the session changes, and the root layout's guards move on to
     // the Search tab.
   };
@@ -47,14 +50,16 @@ export function SignInForm() {
       fields={
         <>
           <TextField
-            icon={Mail}
-            placeholder="Email"
-            value={email}
-            onChangeText={setEmail}
+            icon={AtSign}
+            placeholder="Email or username"
+            value={identifier}
+            onChangeText={setIdentifier}
             autoCapitalize="none"
-            autoComplete="email"
+            // "username" so password managers fill in the email or username
+            // saved with the password.
+            autoComplete="username"
             keyboardType="email-address"
-            textContentType="emailAddress"
+            textContentType="username"
             returnKeyType="next"
             submitBehavior="submit"
             onSubmitEditing={() => passwordRef.current?.focus()}

@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import Check from "lucide-react-native/icons/check";
 import { useEffect, useState } from "react";
 import {
@@ -48,6 +48,7 @@ import { useSession } from "@/hooks/use-session";
 import { useShareProfile } from "@/hooks/use-share-profile";
 import { useTheme } from "@/hooks/use-theme";
 import { track } from "@/lib/analytics";
+import { getNotificationPermission } from "@/lib/notifications";
 import { takePendingProfile } from "@/lib/pending-profile";
 import { nameOf, type PersonSummary } from "@/lib/profile";
 
@@ -55,11 +56,12 @@ import { nameOf, type PersonSummary } from "@/lib/profile";
 const SEARCH_DELAY_MS = 300;
 
 /**
- * Onboarding's last step: whoever invited you, with Follow already selected
+ * Onboarding's second step: whoever invited you, with Follow already selected
  * (Done follows them unless you unselect it), a search to follow people now,
  * and a button to invite friends with your own link. Skip leaves without
  * following anyone. Either way onboarding is done, and the root layout moves
- * on to Search.
+ * on to Search, unless the notifications step comes first (only when the phone
+ * hasn't been asked about them yet).
  */
 export default function FriendsStep() {
   const { theme } = useTheme();
@@ -116,6 +118,15 @@ export default function FriendsStep() {
     });
     // The inviter's been offered; a later sign-in shouldn't open them.
     takePendingProfile();
+    // Then notifications, if this phone has never been asked: that step
+    // finishes onboarding. In place of this one, so there's no coming back.
+    const permission = await getNotificationPermission().catch(
+      () => "denied" as const,
+    );
+    if (permission === "undetermined") {
+      router.replace("/onboarding/notifications");
+      return;
+    }
     // Done (even if saving failed), which closes onboarding: see
     // useFinishOnboarding.
     finishOnboarding.mutate();

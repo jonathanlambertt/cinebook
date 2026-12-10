@@ -7,6 +7,7 @@ import {
 import { Alert } from "react-native";
 
 import { activityKey } from "@/hooks/use-activity";
+import { useOnboarded } from "@/hooks/use-onboarding";
 import { useSession } from "@/hooks/use-session";
 import { type FollowSource, track } from "@/lib/analytics";
 import {
@@ -17,6 +18,7 @@ import {
   getFollowingIds,
   unfollow,
 } from "@/lib/follows";
+import { askForNotifications, takeFirstFollowAsk } from "@/lib/notifications";
 
 // Every query here is under "follows", so following or unfollowing someone
 // refreshes them all. Signing out clears the query cache, so the keys needn't
@@ -93,12 +95,34 @@ type ToggleVariables = {
 };
 
 /**
+ * After someone's first follow, offers notifications, once per phone, if
+ * they've never been asked. (New accounts are asked at the end of onboarding
+ * instead.) A note first, since iOS shows its own prompt only once.
+ */
+async function offerNotifications() {
+  if (!(await takeFirstFollowAsk())) return;
+  Alert.alert(
+    "Turn on notifications?",
+    "Hear when someone follows you back.",
+    [
+      { text: "Not now", style: "cancel" },
+      {
+        text: "Turn on",
+        onPress: () => void askForNotifications("first_follow"),
+      },
+    ],
+  );
+}
+
+/**
  * Follows someone or stops following them. The change shows straight away,
- * and goes back if saving fails.
+ * and goes back if saving fails. The first follow after onboarding may offer
+ * notifications.
  */
 export function useToggleFollow() {
   const queryClient = useQueryClient();
   const { session } = useSession();
+  const onboarded = useOnboarded();
   const { queryKey } = followingIdsQuery(session?.user.id);
 
   return useMutation({
@@ -124,6 +148,11 @@ export function useToggleFollow() {
     onSuccess: (_data, { follow: add, source }) => {
       if (add) {
         track("User Followed", { source });
+        if (onboarded === true) {
+          offerNotifications().catch((error: unknown) =>
+            console.warn("Couldn't offer notifications:", error),
+          );
+        }
       }
     },
     onError: (_error, { follow: add }, context) => {

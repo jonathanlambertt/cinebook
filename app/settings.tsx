@@ -1,12 +1,14 @@
 import type { LucideIcon } from "lucide-react-native";
+import Bell from "lucide-react-native/icons/bell";
 import Check from "lucide-react-native/icons/check";
 import Moon from "lucide-react-native/icons/moon";
 import Smartphone from "lucide-react-native/icons/smartphone";
 import Sun from "lucide-react-native/icons/sun";
 import { router } from "expo-router";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import {
   Alert,
+  AppState,
   Linking,
   Pressable,
   ScrollView,
@@ -37,6 +39,15 @@ import {
 import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
 import { deleteAccount } from "@/lib/account";
+import {
+  askForNotifications,
+  getNotificationPermission,
+  type NotificationPermission,
+  notificationsSupported,
+  registerPushToken,
+  resumePushRegistration,
+  unregisterPushToken,
+} from "@/lib/notifications";
 import { supabase } from "@/lib/supabase";
 
 type AppearanceOptionValue = {
@@ -52,9 +63,10 @@ const APPEARANCE_OPTIONS: readonly AppearanceOptionValue[] = [
 ];
 
 /**
- * Settings, opened from the gear on your profile: light or dark mode, your
- * account, and, at the bottom, small links to the terms and privacy policy.
- * Signed out, the account section offers sign-up and sign-in.
+ * Settings, opened from the gear on your profile: light or dark mode,
+ * notifications (signed in), your account, and, at the bottom, small links to
+ * the terms and privacy policy. Signed out, the account section offers
+ * sign-up and sign-in.
  */
 export default function SettingsScreen() {
   const { theme } = useTheme();
@@ -90,6 +102,11 @@ export default function SettingsScreen() {
             ))}
           </View>
         </SettingsSection>
+        {session && notificationsSupported && (
+          <SettingsSection title="Notifications">
+            <NotificationsRow />
+          </SettingsSection>
+        )}
         <SettingsSection title="Account">
           {session ? <AccountActions /> : <SignedOutAccountActions />}
         </SettingsSection>
@@ -107,8 +124,14 @@ function AccountActions() {
   const [deleting, setDeleting] = useState(false);
 
   const handleSignOut = async () => {
+    // While still signed in: stop this account's notifications on this phone.
+    // (Deleting the account deletes its tokens with it.)
+    await unregisterPushToken();
     const { error } = await supabase.auth.signOut();
     if (error) {
+      // Still signed in, so notifications should be too.
+      resumePushRegistration();
+      registerPushToken().catch(() => undefined);
       Alert.alert("Couldn't sign out", error.message);
     }
   };
@@ -191,6 +214,73 @@ function AppearanceOption({
       <Icon color={theme.textMuted} size={iconSize.md} />
       <Text style={[styles.optionLabel, { color: theme.text }]}>{label}</Text>
       {selected && <Check color={theme.text} size={iconSize.md} />}
+    </Pressable>
+  );
+}
+
+const PERMISSION_LABELS: Record<NotificationPermission, string> = {
+  granted: "On",
+  denied: "Off",
+  undetermined: "Turn on",
+};
+
+/**
+ * Whether push notifications are on. Tapping asks if they've never been asked
+ * (iOS asks only once); after that only the phone's Settings can change it, so
+ * it opens them.
+ */
+function NotificationsRow() {
+  const { theme } = useTheme();
+  const [permission, setPermission] = useState<NotificationPermission | null>(
+    null,
+  );
+
+  // Again on coming back to the app, e.g. from the phone's Settings.
+  useEffect(() => {
+    const refresh = () => {
+      getNotificationPermission().then(setPermission, () => undefined);
+    };
+    refresh();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") refresh();
+    });
+    return () => subscription.remove();
+  }, []);
+
+  const handlePress = async () => {
+    if (permission === "undetermined") {
+      const granted = await askForNotifications("settings");
+      setPermission(granted ? "granted" : "denied");
+    } else {
+      await Linking.openSettings();
+    }
+  };
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Push notifications"
+      accessibilityValue={
+        permission ? { text: PERMISSION_LABELS[permission] } : undefined
+      }
+      disabled={permission === null}
+      onPress={handlePress}
+      style={({ pressed }) => [
+        styles.options,
+        styles.option,
+        { backgroundColor: theme.surface, borderColor: theme.border },
+        pressed && { backgroundColor: theme.fieldButton },
+      ]}
+    >
+      <Bell color={theme.textMuted} size={iconSize.md} />
+      <Text style={[styles.optionLabel, { color: theme.text }]}>
+        Push notifications
+      </Text>
+      {permission && (
+        <Text style={[styles.optionValue, { color: theme.textMuted }]}>
+          {PERMISSION_LABELS[permission]}
+        </Text>
+      )}
     </Pressable>
   );
 }
@@ -286,6 +376,10 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: fontSize.md,
     fontFamily: fontFamily.medium,
+  },
+  optionValue: {
+    fontSize: fontSize.md,
+    fontFamily: fontFamily.regular,
   },
   // Starts after the icon, lined up with the labels.
   divider: {

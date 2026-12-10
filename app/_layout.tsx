@@ -5,7 +5,7 @@ import { Figtree_600SemiBold } from "@expo-google-fonts/figtree/600SemiBold";
 import { Figtree_700Bold } from "@expo-google-fonts/figtree/700Bold";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
-import { router, Stack } from "expo-router";
+import { router, Stack, useRootNavigationState } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet } from "react-native";
@@ -15,6 +15,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { statusBarStyle } from "@/constants/theme";
 import { useAppearance } from "@/hooks/use-appearance";
 import { useOnboarded } from "@/hooks/use-onboarding";
+import { usePushNotifications } from "@/hooks/use-push-notifications";
 import { useScreenTracking } from "@/hooks/use-screen-tracking";
 import { SessionProvider, useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
@@ -132,6 +133,14 @@ function RootNavigator() {
     }
     wasSignedIn.current = signedIn;
   }, [signedIn, needsOnboarding]);
+
+  // After the effect above, so a notification tapped before signing in opens
+  // over Search rather than under it.
+  const navigationReady = Boolean(useRootNavigationState()?.key);
+  usePushNotifications(
+    Boolean(ready) && navigationReady && signedIn && onboarded === true,
+    userId,
+  );
 
   if (!ready) {
     return null;

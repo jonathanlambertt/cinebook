@@ -476,6 +476,16 @@
     // JWT, then withSupabase({ auth: "user" }) checks it's a user's.
     "delete-account": {
       "verify_jwt": true
+    },
+    // Signs in by username. Nobody is signed in yet, so the app sends only the
+    // publishable key: withSupabase({ auth: "publishable" }) checks it.
+    "sign-in": {
+      "verify_jwt": false
+    },
+    // Sends push notifications, called by database triggers through pg_net.
+    // It checks the PUSH_WEBHOOK_SECRET they send itself.
+    "push": {
+      "verify_jwt": false
     }
   },
 
