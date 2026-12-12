@@ -81,6 +81,9 @@ and device itself.
 | Movie Rated ★ | `movie_id`, `rating` | A rating is saved from the rate screen (logging sends only Movie Logged) |
 | Movie Added to Watchlist ★ | `movie_id` | A movie is added to the watchlist |
 | User Followed ★ | `source`: `profile` (a profile's button), `list` (a row in Followers, Following or Find people), `onboarding` (a row in onboarding's search) or `invite` (the inviter onboarding pre-selects) | Someone follows someone |
+| User Reported | `reason`: `spam`, `harassment`, `hate`, `sexual`, `impersonation` or `other` | A report of someone is sent (never the details they wrote) |
+| User Blocked | `source`: `profile` (a profile's menu) or `report` (the button after reporting someone) | Someone blocks someone |
+| User Unblocked | | Someone unblocks someone, from Blocked accounts in Settings |
 | Join Prompt Viewed | `action`: `log`, `rate`, `watchlist` or `profile` (a profile link opened signed out) | Someone signed out tries something that needs an account |
 | Profile Shared | `surface`: `profile`, `activity_empty`, `find_people`, `followers_empty` (your empty Followers or Following) or `onboarding` | The share sheet reports the profile link was shared. Android reports it whenever the sheet opens |
 | Profile Link Opened | `found` | A profile link (`cinebook.app/@username`) opens the app and the username is looked up |

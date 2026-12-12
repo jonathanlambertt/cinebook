@@ -12,3 +12,6 @@ export const SITE_URL = `https://${SITE_HOST}`;
 export function profileUrl(username: string): string {
   return `${SITE_URL}/@${username}`;
 }
+
+/** Where people write to us: Settings' Contact us, and the site's support page. */
+export const SUPPORT_EMAIL = "support@cinebook.app";

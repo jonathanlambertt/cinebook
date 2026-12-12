@@ -1,3 +1,4 @@
+import Ellipsis from "lucide-react-native/icons/ellipsis";
 import { router, useLocalSearchParams } from "expo-router";
 import {
   ActivityIndicator,
@@ -10,6 +11,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { TextButton } from "@/components/button";
 import { FollowButton } from "@/components/follow-button";
+import { IconButton } from "@/components/icon-button";
 import { ProfileHeader } from "@/components/profile-header";
 import { ProfileStats } from "@/components/profile-stats";
 import { TopBar } from "@/components/top-bar";
@@ -24,15 +26,24 @@ import {
 import { useFollowCounts } from "@/hooks/use-follows";
 import { useOnboarded } from "@/hooks/use-onboarding";
 import { useLoggedMovieCount, useProfile } from "@/hooks/use-profile";
+import { useProfileMenu } from "@/hooks/use-profile-menu";
 import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
-import { NAMELESS_PERSON, nameOf } from "@/lib/profile";
+import {
+  NAMELESS_PERSON,
+  nameOf,
+  ProfileUnavailableError,
+} from "@/lib/profile";
 
 /**
  * Someone's profile: their name, username and bio, how many movies they've
  * logged, who follows them and whom they follow, a Follow button and their
  * watchlist. Opened from lists of people. Tapping the movie count opens their
- * diary, and the other counts their lists of people.
+ * diary, and the other counts their lists of people. Its "more" button offers
+ * Report and Block.
+ *
+ * A profile that's gone, or between people where one has blocked the other,
+ * only says it isn't available.
  *
  * Opened from Find your friends during onboarding, it's only to look at, plus
  * Follow: its lists and movies don't open, which keeps people on onboarding
@@ -47,11 +58,36 @@ export default function UserScreen() {
   const movieCount = useLoggedMovieCount(id);
   const followCounts = useFollowCounts(id);
   const browsable = useOnboarded() !== false;
+  const name = profile.data ? nameOf(profile.data) : NAMELESS_PERSON;
+  const openMenu = useProfileMenu({ personId: id, name });
+
+  // Checked before the data, which a refetch that fails keeps.
+  if (profile.error instanceof ProfileUnavailableError) {
+    return (
+      <SafeAreaView
+        style={[styles.screen, { backgroundColor: theme.background }]}
+      >
+        <TopBar />
+        <View style={[styles.content, styles.message]}>
+          <Text style={[styles.messageText, { color: theme.textMuted }]}>
+            This profile isn&apos;t available.
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     // Covers the tab bar, so it keeps the bottom inset too.
     <SafeAreaView style={[styles.screen, { backgroundColor: theme.background }]}>
-      <TopBar />
+      <TopBar
+        action={
+          !isYou &&
+          profile.data && (
+            <IconButton icon={Ellipsis} label="More options" onPress={openMenu} />
+          )
+        }
+      />
       <ScrollView contentContainerStyle={styles.content}>
         {profile.data ? (
           <ProfileHeader profile={profile.data} fallbackName={NAMELESS_PERSON} />
@@ -111,7 +147,7 @@ export default function UserScreen() {
         {!isYou && profile.data && (
           <FollowButton
             personId={id}
-            name={nameOf(profile.data)}
+            name={name}
             size="lg"
             source={browsable ? "profile" : "onboarding"}
           />

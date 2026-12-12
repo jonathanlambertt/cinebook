@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
     minWidth: followButton.minWidth,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.full,
+    borderRadius: radius.md,
     borderWidth: StyleSheet.hairlineWidth * 2,
   },
   toggleLabel: {

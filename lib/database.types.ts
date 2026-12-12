@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blocks_blocked_id_fkey"
+            columns: ["blocked_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blocks_blocker_id_fkey"
+            columns: ["blocker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       films: {
         Row: {
           backdrop_path: string | null
@@ -278,6 +312,55 @@ export type Database = {
           },
         ]
       }
+      reports: {
+        Row: {
+          created_at: string
+          details: string | null
+          id: string
+          reason: string
+          reported_user_id: string
+          reporter_id: string
+          resolved_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason: string
+          reported_user_id: string
+          reporter_id: string
+          resolved_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason?: string
+          reported_user_id?: string
+          reporter_id?: string
+          resolved_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_reported_user_id_fkey"
+            columns: ["reported_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       watchlist: {
         Row: {
           created_at: string
@@ -336,10 +419,20 @@ export type Database = {
           target_username: string
         }[]
       }
+      block_user: { Args: { target: string }; Returns: undefined }
+      blocked_profiles: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          display_name: string
+          id: string
+          username: string
+        }[]
+      }
       finish_onboarding: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      hidden_user_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       log_movie: {
         Args: {
           film_id: number
@@ -372,6 +465,7 @@ export type Database = {
         }[]
       }
       send_push: { Args: { payload: Json }; Returns: undefined }
+      unblock_user: { Args: { target: string }; Returns: undefined }
       unregister_push_token: { Args: { token: string }; Returns: undefined }
     }
     Enums: {

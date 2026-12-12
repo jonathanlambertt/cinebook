@@ -1,7 +1,8 @@
 /**
  * Profiles, in the `profiles` table: one row per account, made at sign-up.
- * Everyone signed in can read everyone's, and people can change only their own
- * name, username and bio.
+ * Everyone signed in can read everyone's, except between people where one has
+ * blocked the other, and people can change only their own name, username and
+ * bio.
  */
 
 import { supabase } from "@/lib/supabase";
@@ -51,7 +52,21 @@ export class UsernameTakenError extends Error {
   }
 }
 
-/** A user's profile. */
+/**
+ * Thrown for a profile the signed-in user can't see: the account is gone, or
+ * one of the two has blocked the other. Which one isn't said.
+ */
+export class ProfileUnavailableError extends Error {
+  constructor() {
+    super("This profile isn't available");
+    this.name = "ProfileUnavailableError";
+  }
+}
+
+/**
+ * A user's profile. Fails with ProfileUnavailableError when there's none to
+ * see.
+ */
 export async function getProfile(
   userId: string,
   signal: AbortSignal,
@@ -61,9 +76,10 @@ export async function getProfile(
     .select("username, display_name, bio")
     .eq("id", userId)
     .abortSignal(signal)
-    .single();
+    .maybeSingle();
 
   if (error) throw error;
+  if (data === null) throw new ProfileUnavailableError();
   return {
     username: data.username,
     displayName: data.display_name,

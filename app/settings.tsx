@@ -1,9 +1,12 @@
 import type { LucideIcon } from "lucide-react-native";
 import Bell from "lucide-react-native/icons/bell";
 import Check from "lucide-react-native/icons/check";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Mail from "lucide-react-native/icons/mail";
 import Moon from "lucide-react-native/icons/moon";
 import Smartphone from "lucide-react-native/icons/smartphone";
 import Sun from "lucide-react-native/icons/sun";
+import UserX from "lucide-react-native/icons/user-x";
 import { router } from "expo-router";
 import { type ReactNode, useEffect, useState } from "react";
 import {
@@ -22,6 +25,7 @@ import { PrimaryButton, SecondaryButton } from "@/components/button";
 import { ScreenTitle } from "@/components/screen-title";
 import { TopBar } from "@/components/top-bar";
 import { PRIVACY_URL, TERMS_URL } from "@/constants/legal";
+import { SUPPORT_EMAIL } from "@/constants/links";
 import {
   fontFamily,
   fontSize,
@@ -64,9 +68,10 @@ const APPEARANCE_OPTIONS: readonly AppearanceOptionValue[] = [
 
 /**
  * Settings, opened from the gear on your profile: light or dark mode,
- * notifications (signed in), your account, and, at the bottom, small links to
- * the terms and privacy policy. Signed out, the account section offers
- * sign-up and sign-in.
+ * notifications (signed in), your account (Blocked accounts), Contact us, then
+ * Sign out and Delete account, and, at the bottom, small links to the terms
+ * and privacy policy. Signed out, the account section offers sign-up and
+ * sign-in instead.
  */
 export default function SettingsScreen() {
   const { theme } = useTheme();
@@ -108,8 +113,21 @@ export default function SettingsScreen() {
           </SettingsSection>
         )}
         <SettingsSection title="Account">
-          {session ? <AccountActions /> : <SignedOutAccountActions />}
+          {session ? (
+            <SettingsRow
+              icon={UserX}
+              label="Blocked accounts"
+              onPress={() => router.push("/blocked")}
+              chevron
+            />
+          ) : (
+            <SignedOutAccountActions />
+          )}
         </SettingsSection>
+        <SettingsSection title="Support">
+          <SettingsRow icon={Mail} label="Contact us" onPress={contactUs} />
+        </SettingsSection>
+        {session && <AccountActions />}
         <LegalLinks />
       </ScrollView>
     </SafeAreaView>
@@ -117,8 +135,9 @@ export default function SettingsScreen() {
 }
 
 /**
- * Sign out, and Delete account, which asks first. Either way the session ends,
- * and the root layout returns to the landing screen, so neither navigates.
+ * Sign out, and Delete account, which asks first, at the bottom of the screen.
+ * Either way the session ends, and the root layout returns to the landing
+ * screen, so neither navigates.
  */
 function AccountActions() {
   const [deleting, setDeleting] = useState(false);
@@ -161,7 +180,7 @@ function AccountActions() {
   };
 
   return (
-    <>
+    <View style={styles.section}>
       <SecondaryButton label="Sign out" onPress={handleSignOut} />
       <SecondaryButton
         destructive
@@ -169,7 +188,7 @@ function AccountActions() {
         loading={deleting}
         onPress={handleDelete}
       />
-    </>
+    </View>
   );
 }
 
@@ -230,7 +249,6 @@ const PERMISSION_LABELS: Record<NotificationPermission, string> = {
  * it opens them.
  */
 function NotificationsRow() {
-  const { theme } = useTheme();
   const [permission, setPermission] = useState<NotificationPermission | null>(
     null,
   );
@@ -257,14 +275,58 @@ function NotificationsRow() {
   };
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Push notifications"
-      accessibilityValue={
-        permission ? { text: PERMISSION_LABELS[permission] } : undefined
-      }
+    <SettingsRow
+      icon={Bell}
+      label="Push notifications"
+      value={permission ? PERMISSION_LABELS[permission] : undefined}
       disabled={permission === null}
       onPress={handlePress}
+    />
+  );
+}
+
+/**
+ * Opens an email to support. Without a mail app (e.g. the Simulator), says
+ * where to write instead.
+ */
+async function contactUs() {
+  try {
+    await Linking.openURL(`mailto:${SUPPORT_EMAIL}`);
+  } catch {
+    Alert.alert("Contact us", `Email us at ${SUPPORT_EMAIL}.`);
+  }
+}
+
+type SettingsRowProps = {
+  icon: LucideIcon;
+  label: string;
+  onPress: () => void;
+  /** Shown at the end, e.g. "On". */
+  value?: string;
+  /** A chevron at the end, for a row that opens a screen. */
+  chevron?: boolean;
+  /** Can't be pressed, e.g. until its value loads. */
+  disabled?: boolean;
+};
+
+/** A row on its own in a section: an icon and label that do something. */
+function SettingsRow({
+  icon: Icon,
+  label,
+  onPress,
+  value,
+  chevron = false,
+  disabled = false,
+}: SettingsRowProps) {
+  const { theme } = useTheme();
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityValue={value === undefined ? undefined : { text: value }}
+      disabled={disabled}
+      onPress={onPress}
       style={({ pressed }) => [
         styles.options,
         styles.option,
@@ -272,15 +334,14 @@ function NotificationsRow() {
         pressed && { backgroundColor: theme.fieldButton },
       ]}
     >
-      <Bell color={theme.textMuted} size={iconSize.md} />
-      <Text style={[styles.optionLabel, { color: theme.text }]}>
-        Push notifications
-      </Text>
-      {permission && (
+      <Icon color={theme.textMuted} size={iconSize.md} />
+      <Text style={[styles.optionLabel, { color: theme.text }]}>{label}</Text>
+      {value !== undefined && (
         <Text style={[styles.optionValue, { color: theme.textMuted }]}>
-          {PERMISSION_LABELS[permission]}
+          {value}
         </Text>
       )}
+      {chevron && <ChevronRight color={theme.textMuted} size={iconSize.md} />}
     </Pressable>
   );
 }

@@ -97,7 +97,8 @@ const styles = StyleSheet.create({
     minWidth: followButton.minWidth,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.full,
+    // The other buttons' rounded corners, scaled down to its height.
+    borderRadius: radius.md,
   },
   disabled: {
     opacity: disabledOpacity,

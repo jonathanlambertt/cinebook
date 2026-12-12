@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import type { ReactElement } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Avatar } from "@/components/avatar";
@@ -13,14 +14,23 @@ type PersonRowProps = {
   person: PersonSummary;
   /** Where the list is, for analytics. Defaults to "list". */
   followSource?: FollowSource;
+  /**
+   * Drawn in place of the Follow button, for people whose profiles can't be
+   * opened, such as those you've blocked: the row then doesn't open one.
+   */
+  action?: ReactElement;
 };
 
 /**
  * Someone in a list: avatar, name and @username, and a Follow button. Tapping
  * it opens their profile. Your own row has no button and opens your Profile
- * tab.
+ * tab. Given an action, it shows that instead and doesn't open anything.
  */
-export function PersonRow({ person, followSource = "list" }: PersonRowProps) {
+export function PersonRow({
+  person,
+  followSource = "list",
+  action,
+}: PersonRowProps) {
   const { theme } = useTheme();
   const { session } = useSession();
   const isYou = person.id === session?.user.id;
@@ -44,8 +54,9 @@ export function PersonRow({ person, followSource = "list" }: PersonRowProps) {
   return (
     <View style={styles.row}>
       <Pressable
-        accessibilityRole="button"
+        accessibilityRole={action ? undefined : "button"}
         accessibilityLabel={isYou ? `${name}, you` : name}
+        disabled={action !== undefined}
         onPress={handlePress}
         style={({ pressed }) => [
           styles.person,
@@ -71,14 +82,15 @@ export function PersonRow({ person, followSource = "list" }: PersonRowProps) {
           )}
         </View>
       </Pressable>
-      {!isYou && (
-        <FollowButton
-          personId={person.id}
-          name={name}
-          size="sm"
-          source={followSource}
-        />
-      )}
+      {action ??
+        (!isYou && (
+          <FollowButton
+            personId={person.id}
+            name={name}
+            size="sm"
+            source={followSource}
+          />
+        ))}
     </View>
   );
 }

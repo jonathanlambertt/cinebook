@@ -197,6 +197,8 @@ function RootNavigator() {
           name="edit-profile"
           options={{ presentation: "modal" }}
         />
+        <Stack.Screen name="report/[id]" options={{ presentation: "modal" }} />
+        <Stack.Screen name="blocked" />
       </Stack.Protected>
     </Stack>
   );

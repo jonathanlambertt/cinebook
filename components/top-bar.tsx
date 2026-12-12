@@ -1,14 +1,21 @@
 import ArrowLeft from "lucide-react-native/icons/arrow-left";
+import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { iconSize, maxContentWidth, radius, spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { goBack } from "@/lib/go-back";
 
+type TopBarProps = {
+  /** Drawn at the other end of the bar, e.g. an IconButton. */
+  action?: ReactNode;
+};
+
 /**
- * The top of a screen that hides the native header: a back button.
+ * The top of a screen that hides the native header: a back button, and maybe
+ * an action.
  */
-export function TopBar() {
+export function TopBar({ action }: TopBarProps) {
   const { theme } = useTheme();
 
   return (
@@ -25,6 +32,7 @@ export function TopBar() {
       >
         <ArrowLeft color={theme.textMuted} size={iconSize.lg} />
       </Pressable>
+      {action}
     </View>
   );
 }
@@ -32,6 +40,8 @@ export function TopBar() {
 const styles = StyleSheet.create({
   bar: {
     flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     alignSelf: "center",
     width: "100%",
     maxWidth: maxContentWidth,

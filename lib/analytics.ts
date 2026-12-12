@@ -11,6 +11,8 @@
 import { isRunningInExpoGo } from "expo";
 import { Mixpanel } from "mixpanel-react-native";
 
+import type { ReportReason } from "@/lib/reports";
+
 /** Every event the app sends, and its properties. */
 export type AnalyticsEvents = {
   /** The app launched, or came back from the background. */
@@ -38,6 +40,10 @@ export type AnalyticsEvents = {
   "Movie Rated": { movie_id: number; rating: number };
   "Movie Added to Watchlist": { movie_id: number };
   "User Followed": { source: FollowSource };
+  /** Someone reported someone. Never the details they wrote. */
+  "User Reported": { reason: ReportReason };
+  "User Blocked": { source: BlockSource };
+  "User Unblocked": undefined;
   /** Someone signed out tried something that needs an account. */
   "Join Prompt Viewed": { action: "log" | "rate" | "watchlist" | "profile" };
   /** The share sheet reported their profile link was shared. */
@@ -72,6 +78,12 @@ export type SignInMethod = AuthMethod | "username";
  * search during onboarding, or the inviter onboarding suggests.
  */
 export type FollowSource = "profile" | "list" | "onboarding" | "invite";
+
+/**
+ * Where a block happened: a profile's menu, or the button shown after
+ * reporting someone.
+ */
+export type BlockSource = "profile" | "report";
 
 /** Which button shared a profile link. */
 export type ShareSurface =
