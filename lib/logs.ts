@@ -79,10 +79,11 @@ export async function hasLogged(
 }
 
 /**
- * Adds a watch of a movie to the diary, and, when it has a rating, makes that
- * the user's rating of the movie. The `log_movie` database function saves both
- * together, so neither is saved without the other. A log with no rating leaves
- * the user's rating of the movie as it was.
+ * Adds a watch of a movie to the diary, takes the movie off the user's
+ * watchlist, and, when it has a rating, makes that the user's rating of the
+ * movie. The `log_movie` database function does all of it in one transaction,
+ * so none of it is saved without the rest. A log with no rating leaves the
+ * user's rating of the movie as it was.
  */
 export async function logMovie(log: NewLog): Promise<void> {
   // A log points at the movie's films row, which only the edge function can

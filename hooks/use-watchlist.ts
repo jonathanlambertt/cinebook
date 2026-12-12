@@ -15,13 +15,16 @@ import {
   removeFromWatchlist,
 } from "@/lib/watchlist";
 
+/** The start of every watchlist's query key, to refresh them all. */
+export const watchlistKey = ["watchlist"];
+
 /**
  * A user's watchlist. Undefined is the signed-in user: only signed-in screens
  * use these, so there always is one.
  */
 function watchlistQuery(userId: string | undefined) {
   return queryOptions({
-    queryKey: ["watchlist", userId],
+    queryKey: [...watchlistKey, userId],
     queryFn: ({ signal }) => {
       if (userId === undefined) throw new Error("Not signed in");
       return getWatchlist(userId, signal);

@@ -90,8 +90,7 @@ export type ShareSurface =
   | "profile"
   | "activity_empty"
   | "find_people"
-  | "followers_empty"
-  | "onboarding";
+  | "followers_empty";
 
 /** The steps after sign-up (app/onboarding). */
 export type OnboardingStep = "profile" | "friends" | "notifications";

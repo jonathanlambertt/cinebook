@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ratingKey } from "@/hooks/use-ratings";
 import { useSession } from "@/hooks/use-session";
+import { watchlistKey } from "@/hooks/use-watchlist";
 import { track } from "@/lib/analytics";
 import { getDiary, hasLogged, logMovie, type NewLog } from "@/lib/logs";
 
@@ -32,8 +33,9 @@ export function useHasLogged(movieId: number) {
 }
 
 /**
- * Logs a watch of a movie. Once saved, the diary updates, and the log's rating
- * shows everywhere as the user's rating of the movie.
+ * Logs a watch of a movie. Once saved, the diary updates, the log's rating
+ * shows everywhere as the user's rating of the movie, and the movie leaves the
+ * user's watchlist.
  */
 export function useLogMovie(movieId: number) {
   const queryClient = useQueryClient();
@@ -58,6 +60,8 @@ export function useLogMovie(movieId: number) {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: logsKey });
       queryClient.invalidateQueries({ queryKey: ratingKey(movieId) });
+      // log_movie takes the movie off the watchlist.
+      queryClient.invalidateQueries({ queryKey: watchlistKey });
     },
   });
 }

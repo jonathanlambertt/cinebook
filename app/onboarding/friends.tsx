@@ -13,11 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/avatar";
-import {
-  PrimaryButton,
-  SecondaryButton,
-  TextButton,
-} from "@/components/button";
+import { PrimaryButton, TextButton } from "@/components/button";
 import { PeopleList } from "@/components/people-list";
 import { ScreenTitle } from "@/components/screen-title";
 import { SearchBar } from "@/components/search-bar";
@@ -45,7 +41,6 @@ import {
   useProfileSearch,
 } from "@/hooks/use-profile";
 import { useSession } from "@/hooks/use-session";
-import { useShareProfile } from "@/hooks/use-share-profile";
 import { useTheme } from "@/hooks/use-theme";
 import { track } from "@/lib/analytics";
 import { getNotificationPermission } from "@/lib/notifications";
@@ -57,8 +52,8 @@ const SEARCH_DELAY_MS = 300;
 
 /**
  * Onboarding's second step: whoever invited you, with Follow already selected
- * (Done follows them unless you unselect it), a search to follow people now,
- * and a button to invite friends with your own link. Skip leaves without
+ * (Done follows them unless you unselect it), and a search to follow people
+ * now. Skip leaves without
  * following anyone. Either way onboarding is done, and the root layout moves
  * on to Search, unless the notifications step comes first (only when the phone
  * hasn't been asked about them yet).
@@ -76,7 +71,6 @@ export default function FriendsStep() {
   const followingIds = useFollowingIds();
   const toggleFollow = useToggleFollow();
   const finishOnboarding = useFinishOnboarding();
-  const invite = useShareProfile("onboarding");
   const [followInviter, setFollowInviter] = useState(true);
   const [finishing, setFinishing] = useState(false);
   const [query, setQuery] = useState("");
@@ -156,7 +150,7 @@ export default function FriendsStep() {
         followSource="onboarding"
         empty={
           <Text style={[styles.hint, { color: theme.textMuted }]}>
-            {`No one found for “${searched}”. Invite them below.`}
+            {`No one found for “${searched}”.`}
           </Text>
         }
       />
@@ -196,7 +190,6 @@ export default function FriendsStep() {
         </View>
         <View style={styles.results}>{results}</View>
         <View style={styles.footer}>
-          <SecondaryButton label="Invite friends" onPress={invite} />
           <PrimaryButton
             label="Done"
             loading={finishing}

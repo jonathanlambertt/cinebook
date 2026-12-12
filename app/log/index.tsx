@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import Search from "lucide-react-native/icons/search";
+import NotebookPen from "lucide-react-native/icons/notebook-pen";
 import X from "lucide-react-native/icons/x";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -73,7 +73,7 @@ export default function LogSearchScreen() {
         />
       ) : (
         <EmptyState
-          icon={Search}
+          icon={NotebookPen}
           message="Search for the movie you want to log."
           placement="top"
         />

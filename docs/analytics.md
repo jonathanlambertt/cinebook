@@ -85,7 +85,7 @@ and device itself.
 | User Blocked | `source`: `profile` (a profile's menu) or `report` (the button after reporting someone) | Someone blocks someone |
 | User Unblocked | | Someone unblocks someone, from Blocked accounts in Settings |
 | Join Prompt Viewed | `action`: `log`, `rate`, `watchlist` or `profile` (a profile link opened signed out) | Someone signed out tries something that needs an account |
-| Profile Shared | `surface`: `profile`, `activity_empty`, `find_people`, `followers_empty` (your empty Followers or Following) or `onboarding` | The share sheet reports the profile link was shared. Android reports it whenever the sheet opens |
+| Profile Shared | `surface`: `profile`, `activity_empty`, `find_people` or `followers_empty` (your empty Followers or Following) | The share sheet reports the profile link was shared. Android reports it whenever the sheet opens |
 | Profile Link Opened | `found` | A profile link (`cinebook.app/@username`) opens the app and the username is looked up |
 | Onboarding Step Viewed | `step`: `profile` (name and username), `friends` or `notifications` (only when the phone hasn't been asked about notifications) | An onboarding step opens |
 | Onboarding Step Skipped | `step` | "Later" on the profile step, Skip on the friends step, or "Not now" on the notifications step |
