@@ -99,6 +99,23 @@ There are two projects: **test**, which Expo and local builds (`pnpm ios`) use, 
    `google-services.json` (`android.googleServicesFile` in `app.json`) and an FCM V1
    service account key uploaded with `eas credentials`; that isn't set up yet.
 
+8. Sign in with Apple token revocation. Deleting an Apple account revokes its Apple
+   tokens, which takes a Sign in with Apple key. In the Apple Developer account, under
+   **Certificates, IDs & Profiles → Keys**, add a key with **Sign in with Apple**
+   enabled and `app.cinebook` as its primary App ID, download the `.p8` (Apple offers
+   it only once) and note its Key ID. Then give both projects the team ID, the Key ID
+   and the key's contents. The key spans several lines, so set it in the dashboard
+   (**Edge Functions → Secrets**), or write the three to a file and use `--env-file`
+   (a value on one line may use `\n` for its newlines):
+
+   ```bash
+   pnpm exec supabase secrets set --env-file apple.env
+   pnpm exec supabase secrets set --env-file apple.env --remote=<production ref>
+   ```
+
+   with `apple.env` holding `APPLE_TEAM_ID=TQJ85WW2P4`, `APPLE_KEY_ID=<key id>` and
+   `APPLE_PRIVATE_KEY="<the .p8's contents>"`. Delete the file afterwards.
+
 After adding a migration, push it to test first, then to production.
 
 ### Analytics (optional)

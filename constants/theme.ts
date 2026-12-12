@@ -110,6 +110,19 @@ export const signInProvider = {
 } as const;
 
 /**
+ * The TMDB logo's gradient, left to right. TMDB's branding sets it, not the
+ * Cinebook palette, so use it only for that logo (components/tmdb-logo.tsx).
+ */
+export const tmdbLogo = {
+  start: '#90cea1',
+  middle: '#3cbec9',
+  end: '#00b3e5',
+} as const;
+
+/** The TMDB logo's height in Settings, kept small beside Cinebook's own. */
+export const tmdbLogoHeight = 10;
+
+/**
  * A movie's backdrop image and what's drawn on top of it. The same in light and
  * dark mode, since the image is.
  */

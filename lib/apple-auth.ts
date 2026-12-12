@@ -4,6 +4,7 @@
  * to an existing account with the same email.
  */
 
+import type { User } from "@supabase/supabase-js";
 import * as AppleAuthentication from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
 
@@ -69,6 +70,37 @@ export async function signInWithApple(): Promise<string | null> {
     await saveNameIfMissing(data.user.id, name);
   }
   return data.user.id;
+}
+
+/**
+ * Whether this account signs in with Apple, so deleting it should disconnect
+ * Cinebook from their Apple ID.
+ */
+export function usesAppleSignIn(user: User): boolean {
+  return (user.identities ?? []).some(
+    (identity) => identity.provider === "apple",
+  );
+}
+
+/**
+ * Before deleting an account: has the person confirm with Apple once more and
+ * resolves to the fresh authorization code, which the `delete-account`
+ * function uses to revoke their Apple tokens. Null if they cancelled. iOS
+ * only.
+ */
+export async function confirmWithApple(): Promise<string | null> {
+  let credential: AppleAuthentication.AppleAuthenticationCredential;
+  try {
+    // No scopes: only the code is needed.
+    credential = await AppleAuthentication.signInAsync();
+  } catch (error) {
+    if (isCancellation(error)) return null;
+    throw error;
+  }
+  if (!credential.authorizationCode) {
+    throw new Error("Apple didn't send an authorization code. Try again.");
+  }
+  return credential.authorizationCode;
 }
 
 /** Whether the person closed Apple's sheet without signing in. */

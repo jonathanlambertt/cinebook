@@ -8,7 +8,7 @@
     "scheme": "cinebook",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "app.cinebook",
       "usesAppleSignIn": true,
       "associatedDomains": ["applinks:cinebook.app"],

@@ -13,6 +13,7 @@ import {
   Alert,
   AppState,
   Linking,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -23,6 +24,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { PrimaryButton, SecondaryButton } from "@/components/button";
 import { ScreenTitle } from "@/components/screen-title";
+import { TmdbLogo } from "@/components/tmdb-logo";
 import { TopBar } from "@/components/top-bar";
 import { PRIVACY_URL, TERMS_URL } from "@/constants/legal";
 import { SUPPORT_EMAIL } from "@/constants/links";
@@ -42,7 +44,8 @@ import {
 } from "@/hooks/use-appearance";
 import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
-import { deleteAccount } from "@/lib/account";
+import { AppleAccountMismatchError, deleteAccount } from "@/lib/account";
+import { confirmWithApple, usesAppleSignIn } from "@/lib/apple-auth";
 import {
   askForNotifications,
   getNotificationPermission,
@@ -69,9 +72,9 @@ const APPEARANCE_OPTIONS: readonly AppearanceOptionValue[] = [
 /**
  * Settings, opened from the gear on your profile: light or dark mode,
  * notifications (signed in), your account (Blocked accounts), Contact us, then
- * Sign out and Delete account, and, at the bottom, small links to the terms
- * and privacy policy. Signed out, the account section offers sign-up and
- * sign-in instead.
+ * Sign out and Delete account, and, at the bottom, TMDB's credit above small
+ * links to the terms and privacy policy. Signed out, the account section
+ * offers sign-up and sign-in instead.
  */
 export default function SettingsScreen() {
   const { theme } = useTheme();
@@ -128,7 +131,10 @@ export default function SettingsScreen() {
           <SettingsRow icon={Mail} label="Contact us" onPress={contactUs} />
         </SettingsSection>
         {session && <AccountActions />}
-        <LegalLinks />
+        <View style={styles.footer}>
+          <TmdbCredit />
+          <LegalLinks />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -140,6 +146,7 @@ export default function SettingsScreen() {
  * screen, so neither navigates.
  */
 function AccountActions() {
+  const { session } = useSession();
   const [deleting, setDeleting] = useState(false);
 
   const handleSignOut = async () => {
@@ -158,13 +165,32 @@ function AccountActions() {
   const deleteForGood = async () => {
     setDeleting(true);
     try {
-      await deleteAccount();
-    } catch {
+      // An Apple account confirms with Apple once more, so the deletion can
+      // disconnect Cinebook from their Apple ID. Android can't show Apple's
+      // sheet, so there the account is deleted without it.
+      let appleCode: string | undefined;
+      if (Platform.OS === "ios" && session && usesAppleSignIn(session.user)) {
+        const code = await confirmWithApple();
+        if (code === null) {
+          setDeleting(false);
+          return;
+        }
+        appleCode = code;
+      }
+      await deleteAccount(appleCode);
+    } catch (error) {
       setDeleting(false);
-      Alert.alert(
-        "Couldn't delete your account",
-        "Check your connection and try again.",
-      );
+      if (error instanceof AppleAccountMismatchError) {
+        Alert.alert(
+          "Use your Cinebook Apple ID",
+          "That Apple ID isn't the one you sign in to Cinebook with. Nothing was deleted.",
+        );
+      } else {
+        Alert.alert(
+          "Couldn't delete your account",
+          "Check your connection and try again.",
+        );
+      }
     }
   };
 
@@ -346,6 +372,23 @@ function SettingsRow({
   );
 }
 
+/**
+ * The credit TMDB's API terms require: its logo and their notice, smaller than
+ * Cinebook's own branding.
+ */
+function TmdbCredit() {
+  const { theme } = useTheme();
+
+  return (
+    <View style={styles.credit}>
+      <TmdbLogo />
+      <Text style={[styles.legal, { color: theme.textSubtle }]}>
+        This product uses the TMDB API but is not endorsed or certified by TMDB.
+      </Text>
+    </View>
+  );
+}
+
 /** The terms and privacy policy, as a quiet line of links at the bottom. */
 function LegalLinks() {
   const { theme } = useTheme();
@@ -446,6 +489,13 @@ const styles = StyleSheet.create({
   divider: {
     height: StyleSheet.hairlineWidth,
     marginLeft: spacing.md * 2 + iconSize.md,
+  },
+  footer: {
+    gap: spacing.lg,
+  },
+  credit: {
+    alignItems: "center",
+    gap: spacing.sm,
   },
   legal: {
     fontSize: fontSize.sm,
