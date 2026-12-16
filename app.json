@@ -2,7 +2,7 @@
   "expo": {
     "name": "Cinebook",
     "slug": "cinebook",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./icon.png",
     "scheme": "cinebook",
@@ -28,6 +28,21 @@
           "backgroundColor": "#fafafa",
           "dark": {
             "backgroundColor": "#09090b"
+          },
+          "ios": {
+            "image": "./assets/splash-vignette.png",
+            "enableFullScreenImage_legacy": true,
+            "resizeMode": "cover",
+            "dark": {
+              "image": "./assets/splash-vignette-dark.png"
+            }
+          },
+          "android": {
+            "image": "./assets/splash-wordmark.png",
+            "imageWidth": 176,
+            "dark": {
+              "image": "./assets/splash-wordmark-dark.png"
+            }
           }
         }
       ],

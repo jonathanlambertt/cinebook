@@ -9,7 +9,7 @@ import {
   posterGrid,
   spacing,
 } from "@/constants/theme";
-import { useTrendingMovies } from "@/hooks/use-movies";
+import { shuffledForLaunch, useTrendingMovies } from "@/hooks/use-movies";
 import { useTheme } from "@/hooks/use-theme";
 import { loadErrorMessage } from "@/lib/error-message";
 import type { Movie } from "@/lib/tmdb";
@@ -30,8 +30,9 @@ type PopularMoviesProps = {
 };
 
 /**
- * This week's most popular movies, as a grid of posters under a heading.
- * Tapping a poster opens the movie's screen, unless given `onSelect`.
+ * This week's most popular movies, as a grid of posters under a heading, in a
+ * different order each time the app launches. Tapping a poster opens the
+ * movie's screen, unless given `onSelect`.
  */
 export function PopularMovies({ onSelect }: PopularMoviesProps) {
   const { theme } = useTheme();
@@ -41,7 +42,7 @@ export function PopularMovies({ onSelect }: PopularMoviesProps) {
     <PosterGrid
       size="lg"
       onSelect={onSelect}
-      movies={trending.data ? wholeRows(trending.data) : []}
+      movies={trending.data ? wholeRows(shuffledForLaunch(trending.data)) : []}
       header={
         <Text
           accessibilityRole="header"

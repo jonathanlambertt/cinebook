@@ -303,6 +303,9 @@ export const posterWall = {
   fadeInMs: 800,
 } as const;
 
+/** How long the splash screen takes to fade into the first screen. */
+export const splashFadeMs = 300;
+
 /** How many lines of a movie's description show before "More". */
 export const descriptionLines = 3;
 

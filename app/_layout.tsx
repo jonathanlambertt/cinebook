@@ -12,8 +12,9 @@ import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { statusBarStyle } from "@/constants/theme";
+import { splashFadeMs, statusBarStyle } from "@/constants/theme";
 import { useAppearance } from "@/hooks/use-appearance";
+import { prefetchPopularMovies } from "@/hooks/use-movies";
 import { useOnboarded } from "@/hooks/use-onboarding";
 import { usePushNotifications } from "@/hooks/use-push-notifications";
 import { useScreenTracking } from "@/hooks/use-screen-tracking";
@@ -23,11 +24,18 @@ import { isNewAccount } from "@/lib/new-account";
 import { takePendingProfile } from "@/lib/pending-profile";
 import { queryClient } from "@/lib/query-client";
 
-// Keep the splash screen up until Figtree has loaded, so text never flashes in
-// the system font, and until the saved session is read, so someone signed in
-// never glimpses the landing screen, and until the saved light or dark mode
-// choice is read, so the app doesn't open in the wrong one.
+// Keep the splash screen (the wordmark, in the phone's light or dark mode: it
+// shows before the app can read its own setting) up until Figtree has loaded,
+// so text never flashes in the system font, and until the saved session is
+// read, so someone signed in never glimpses the landing screen, and until the
+// saved light or dark mode choice is read, so the app doesn't open in the
+// wrong one. It also waits, a few seconds at most, for this week's popular
+// movies and their first screen of posters, so Search (or the landing
+// screen's wall) opens with them already there. The screens render behind it
+// meanwhile.
 SplashScreen.preventAutoHideAsync();
+SplashScreen.setOptions({ fade: true, duration: splashFadeMs });
+const popularMoviesPrefetched = prefetchPopularMovies();
 
 export default function RootLayout() {
   return (
@@ -71,11 +79,15 @@ function RootNavigator() {
   // On a font error, render anyway and let text fall back to the system font.
   const ready =
     (fontsLoaded || fontError) && !sessionLoading && appearanceLoaded;
+  const [popularMoviesLoaded, setPopularMoviesLoaded] = useState(false);
   useEffect(() => {
-    if (ready) {
+    popularMoviesPrefetched.then(() => setPopularMoviesLoaded(true));
+  }, []);
+  useEffect(() => {
+    if (ready && popularMoviesLoaded) {
       SplashScreen.hideAsync();
     }
-  }, [ready]);
+  }, [ready, popularMoviesLoaded]);
   const signedIn = session !== null;
   useScreenTracking(Boolean(ready), signedIn);
 
