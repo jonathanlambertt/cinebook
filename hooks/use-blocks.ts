@@ -8,6 +8,7 @@ import * as Haptics from "expo-haptics";
 import { Alert } from "react-native";
 
 import { activityKey } from "@/hooks/use-activity";
+import { logsKey } from "@/hooks/use-logs";
 import { type BlockSource, track } from "@/lib/analytics";
 import { blockUser, getBlockedProfiles, unblockUser } from "@/lib/blocks";
 
@@ -16,14 +17,16 @@ const blocksKey = ["blocks"];
 
 /**
  * Refetches what a block or unblock changes: who's blocked, and every list a
- * person shows up in. Their profile, diary and watchlist load again when next
- * opened, since those queries are already stale.
+ * person shows up in, plus diaries, since blocking someone after reporting
+ * their review can go back to theirs. Their watchlist loads again when next
+ * opened, since that query is already stale.
  */
 function invalidateAfterBlock(queryClient: QueryClient, personId: string) {
   for (const queryKey of [
     blocksKey,
     ["follows"],
     activityKey,
+    logsKey,
     ["profile-search"],
     ["profile-by-username"],
     ["profile", personId],

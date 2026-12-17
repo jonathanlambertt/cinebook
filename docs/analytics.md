@@ -78,10 +78,12 @@ and device itself.
 | Movie Searched ★ | `source`: `search_tab` or `log`, `result_count` | A search, counted once typing pauses for a second and results load. `result_count` is the first page's, so at most 20 |
 | Movie Viewed | `movie_id`, `movie_title` | A movie's screen opens and loads |
 | Movie Logged ★ | `movie_id`, `rating` (null when logged without one), `is_rewatch`, `has_review` | A log is saved |
+| Log Edited | `movie_id`, `rating` (after the edit, null when the log has none), `has_review` | Changes to a log are saved |
+| Log Deleted | `movie_id` | A log is deleted |
 | Movie Rated ★ | `movie_id`, `rating` | A rating is saved from the rate screen (logging sends only Movie Logged) |
 | Movie Added to Watchlist ★ | `movie_id` | A movie is added to the watchlist |
 | User Followed ★ | `source`: `profile` (a profile's button), `list` (a row in Followers, Following or Find people), `onboarding` (a row in onboarding's search) or `invite` (the inviter onboarding pre-selects) | Someone follows someone |
-| User Reported | `reason`: `spam`, `harassment`, `hate`, `sexual`, `impersonation` or `other` | A report of someone is sent (never the details they wrote) |
+| User Reported | `reason`: `spam`, `harassment`, `hate`, `sexual`, `impersonation` or `other`, `content`: `profile` or `review` | A report of someone, or of a review of theirs, is sent (never the details they wrote, or the review) |
 | User Blocked | `source`: `profile` (a profile's menu) or `report` (the button after reporting someone) | Someone blocks someone |
 | User Unblocked | | Someone unblocks someone, from Blocked accounts in Settings |
 | Join Prompt Viewed | `action`: `log`, `rate`, `watchlist` or `profile` (a profile link opened signed out) | Someone signed out tries something that needs an account |

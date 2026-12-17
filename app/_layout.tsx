@@ -199,6 +199,11 @@ function RootNavigator() {
       <Stack.Protected guard={signedIn} redirectTo="/">
         <Stack.Screen name="rate/[id]" options={{ presentation: "modal" }} />
         <Stack.Screen name="log" options={{ presentation: "modal" }} />
+        <Stack.Screen name="entry/[id]" />
+        <Stack.Screen
+          name="edit-log/[id]"
+          options={{ presentation: "modal" }}
+        />
         <Stack.Screen name="find-people" />
         <Stack.Screen name="user/[id]/index" />
         <Stack.Screen name="user/[id]/followers" />

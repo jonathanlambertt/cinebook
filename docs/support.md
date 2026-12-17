@@ -7,8 +7,10 @@ How to handle what people write to support@cinebook.app about. The website's
 
 The terms promise that reports are reviewed within 24 hours. Check the `reports` table
 in the production project every day, with the queries at the top of
-`supabase/migrations/20261211120000_blocks_reports.sql`. When something breaks the
-terms, remove it (edit the profile's fields in the dashboard) or delete the account
+`supabase/migrations/20261216120000_edit_logs.sql`. A report with a `log_id` is of that
+log's review: `log_review` is the review as it was when reported, whatever its writer did
+to it since. When something breaks the terms, remove it (edit the profile's fields in the
+dashboard, or clear the review with the query there) or delete the account
 (Authentication → Users), then mark the report resolved.
 
 ## Forgotten password

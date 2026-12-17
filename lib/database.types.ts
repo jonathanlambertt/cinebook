@@ -317,6 +317,8 @@ export type Database = {
           created_at: string
           details: string | null
           id: string
+          log_id: string | null
+          log_review: string | null
           reason: string
           reported_user_id: string
           reporter_id: string
@@ -328,6 +330,8 @@ export type Database = {
           created_at?: string
           details?: string | null
           id?: string
+          log_id?: string | null
+          log_review?: string | null
           reason: string
           reported_user_id: string
           reporter_id: string
@@ -338,6 +342,8 @@ export type Database = {
           created_at?: string
           details?: string | null
           id?: string
+          log_id?: string | null
+          log_review?: string | null
           reason?: string
           reported_user_id?: string
           reporter_id?: string
@@ -428,6 +434,7 @@ export type Database = {
           username: string
         }[]
       }
+      delete_log: { Args: { log_id: string }; Returns: undefined }
       finish_onboarding: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -467,6 +474,16 @@ export type Database = {
       send_push: { Args: { payload: Json }; Returns: undefined }
       unblock_user: { Args: { target: string }; Returns: undefined }
       unregister_push_token: { Args: { token: string }; Returns: undefined }
+      update_log: {
+        Args: {
+          is_rewatch: boolean
+          log_id: string
+          rating?: number
+          review?: string
+          watched_on: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import Repeat from "lucide-react-native/icons/repeat";
+import TextIcon from "lucide-react-native/icons/text";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Poster } from "@/components/poster";
@@ -23,11 +24,12 @@ type DiaryRowProps = {
 /**
  * A watch in the diary, across the full width of the list: the day and weekday
  * it was watched, the movie's poster, title and year, whether it was a rewatch,
- * and the rating, e.g. "8/10". Tapping it opens the movie's screen.
+ * an icon when there's a review, and the rating, e.g. "8/10". Tapping it opens
+ * the log's page, with the review.
  */
 export function DiaryRow({ entry }: DiaryRowProps) {
   const { theme } = useTheme();
-  const { movie, rating, isRewatch } = entry;
+  const { movie, rating, isRewatch, review } = entry;
   const watchedOn = parseISODate(entry.watchedOn);
   const year = movie.releaseDate?.slice(0, 4) ?? "Release date unknown";
 
@@ -38,6 +40,7 @@ export function DiaryRow({ entry }: DiaryRowProps) {
     rating !== null &&
       `rated ${rating} out of ${MAX_RATING}, ${RATING_WORDS[rating]}`,
     isRewatch && "rewatch",
+    review !== null && "has a review",
   ]
     .filter(Boolean)
     .join(", ");
@@ -47,7 +50,7 @@ export function DiaryRow({ entry }: DiaryRowProps) {
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={() =>
-        router.push({ pathname: "/movie/[id]", params: { id: movie.id } })
+        router.push({ pathname: "/entry/[id]", params: { id: entry.id } })
       }
       style={({ pressed }) => [
         styles.row,
@@ -78,6 +81,9 @@ export function DiaryRow({ entry }: DiaryRowProps) {
                 Rewatch
               </Text>
             </View>
+          )}
+          {review !== null && (
+            <TextIcon color={theme.textSubtle} size={iconSize.xs} />
           )}
         </View>
       </View>

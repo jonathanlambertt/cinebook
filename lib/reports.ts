@@ -1,7 +1,7 @@
 /**
- * Reports of people, in the `reports` table, which people can write to but
- * never read. They're read and handled in the Supabase dashboard (the
- * migration that made the table has the queries).
+ * Reports of people and their reviews, in the `reports` table, which people can
+ * write to but never read. They're read and handled in the Supabase dashboard (the
+ * edit_logs migration has the queries).
  */
 
 import { supabase } from "@/lib/supabase";
@@ -32,23 +32,26 @@ export const REPORT_REASONS: readonly {
 export const REPORT_DETAILS_MAX_LENGTH = 1000;
 
 /**
- * Reports someone. Reporting them again while the last report is still open
- * counts as sent.
+ * Reports someone, or their review of one log when given its id (the database
+ * keeps a copy of the review). Reporting the same thing again while the last
+ * report is still open counts as sent.
  */
 export async function reportUser(
   userId: string,
   personId: string,
   reason: ReportReason,
   details: string | null,
+  logId: string | null,
 ): Promise<void> {
   const { error } = await supabase.from("reports").insert({
     reporter_id: userId,
     reported_user_id: personId,
     reason,
     details,
+    log_id: logId,
   });
 
-  // unique_violation: they already have an open report of this person.
+  // unique_violation: they already have an open report of this.
   if (error?.code === "23505") return;
   if (error) throw error;
 }

@@ -40,12 +40,15 @@ import {
 } from "@/lib/reports";
 
 /**
- * Reports someone, as a modal over their profile: why (a list to pick from),
- * and anything else to say. Once sent, it thanks them and offers to block the
- * person too.
+ * Reports someone, as a modal over their profile, or given a `logId` their
+ * review, over the log's page: why (a list to pick from), and anything else to
+ * say. Once sent, it thanks them and offers to block the person too.
  */
 export default function ReportScreen() {
-  const { id } = useLocalSearchParams<"/report/[id]">();
+  const { id, logId } = useLocalSearchParams<
+    "/report/[id]",
+    { logId?: string }
+  >();
   const { theme } = useTheme();
   // Usually already loaded by the profile underneath.
   const profile = useProfile(id);
@@ -57,7 +60,12 @@ export default function ReportScreen() {
       {sent ? (
         <ReportSent personId={id} name={name} />
       ) : (
-        <ReportForm personId={id} name={name} onSent={() => setSent(true)} />
+        <ReportForm
+          personId={id}
+          name={name}
+          logId={logId ?? null}
+          onSent={() => setSent(true)}
+        />
       )}
     </SafeAreaView>
   );
@@ -87,10 +95,12 @@ function Header({ title }: HeaderProps) {
 type ReportFormProps = {
   personId: string;
   name: string;
+  /** The log whose review is reported, or null to report the person. */
+  logId: string | null;
   onSent: () => void;
 };
 
-function ReportForm({ personId, name, onSent }: ReportFormProps) {
+function ReportForm({ personId, name, logId, onSent }: ReportFormProps) {
   const { theme } = useTheme();
   const reportUser = useReportUser();
   const [reason, setReason] = useState<ReportReason | null>(null);
@@ -100,7 +110,7 @@ function ReportForm({ personId, name, onSent }: ReportFormProps) {
   const send = () => {
     if (reason === null || reportUser.isPending) return;
     reportUser.mutate(
-      { personId, reason, details: details.trim() || null },
+      { personId, reason, details: details.trim() || null, logId },
       {
         onSuccess: onSent,
         onError: () =>
@@ -122,11 +132,13 @@ function ReportForm({ personId, name, onSent }: ReportFormProps) {
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={styles.content}
     >
-      <Header title={`Report ${name}`} />
+      <Header
+        title={logId === null ? `Report ${name}` : `Report ${name}'s review`}
+      />
 
       <View style={styles.field}>
         <Text style={[styles.label, { color: theme.text }]}>
-          Why are you reporting them?
+          {`Why are you reporting ${logId === null ? "them" : "it"}?`}
         </Text>
         <View
           accessibilityRole="radiogroup"
@@ -188,8 +200,7 @@ function ReportForm({ personId, name, onSent }: ReportFormProps) {
       </View>
 
       <Text style={[styles.note, { color: theme.textMuted }]}>
-        We review every report within 24 hours. They won&apos;t know you
-        reported them.
+        {`We review every report within 24 hours. They won't know you reported ${logId === null ? "them" : "it"}.`}
       </Text>
 
       <PrimaryButton
@@ -212,7 +223,7 @@ function ReportSent({ personId, name }: ReportSentProps) {
   const { theme } = useTheme();
   const confirmBlock = useConfirmBlock();
 
-  // Closes this and leaves their profile, which is hidden now.
+  // Closes this and leaves their profile or log, which is hidden now.
   const leave = () => {
     router.back();
     goBack();

@@ -20,7 +20,7 @@ import {
 
 // Signing out clears the query cache, so the keys needn't say who's signed in,
 // only whose data they hold.
-const profileKey = (userId: string | undefined) => ["profile", userId];
+export const profileKey = (userId: string | undefined) => ["profile", userId];
 // Under "logs", so logging a movie (which invalidates every logs query)
 // updates it.
 const loggedMovieCountKey = (userId: string | undefined) => [

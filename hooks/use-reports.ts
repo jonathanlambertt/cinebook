@@ -9,20 +9,25 @@ type ReportVariables = {
   reason: ReportReason;
   /** What else they wrote, or null. */
   details: string | null;
+  /** The log whose review is reported, or null to report the person. */
+  logId: string | null;
 };
 
-/** Reports someone. */
+/** Reports someone, or a review of theirs. */
 export function useReportUser() {
   const { session } = useSession();
 
   return useMutation({
-    mutationFn: ({ personId, reason, details }: ReportVariables) => {
+    mutationFn: ({ personId, reason, details, logId }: ReportVariables) => {
       // Only signed-in screens can reach this.
       if (!session) throw new Error("Not signed in");
-      return reportUser(session.user.id, personId, reason, details);
+      return reportUser(session.user.id, personId, reason, details, logId);
     },
-    onSuccess: (_data, { reason }) => {
-      track("User Reported", { reason });
+    onSuccess: (_data, { reason, logId }) => {
+      track("User Reported", {
+        reason,
+        content: logId === null ? "profile" : "review",
+      });
     },
   });
 }

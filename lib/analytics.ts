@@ -36,12 +36,22 @@ export type AnalyticsEvents = {
     is_rewatch: boolean;
     has_review: boolean;
   };
+  "Log Edited": {
+    movie_id: number;
+    /** After the edit. Null when the log has none. */
+    rating: number | null;
+    has_review: boolean;
+  };
+  "Log Deleted": { movie_id: number };
   /** Rated from the rate screen. Logging rates too, but sends only Movie Logged. */
   "Movie Rated": { movie_id: number; rating: number };
   "Movie Added to Watchlist": { movie_id: number };
   "User Followed": { source: FollowSource };
-  /** Someone reported someone. Never the details they wrote. */
-  "User Reported": { reason: ReportReason };
+  /**
+   * Someone reported someone, or a review of theirs. Never the details they
+   * wrote, or the review.
+   */
+  "User Reported": { reason: ReportReason; content: "profile" | "review" };
   "User Blocked": { source: BlockSource };
   "User Unblocked": undefined;
   /** Someone signed out tried something that needs an account. */

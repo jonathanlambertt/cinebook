@@ -8,6 +8,9 @@ import type { PersonSummary } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 import type { Movie } from "@/lib/tmdb";
 
+/** What a log event's id starts with, before the log's own id. */
+const LOG_ID_PREFIX = "log:";
+
 /** How many events each page of the feed has. */
 const PAGE_SIZE = 30;
 
@@ -25,6 +28,7 @@ export type ActivityEvent = EventBase &
     | {
         /** They logged a movie. */
         kind: "log";
+        logId: string;
         movie: Movie;
         /** The log's rating, from 1 to 10. */
         rating: number | null;
@@ -102,7 +106,13 @@ export async function getActivity(
 
     switch (row.kind) {
       case "log":
-        events.push({ ...base, kind: "log", movie, rating });
+        events.push({
+          ...base,
+          kind: "log",
+          logId: row.id.slice(LOG_ID_PREFIX.length),
+          movie,
+          rating,
+        });
         break;
       case "rating":
         if (rating !== null) {
