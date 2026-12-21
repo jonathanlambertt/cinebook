@@ -46,7 +46,9 @@ export default function EditProfileScreen() {
   const profile = useMyProfile();
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: theme.background }]}>
+    <SafeAreaView
+      style={[styles.screen, { backgroundColor: theme.background }]}
+    >
       {profile.data ? (
         <EditProfileForm profile={profile.data} />
       ) : (
@@ -58,7 +60,10 @@ export default function EditProfileScreen() {
                 <Text style={[styles.messageText, { color: theme.textMuted }]}>
                   Couldn&apos;t load your profile. Check your connection.
                 </Text>
-                <TextButton label="Try again" onPress={() => profile.refetch()} />
+                <TextButton
+                  label="Try again"
+                  onPress={() => profile.refetch()}
+                />
               </>
             ) : (
               <ActivityIndicator color={theme.textMuted} />
@@ -197,11 +202,13 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
           value={bio}
           onChangeText={setBio}
           maxLength={BIO_MAX_LENGTH}
-          placeholder="A few words about you and your movies"
           placeholderTextColor={theme.fieldPlaceholder}
           cursorColor={cursorColor}
           selectionColor={cursorColor}
-          style={[styles.bio, { color: theme.text, backgroundColor: theme.field }]}
+          style={[
+            styles.bio,
+            { color: theme.text, backgroundColor: theme.field },
+          ]}
         />
         <Text
           accessibilityLabel={`${bio.length} of ${BIO_MAX_LENGTH} characters`}

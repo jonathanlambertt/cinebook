@@ -7,7 +7,6 @@ import {
   fontFamily,
   fontSize,
   pressedOpacity,
-  radius,
   spacing,
 } from "@/constants/theme";
 import { useSession } from "@/hooks/use-session";
@@ -36,12 +35,12 @@ function sentenceOf(event: ActivityEvent, yourId: string | undefined): Part[] {
       const verb = event.kind === "log" ? " watched " : " rated ";
       return [actor, { text: verb }, { text: event.movie.title, bold: true }];
     }
+    // Added it to their watchlist, said shortly.
     case "watchlist":
       return [
         actor,
-        { text: " added " },
+        { text: " saved " },
         { text: event.movie.title, bold: true },
-        { text: " to their watchlist" },
       ];
     case "joined":
       return [actor, { text: " joined Cinebook from your link" }];
@@ -163,14 +162,13 @@ export function ActivityRow({ event }: ActivityRowProps) {
 }
 
 const styles = StyleSheet.create({
+  // Like a diary row: padded to line up with the screen title, while the
+  // pressed background and the dividers between rows run the full width.
   row: {
     flexDirection: "row",
     alignItems: "center",
-    padding: spacing.sm,
-    // Keeps the avatar lined up with the screen title, with the pressed
-    // background reaching past it.
-    marginHorizontal: -spacing.sm,
-    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
     gap: spacing.md,
   },
   pressed: {

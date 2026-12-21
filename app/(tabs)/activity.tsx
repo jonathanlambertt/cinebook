@@ -97,6 +97,10 @@ function Activity() {
         data={events}
         keyExtractor={(event) => event.id}
         renderItem={({ item }) => <ActivityRow event={item} />}
+        // Hairlines between rows, like the Diary.
+        ItemSeparatorComponent={() => (
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
+        )}
         onEndReached={handleEndReached}
         onEndReachedThreshold={1}
         refreshControl={
@@ -170,13 +174,17 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     alignSelf: "center",
     width: "100%",
-    // The side padding doesn't count toward the maximum width.
+    // Rows pad themselves (spacing.md) to line up with the screen title, so
+    // they and the dividers between them can run the full width, as in the
+    // Diary.
     maxWidth: maxContentWidth + spacing.md * 2,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    gap: spacing.xs,
+    paddingBottom: spacing.lg,
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth,
   },
   footer: {
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.lg,
     gap: spacing.sm,
   },
