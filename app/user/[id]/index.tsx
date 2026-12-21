@@ -45,7 +45,7 @@ import {
  * A profile that's gone, or between people where one has blocked the other,
  * only says it isn't available.
  *
- * Opened from Find your friends during onboarding, it's only to look at, plus
+ * Opened during onboarding (from the contacts screen), it's only to look at, plus
  * Follow: its lists and movies don't open, which keeps people on onboarding
  * (the movie screen is closed until it's done anyway).
  */

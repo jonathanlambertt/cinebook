@@ -72,7 +72,7 @@ and device itself.
 | Event | Properties | When |
 |---|---|---|
 | App Opened | | The app launches, or comes back from the background |
-| Screen Viewed | `screen` | The focused screen changes. `screen` is its route: `/` (landing), `/search`, `/movie/[id]`, `/sign-up` (on iOS, the choice of email or Apple), `/sign-up/email`, `/sign-in`, `/onboarding`… |
+| Screen Viewed | `screen` | The focused screen changes. `screen` is its route: `/` (landing), `/search`, `/movie/[id]`, `/sign-up` (Get started: the email form, and Apple on iOS), `/sign-in`, `/onboarding`, `/contacts`… |
 | Signed Up | `method`: `email` or `apple`, `invited` (they'd opened someone's profile link first) | An account is created |
 | Signed In | `method`: `email`, `username` (the email or username field held a username) or `apple` | Someone signs in to an existing account |
 | Movie Searched ★ | `source`: `search_tab` or `log`, `result_count` | A search, counted once typing pauses for a second and results load. `result_count` is the first page's, so at most 20 |
@@ -82,18 +82,21 @@ and device itself.
 | Log Deleted | `movie_id` | A log is deleted |
 | Movie Rated ★ | `movie_id`, `rating` | A rating is saved from the rate screen (logging sends only Movie Logged) |
 | Movie Added to Watchlist ★ | `movie_id` | A movie is added to the watchlist |
-| User Followed ★ | `source`: `profile` (a profile's button), `list` (a row in Followers, Following or Find people), `onboarding` (a row in onboarding's search) or `invite` (the inviter onboarding pre-selects) | Someone follows someone |
+| User Followed ★ | `source`: `profile` (a profile's button), `list` (a row in Followers, Following or Find people), `onboarding` (a profile's button, opened during onboarding; before December 2026 also a row in onboarding's search, since removed), `contacts` (a row on the contacts screen) or `invite` (the inviter onboarding pre-selects) | Someone follows someone |
 | User Reported | `reason`: `spam`, `harassment`, `hate`, `sexual`, `impersonation` or `other`, `content`: `profile` or `review` | A report of someone, or of a review of theirs, is sent (never the details they wrote, or the review) |
 | User Blocked | `source`: `profile` (a profile's menu) or `report` (the button after reporting someone) | Someone blocks someone |
 | User Unblocked | | Someone unblocks someone, from Blocked accounts in Settings |
 | Join Prompt Viewed | `action`: `log`, `rate`, `watchlist` or `profile` (a profile link opened signed out) | Someone signed out tries something that needs an account |
-| Profile Shared | `surface`: `profile`, `activity_empty`, `find_people` or `followers_empty` (your empty Followers or Following) | The share sheet reports the profile link was shared. Android reports it whenever the sheet opens |
+| Profile Shared | `surface`: `profile`, `onboarding` (Share invite link on the invite step), `contacts` (the contacts screen with no one on it), `activity_empty`, `find_people` or `followers_empty` (your empty Followers or Following) | The share sheet reports the profile link was shared. Android reports it whenever the sheet opens |
 | Profile Link Opened | `found` | A profile link (`cinebook.app/@username`) opens the app and the username is looked up |
-| Onboarding Step Viewed | `step`: `profile` (name and username), `friends` or `notifications` (only when the phone hasn't been asked about notifications) | An onboarding step opens |
-| Onboarding Step Skipped | `step` | "Later" on the profile step, Skip on the friends step, or "Not now" on the notifications step |
-| Onboarding Completed | `followed_count`, `chose_username`, `skipped` | The friends step ends, by Done or Skip. `followed_count` is everyone they follow by then. The notifications step may still follow; it sends its own events |
+| Onboarding Step Viewed | `step`: `profile` (name and username), `friends` (Invite your friends: the inviter, contacts and the invite link) or `notifications` (only when the phone hasn't been asked about notifications) | An onboarding step opens |
+| Onboarding Step Skipped | `step` | "Later" on the profile step or "Not now" on the notifications step (the invite step had a Skip until December 2026) |
+| Onboarding Completed | `followed_count`, `chose_username`, `skipped` | The invite (`friends`) step ends, by Continue. `skipped` is always `false` now; it was `true` from that step's Skip, removed in December 2026. `followed_count` is everyone they follow by then. The notifications step may still follow; it sends its own events |
 | Notification Permission Answered | `granted`, `source`: `onboarding`, `first_follow` (offered after the first follow outside onboarding) or `settings` | The system's notification prompt is answered |
 | Notification Opened | `kind`: `follow` | A push notification is tapped |
+| Contacts Permission Answered | `granted`, `limited` (only some contacts allowed, iOS 18), `source`: `onboarding` or `find_people` | The system's contacts prompt is answered, on opening the contacts screen |
+| Contacts Matched | `contact_count`, `match_count`, `source` | The contacts screen checks the phone's contacts for people on Cinebook (only hashed emails are sent, and only counts are tracked) |
+| Contact Invited | `source` | A text with the profile link is sent to a contact from the contacts screen (Android reports it whenever Messages opens) |
 
 Actions are tracked once the server has saved them, so failures don't count. Removing
 a rating, removing from the watchlist and unfollowing aren't tracked.
@@ -160,12 +163,16 @@ are never sent; `Profile Link Opened` says only whether the username exists.
   invitee, so it can't count one person through; read it as volumes. Who invited whom is
   in the `invites` table.
 - **Onboarding**: Funnels, Onboarding Step Viewed `profile` → Onboarding Step Viewed
-  `friends` → Onboarding Completed, broken down by `skipped`. The number to move is the
+  `friends` → Onboarding Completed. The number to move is the
   share of Onboarding Completed with `followed_count` of 1 or more.
 - **Invite buttons**: Insights, Profile Shared, total, broken down by `surface`.
 - **Notifications**: Insights, Notification Permission Answered, total, broken down by
   `source` and `granted`: which moment to ask works best. Notification Opened by `kind`
   shows whether they bring people back.
 
-Decide whether Profile Shared should count as a Valuable Action. If so, add it to the
-custom event in both projects and star it above.
+- **Contacts**: Funnels, Contacts Permission Answered `granted` → Contacts Matched →
+  User Followed `contacts` or Contact Invited, broken down by `source`. Contacts Matched
+  with `match_count` of 0 shows how often there's no one to follow yet.
+
+Decide whether Profile Shared and Contact Invited should count as Valuable Actions. If
+so, add them to the custom event in both projects and star them above.

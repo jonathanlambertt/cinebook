@@ -121,7 +121,7 @@ xcrun simctl openurl booted 'cinebook:///@jon'
 | 3.4 | Signed in | `@nobody_here` | "No one on Cinebook goes by @nobody_here." with Find people. |
 | 3.5 | Signed out (Profile → gear → Sign out) | `@jon` | "Jon is on Cinebook" with Create account and Sign in. |
 | 3.6 | Continue from 3.5 | Tap **Sign in** and sign in | Search, then Jon's profile opens on top. Back goes to Search. |
-| 3.7 | Signed out | `@jon`, then **Create account** → Continue with email, with a new email | Onboarding, and on Find your friends, Jon's card with Follow selected. Done follows Jon. |
+| 3.7 | Signed out | `@jon`, then **Create account** → sign up with a new email | Onboarding, and on Invite your friends, Jon's card with Follow selected. Done follows Jon. |
 | 3.8 | Signed out | `@jon`, tap Back, then Get started on the landing screen and sign up | Jon's card still appears in onboarding, since the link is remembered on the device for a day. |
 | 3.9 | Signed out | `@nobody_here` | "No one on Cinebook goes by @nobody_here." |
 | 3.10 | Signed in | Profile → **Share profile** | The share sheet with `https://cinebook.app/@<you>`. Copy it and check the link. |

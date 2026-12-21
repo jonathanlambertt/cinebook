@@ -217,6 +217,7 @@ export type Database = {
           bio: string | null
           created_at: string
           display_name: string | null
+          findable_by_email: boolean
           hidden: boolean
           id: string
           onboarded_at: string | null
@@ -228,6 +229,7 @@ export type Database = {
           bio?: string | null
           created_at?: string
           display_name?: string | null
+          findable_by_email?: boolean
           hidden?: boolean
           id: string
           onboarded_at?: string | null
@@ -238,6 +240,7 @@ export type Database = {
           bio?: string | null
           created_at?: string
           display_name?: string | null
+          findable_by_email?: boolean
           hidden?: boolean
           id?: string
           onboarded_at?: string | null
@@ -451,6 +454,15 @@ export type Database = {
         Returns: undefined
       }
       logged_movie_count: { Args: { profile_id: string }; Returns: number }
+      match_contacts: {
+        Args: { email_hashes: string[] }
+        Returns: {
+          display_name: string
+          email_hash: string
+          id: string
+          username: string
+        }[]
+      }
       profile_preview: {
         Args: { handle: string }
         Returns: {

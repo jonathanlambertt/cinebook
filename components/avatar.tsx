@@ -11,8 +11,17 @@ type AvatarProps = {
 };
 
 /**
+ * Pairs of initials that read as hate symbols, so an avatar never shows them
+ * by accident (e.g. Sam Smith). It shows the first letter alone instead.
+ * Compared after uppercasing, which also turns a lone "ß" into "SS". It only
+ * catches accidents: a display name itself isn't filtered.
+ */
+const BLOCKED_INITIALS = new Set(["SS", "CP", "SA", "NS"]);
+
+/**
  * The first letters of up to two words of the display name, or the first
- * letter of the username. Null when there's neither.
+ * letter of the username, but only the first letter when the two are in
+ * BLOCKED_INITIALS. Null when there's neither.
  */
 function initialsOf(displayName: string | null, username: string | null) {
   const words = displayName?.trim().split(/\s+/).filter(Boolean) ?? [];
@@ -22,7 +31,11 @@ function initialsOf(displayName: string | null, username: string | null) {
       : username
         ? [Array.from(username)[0]]
         : [];
-  return letters.length > 0 ? letters.join("").toUpperCase() : null;
+  if (letters.length === 0) return null;
+  // NFKC first, so lookalikes such as full-width letters compare as the
+  // plain ones.
+  const initials = letters.join("").normalize("NFKC").toUpperCase();
+  return BLOCKED_INITIALS.has(initials) ? Array.from(initials)[0] : initials;
 }
 
 /**

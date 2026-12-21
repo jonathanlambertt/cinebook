@@ -57,8 +57,9 @@ const light = {
   fieldButton: zinc[300], // buttons inside a field, e.g. clear
   poster: zinc[200], // behind a poster as it loads, or when there isn't one
   danger: '#dc2626', // destructive actions, e.g. Delete account
-  // The landing screen's background: a CSS gradient for `backgroundImage`, a
-  // clear middle that darkens toward the edges, like a cinema screen.
+  // The iOS splash screen's background, baked into assets/splash-vignette*.png
+  // (and the website's): a CSS gradient for `backgroundImage`, a clear middle
+  // that darkens toward the edges, like a cinema screen. No screen draws it.
   vignette: `radial-gradient(ellipse at 50% 40%, ${zinc[50]} 40%, ${zinc[300]})`,
   // The landing screen's poster wall fades into the background along its
   // bottom (wallFade) and behind the status bar (wallFadeTop). Gradients for

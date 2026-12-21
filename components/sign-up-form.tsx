@@ -5,6 +5,7 @@ import Mail from "lucide-react-native/icons/mail";
 import { useRef, useState } from "react";
 import { Alert, StyleSheet, Text, type TextInputInstance } from "react-native";
 
+import { AppleSignIn } from "@/components/apple-sign-in";
 import { AuthForm } from "@/components/auth-form";
 import { PrimaryButton, TextButton } from "@/components/button";
 import { LegalNotice } from "@/components/legal-notice";
@@ -19,8 +20,8 @@ import { supabase } from "@/lib/supabase";
 const MIN_PASSWORD_LENGTH = 6;
 
 /**
- * Create an account with an email and password: "Continue with email" on iOS
- * (app/sign-up/email.tsx), and Get started itself on Android. Their name comes
+ * Get started (app/sign-up/index.tsx): create an account with an email and
+ * password, or, on iOS, with Apple below an "or" divider. Their name comes
  * next, in onboarding.
  */
 export function SignUpForm() {
@@ -121,6 +122,7 @@ export function SignUpForm() {
             disabled={!canSubmit}
             loading={loading}
           />
+          <AppleSignIn divider />
           {/* Replaces this screen, so Back returns to where it did. */}
           <TextButton
             label="Have an account? Sign in"

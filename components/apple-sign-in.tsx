@@ -14,13 +14,13 @@ import { useTheme } from "@/hooks/use-theme";
 import { signInWithApple } from "@/lib/apple-auth";
 
 type AppleSignInProps = {
-  /** Draws an "or" divider above it, for below the sign-in form. */
+  /** Draws an "or" divider above it, for below a form. */
   divider?: boolean;
 };
 
 /**
- * Apple's own "Continue with Apple" button: under Continue with email on Get
- * started (SignUpChoices), and under the sign-in form, after an "or" divider.
+ * Apple's own "Continue with Apple" button, under the sign-up and sign-in
+ * forms, after an "or" divider.
  * One flow both makes accounts and signs in. Apple draws the button: black in
  * light mode, white in dark. iOS only, so Android shows nothing.
  */

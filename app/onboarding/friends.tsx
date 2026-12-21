@@ -1,22 +1,14 @@
 import { router, useLocalSearchParams } from "expo-router";
 import Check from "lucide-react-native/icons/check";
+import ContactIcon from "lucide-react-native/icons/contact";
+import Share from "lucide-react-native/icons/share";
 import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/avatar";
-import { PrimaryButton, TextButton } from "@/components/button";
-import { PeopleList } from "@/components/people-list";
+import { PrimaryButton, SecondaryButton } from "@/components/button";
 import { ScreenTitle } from "@/components/screen-title";
-import { SearchBar } from "@/components/search-bar";
 import { TopBar } from "@/components/top-bar";
 import {
   fontFamily,
@@ -28,35 +20,30 @@ import {
   radius,
   spacing,
 } from "@/constants/theme";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import {
   useFollowingIds,
   useIsFollowing,
   useToggleFollow,
 } from "@/hooks/use-follows";
 import { useFinishOnboarding } from "@/hooks/use-onboarding";
-import {
-  useMyProfile,
-  usePersonByUsername,
-  useProfileSearch,
-} from "@/hooks/use-profile";
+import { useMyProfile, usePersonByUsername } from "@/hooks/use-profile";
 import { useSession } from "@/hooks/use-session";
+import { useShareProfile } from "@/hooks/use-share-profile";
 import { useTheme } from "@/hooks/use-theme";
 import { track } from "@/lib/analytics";
 import { getNotificationPermission } from "@/lib/notifications";
 import { takePendingProfile } from "@/lib/pending-profile";
 import { nameOf, type PersonSummary } from "@/lib/profile";
 
-// How long typing has to pause before searching, as in Find people.
-const SEARCH_DELAY_MS = 300;
-
 /**
- * Onboarding's second step: whoever invited you, with Follow already selected
- * (Done follows them unless you unselect it), and a search to follow people
- * now. Skip leaves without
- * following anyone. Either way onboarding is done, and the root layout moves
- * on to Search, unless the notifications step comes first (only when the phone
- * hasn't been asked about them yet).
+ * Onboarding's second step, Invite your friends: whoever invited you, with
+ * Follow already selected (Continue follows them unless you unselect it), then
+ * Find friends from contacts (app/contacts.tsx) and Share invite link (your
+ * profile link). New accounts rarely know anyone here yet, so it's about
+ * bringing friends in rather than searching. Everything on it is optional, so
+ * there's no Skip: Continue is the only way on. It finishes onboarding, and
+ * the root layout moves on to Search, unless the notifications step comes
+ * first (only when the phone hasn't been asked about them yet).
  */
 export default function FriendsStep() {
   const { theme } = useTheme();
@@ -73,20 +60,17 @@ export default function FriendsStep() {
   const finishOnboarding = useFinishOnboarding();
   const [followInviter, setFollowInviter] = useState(true);
   const [finishing, setFinishing] = useState(false);
-  const [query, setQuery] = useState("");
-  const searched = useDebouncedValue(query.trim(), SEARCH_DELAY_MS, "");
-  const search = useProfileSearch(searched);
+  const shareInvite = useShareProfile("onboarding");
 
   useEffect(() => {
     track("Onboarding Step Viewed", { step: "friends" });
   }, []);
 
-  const finish = async (skipped: boolean) => {
+  const finish = async () => {
     if (finishing) return;
     setFinishing(true);
     let followedCount = followingIds?.length ?? 0;
     if (
-      !skipped &&
       inviterPerson &&
       followInviter &&
       !followingIds?.includes(inviterPerson.id)
@@ -102,13 +86,12 @@ export default function FriendsStep() {
         // useToggleFollow has told them; carry on.
       }
     }
-    if (skipped) {
-      track("Onboarding Step Skipped", { step: "friends" });
-    }
     track("Onboarding Completed", {
       followed_count: followedCount,
       chose_username: Boolean(profile.data?.username),
-      skipped,
+      // This step had a Skip until December 2026; kept so reports from
+      // before then still read the same.
+      skipped: false,
     });
     // The inviter's been offered; a later sign-in shouldn't open them.
     takePendingProfile();
@@ -126,91 +109,56 @@ export default function FriendsStep() {
     finishOnboarding.mutate();
   };
 
-  let results;
-  if (searched.length === 0) {
-    results = (
-      <Text style={[styles.hint, { color: theme.textMuted }]}>
-        Search for friends by their name or username.
-      </Text>
-    );
-  } else if (!search.data && search.isError) {
-    results = (
-      <Text style={[styles.hint, { color: theme.textMuted }]}>
-        Couldn&apos;t search for people. Check your connection.
-      </Text>
-    );
-  } else if (!search.data || search.isPlaceholderData) {
-    results = (
-      <ActivityIndicator color={theme.textMuted} style={styles.spinner} />
-    );
-  } else {
-    results = (
-      <PeopleList
-        people={search.data}
-        followSource="onboarding"
-        empty={
-          <Text style={[styles.hint, { color: theme.textMuted }]}>
-            {`No one found for “${searched}”.`}
-          </Text>
-        }
-      />
-    );
-  }
-
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: theme.background }]}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={styles.screen}
-      >
-        <TopBar />
-        <ScreenTitle
-          title="Find your friends"
-          action={
-            <TextButton label="Skip" onPress={() => finish(true)} />
-          }
-        />
-        <View style={styles.top}>
-          <Text style={[styles.body, { color: theme.textMuted }]}>
-            Cinebook is better with friends: see what they watch and how they
-            rate it.
-          </Text>
-          {inviterPerson && (
-            <InviterRow
-              person={inviterPerson}
-              selected={followInviter}
-              onToggle={() => setFollowInviter((selected) => !selected)}
-            />
-          )}
-          <SearchBar
-            placeholder="Search name or username"
-            value={query}
-            onChangeText={setQuery}
+      <TopBar />
+      <ScreenTitle title="Invite your friends" />
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={[styles.body, { color: theme.textMuted }]}>
+          Cinebook is better with friends.
+        </Text>
+        {inviterPerson && (
+          <InviterRow
+            person={inviterPerson}
+            selected={followInviter}
+            onToggle={() => setFollowInviter((selected) => !selected)}
+          />
+        )}
+        <View style={styles.actions}>
+          <SecondaryButton
+            icon={ContactIcon}
+            label="Find friends from contacts"
+            onPress={() =>
+              router.push({
+                pathname: "/contacts",
+                params: { source: "onboarding" },
+              })
+            }
+          />
+          <SecondaryButton
+            icon={Share}
+            label="Share invite link"
+            onPress={shareInvite}
           />
         </View>
-        <View style={styles.results}>{results}</View>
-        <View style={styles.footer}>
-          <PrimaryButton
-            label="Done"
-            loading={finishing}
-            onPress={() => finish(false)}
-          />
-        </View>
-      </KeyboardAvoidingView>
+      </ScrollView>
+      <View style={styles.footer}>
+        <PrimaryButton label="Continue" loading={finishing} onPress={finish} />
+      </View>
     </SafeAreaView>
   );
 }
 
 type InviterRowProps = {
   person: PersonSummary;
-  /** Whether Done will follow them. */
+  /** Whether Continue will follow them. */
   selected: boolean;
   onToggle: () => void;
 };
 
 /**
  * The person whose profile link brought them here, with a Follow choice that
- * Done carries out. Once they already follow them (e.g. from the search),
+ * Continue carries out. Once they already follow them (e.g. from their contacts),
  * says so instead.
  */
 function InviterRow({ person, selected, onToggle }: InviterRowProps) {
@@ -271,32 +219,21 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
-  top: {
+  content: {
     alignSelf: "center",
     width: "100%",
     // The side padding doesn't count toward the maximum width.
     maxWidth: maxContentWidth + spacing.md * 2,
     paddingHorizontal: spacing.md,
-    paddingBottom: spacing.sm,
-    gap: spacing.lg,
+    paddingBottom: spacing.lg,
+    gap: spacing.xl,
   },
   body: {
     fontSize: fontSize.md,
     fontFamily: fontFamily.regular,
   },
-  results: {
-    flex: 1,
-  },
-  spinner: {
-    padding: spacing.xl,
-  },
-  hint: {
-    alignSelf: "center",
-    maxWidth: maxContentWidth,
-    padding: spacing.xl,
-    fontSize: fontSize.md,
-    fontFamily: fontFamily.regular,
-    textAlign: "center",
+  actions: {
+    gap: spacing.md,
   },
   footer: {
     alignSelf: "center",

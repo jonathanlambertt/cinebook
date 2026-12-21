@@ -1,9 +1,11 @@
+import { router } from "expo-router";
+import ContactIcon from "lucide-react-native/icons/contact";
 import Users from "lucide-react-native/icons/users";
 import { type ReactNode, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { TextButton } from "@/components/button";
+import { SecondaryButton, TextButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { PeopleList } from "@/components/people-list";
 import { ScreenTitle } from "@/components/screen-title";
@@ -24,7 +26,8 @@ import { useTheme } from "@/hooks/use-theme";
 const SEARCH_DELAY_MS = 300;
 
 /**
- * Finds people to follow by name or username, as you type. Opened from the
+ * Finds people to follow by name or username, as you type. Until you type,
+ * Find friends from contacts opens the contacts screen. Opened from the
  * Activity tab.
  */
 export default function FindPeopleScreen() {
@@ -90,6 +93,20 @@ export default function FindPeopleScreen() {
           autoFocus
         />
       </View>
+      {searched.length === 0 && (
+        <View style={styles.contacts}>
+          <SecondaryButton
+            icon={ContactIcon}
+            label="Find friends from contacts"
+            onPress={() =>
+              router.push({
+                pathname: "/contacts",
+                params: { source: "find_people" },
+              })
+            }
+          />
+        </View>
+      )}
       {results}
     </SafeAreaView>
   );
@@ -106,6 +123,13 @@ const styles = StyleSheet.create({
     maxWidth: maxContentWidth + spacing.md * 2,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
+  },
+  contacts: {
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: maxContentWidth + spacing.md * 2,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
   },
   message: {
     alignSelf: "center",

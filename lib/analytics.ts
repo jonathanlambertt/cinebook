@@ -76,6 +76,26 @@ export type AnalyticsEvents = {
   };
   /** A push notification was tapped. `kind` is what it was about. */
   "Notification Opened": { kind: string };
+  /**
+   * The system's contacts prompt was answered. `limited` when they allowed
+   * only some contacts (iOS 18).
+   */
+  "Contacts Permission Answered": {
+    granted: boolean;
+    limited: boolean;
+    source: ContactsSource;
+  };
+  /**
+   * Their contacts were checked for people on Cinebook. Only counts: never a
+   * contact's name, email or number.
+   */
+  "Contacts Matched": {
+    contact_count: number;
+    match_count: number;
+    source: ContactsSource;
+  };
+  /** A text inviting a contact was sent (or, on Android, opened). */
+  "Contact Invited": { source: ContactsSource };
 };
 
 export type AuthMethod = "email" | "apple";
@@ -84,10 +104,19 @@ export type AuthMethod = "email" | "apple";
 export type SignInMethod = AuthMethod | "username";
 
 /**
- * Where a follow happened: a profile's button, a row in a list of people, a
- * search during onboarding, or the inviter onboarding suggests.
+ * Where a follow happened: a profile's button (`onboarding` when the profile
+ * was opened during onboarding), a row in a list of people, a contact on the
+ * contacts screen, or the inviter onboarding suggests.
  */
-export type FollowSource = "profile" | "list" | "onboarding" | "invite";
+export type FollowSource =
+  | "profile"
+  | "list"
+  | "onboarding"
+  | "contacts"
+  | "invite";
+
+/** Where the contacts screen was opened from. */
+export type ContactsSource = "onboarding" | "find_people";
 
 /**
  * Where a block happened: a profile's menu, or the button shown after
@@ -98,6 +127,8 @@ export type BlockSource = "profile" | "report";
 /** Which button shared a profile link. */
 export type ShareSurface =
   | "profile"
+  | "onboarding"
+  | "contacts"
   | "activity_empty"
   | "find_people"
   | "followers_empty";

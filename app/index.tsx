@@ -8,7 +8,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PrimaryButton, SecondaryButton } from "@/components/button";
@@ -28,7 +28,7 @@ import { useTheme } from "@/hooks/use-theme";
  * The first screen: this week's trending posters drifting across the top,
  * fading into the background just above the wordmark and tagline, with the
  * buttons along the bottom within reach of a thumb. Until the posters arrive,
- * or if they can't, a vignette that darkens toward the edges. Get started
+ * or if they can't, the plain background. Get started
  * opens sign-up, Sign in opens sign-in, and "Just looking? Browse movies"
  * opens the tabs without an account. Only shown when signed out.
  */
@@ -50,12 +50,6 @@ export default function LandingScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
-      {!showWall && (
-        <Animated.View
-          exiting={FadeOut.duration(posterWall.fadeInMs)}
-          style={[styles.fill, { backgroundImage: theme.vignette }]}
-        />
-      )}
       {/* Scrolls only if large text makes it too tall for the screen. */}
       <ScrollView
         contentContainerStyle={[
@@ -147,9 +141,6 @@ export default function LandingScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-  },
-  fill: {
-    ...StyleSheet.absoluteFill,
   },
   wall: {
     position: "absolute",

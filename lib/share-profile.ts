@@ -1,5 +1,6 @@
 /**
  * Sharing your profile link, from every invite button (useShareProfile).
+ * Texting it to one contact is inviteByText (lib/contacts.ts).
  */
 
 import { router } from "expo-router";
@@ -7,6 +8,24 @@ import { Alert, Platform, Share } from "react-native";
 
 import { profileUrl } from "@/constants/links";
 import { type ShareSurface, track } from "@/lib/analytics";
+
+/**
+ * Says a profile link needs a username, and offers to choose one in Edit
+ * profile. For every invite (shareProfile, inviteByText) made without one.
+ */
+export function askForUsername() {
+  Alert.alert(
+    "Choose a username first",
+    "Your profile link is made from your username.",
+    [
+      { text: "Not now", style: "cancel" },
+      {
+        text: "Choose username",
+        onPress: () => router.push("/edit-profile"),
+      },
+    ],
+  );
+}
 
 /**
  * Opens the share sheet with your profile link, which needs a username. With
@@ -17,17 +36,7 @@ export async function shareProfile(
   surface: ShareSurface,
 ): Promise<void> {
   if (username === null) {
-    Alert.alert(
-      "Choose a username first",
-      "Your profile link is made from your username.",
-      [
-        { text: "Not now", style: "cancel" },
-        {
-          text: "Choose username",
-          onPress: () => router.push("/edit-profile"),
-        },
-      ],
-    );
+    askForUsername();
     return;
   }
 

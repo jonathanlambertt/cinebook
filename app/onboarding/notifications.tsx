@@ -18,11 +18,11 @@ import { track } from "@/lib/analytics";
 import { askForNotifications } from "@/lib/notifications";
 
 /**
- * Onboarding's last step, after Find your friends, and only when the phone
+ * Onboarding's last step, after Invite your friends, and only when the phone
  * hasn't been asked about notifications yet: what they're for, then the
  * system's prompt, which iOS shows only once. Either button finishes
  * onboarding, and the root layout moves on to Search. No way back, since the
- * friends step is already done.
+ * invite step is already done.
  */
 export default function NotificationsStep() {
   const { theme } = useTheme();
@@ -63,16 +63,15 @@ export default function NotificationsStep() {
             accessibilityRole="header"
             style={[styles.title, { color: theme.text }]}
           >
-            Know when friends follow you
+            Turn on notifications
           </Text>
           <Text style={[styles.body, { color: theme.textMuted }]}>
-            Turn on notifications to hear when someone follows you, so you can
-            follow them back.
+            Find out when friends follow you.
           </Text>
         </View>
         <View style={styles.actions}>
           <PrimaryButton
-            label="Turn on notifications"
+            label="Turn on"
             loading={asking}
             onPress={turnOn}
           />

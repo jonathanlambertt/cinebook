@@ -22,17 +22,16 @@ import { useTheme } from "@/hooks/use-theme";
 
 type AuthFormProps = {
   title: string;
-  /** The text fields, stacked close together. None on the choice screens. */
+  /** The text fields, stacked close together. */
   fields?: ReactNode;
   /** The buttons below the fields. */
   actions: ReactNode;
 };
 
 /**
- * The layout of the sign-in and sign-up screens, and of their choice screens
- * (SignUpChoices): a back button, the wordmark and a title, then the fields and
- * buttons. It scrolls, and moves up out of the
- * keyboard's way on iOS, so a small screen can always reach the buttons.
+ * The layout of the sign-in and sign-up screens: a back button, the wordmark
+ * and a title, then the fields and buttons. It scrolls, and moves up out of
+ * the keyboard's way on iOS, so a small screen can always reach the buttons.
  */
 export function AuthForm({ title, fields, actions }: AuthFormProps) {
   const { theme } = useTheme();

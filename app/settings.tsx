@@ -2,13 +2,21 @@ import type { LucideIcon } from "lucide-react-native";
 import Bell from "lucide-react-native/icons/bell";
 import Check from "lucide-react-native/icons/check";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
+import ContactIcon from "lucide-react-native/icons/contact";
 import Mail from "lucide-react-native/icons/mail";
 import Moon from "lucide-react-native/icons/moon";
 import Smartphone from "lucide-react-native/icons/smartphone";
 import Sun from "lucide-react-native/icons/sun";
 import UserX from "lucide-react-native/icons/user-x";
 import { router } from "expo-router";
-import { type ReactNode, useEffect, useState } from "react";
+import {
+  Children,
+  Fragment,
+  isValidElement,
+  type ReactNode,
+  useEffect,
+  useState,
+} from "react";
 import {
   Alert,
   AppState,
@@ -17,6 +25,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   View,
 } from "react-native";
@@ -42,6 +51,10 @@ import {
   setAppearance,
   useAppearance,
 } from "@/hooks/use-appearance";
+import {
+  useFindableByEmail,
+  useSetFindableByEmail,
+} from "@/hooks/use-contacts";
 import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
 import { AppleAccountMismatchError, deleteAccount } from "@/lib/account";
@@ -71,7 +84,8 @@ const APPEARANCE_OPTIONS: readonly AppearanceOptionValue[] = [
 
 /**
  * Settings, opened from the gear on your profile: light or dark mode,
- * notifications (signed in), your account (Blocked accounts), Contact us, then
+ * notifications (signed in), your account (Let contacts find me, Blocked
+ * accounts), Contact us, then
  * Sign out and Delete account, and, at the bottom, TMDB's credit above small
  * links to the terms and privacy policy. Signed out, the account section
  * offers sign-up and sign-in instead.
@@ -112,23 +126,30 @@ export default function SettingsScreen() {
         </SettingsSection>
         {session && notificationsSupported && (
           <SettingsSection title="Notifications">
-            <NotificationsRow />
+            <SettingsCard>
+              <NotificationsRow />
+            </SettingsCard>
           </SettingsSection>
         )}
         <SettingsSection title="Account">
           {session ? (
-            <SettingsRow
-              icon={UserX}
-              label="Blocked accounts"
-              onPress={() => router.push("/blocked")}
-              chevron
-            />
+            <SettingsCard>
+              <FindableByEmailRow />
+              <SettingsRow
+                icon={UserX}
+                label="Blocked accounts"
+                onPress={() => router.push("/blocked")}
+                chevron
+              />
+            </SettingsCard>
           ) : (
             <SignedOutAccountActions />
           )}
         </SettingsSection>
         <SettingsSection title="Support">
-          <SettingsRow icon={Mail} label="Contact us" onPress={contactUs} />
+          <SettingsCard>
+            <SettingsRow icon={Mail} label="Contact us" onPress={contactUs} />
+          </SettingsCard>
         </SettingsSection>
         {session && <AccountActions />}
         <View style={styles.footer}>
@@ -312,6 +333,46 @@ function NotificationsRow() {
 }
 
 /**
+ * Whether people who have your email in their contacts can find you on the
+ * contacts screen (`profiles.findable_by_email`): a row in the Account card.
+ * Its accessibility hint explains it; the Privacy Policy and Support page say
+ * more. Can't be changed until it loads.
+ */
+function FindableByEmailRow() {
+  const { theme } = useTheme();
+  const findable = useFindableByEmail();
+  const setFindable = useSetFindableByEmail();
+  const switchOnColor = theme.accent ?? theme.text;
+
+  return (
+    <View style={styles.option}>
+      <ContactIcon color={theme.textMuted} size={iconSize.md} />
+      <Text style={[styles.optionLabel, { color: theme.text }]}>
+        Let contacts find me
+      </Text>
+      {/* No taller than the icon, so the row is the same height as the
+          others; the switch overflows into the row's padding. */}
+      <View style={styles.switchSlot}>
+        <Switch
+          accessibilityLabel="Let contacts find me"
+          accessibilityHint="People who have your email in their contacts can find you."
+          value={findable.data ?? false}
+          disabled={findable.data === undefined}
+          onValueChange={(value) => setFindable.mutate(value)}
+          trackColor={{ false: theme.borderStrong, true: switchOnColor }}
+          ios_backgroundColor={theme.borderStrong}
+          // Stands out on the track whichever color it is, as in the log
+          // form.
+          thumbColor={
+            findable.data ? (theme.onAccent ?? theme.background) : undefined
+          }
+        />
+      </View>
+    </View>
+  );
+}
+
+/**
  * Opens an email to support. Without a mail app (e.g. the Simulator), says
  * where to write instead.
  */
@@ -335,7 +396,7 @@ type SettingsRowProps = {
   disabled?: boolean;
 };
 
-/** A row on its own in a section: an icon and label that do something. */
+/** A row in a SettingsCard: an icon and label that do something. */
 function SettingsRow({
   icon: Icon,
   label,
@@ -354,9 +415,7 @@ function SettingsRow({
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.options,
         styles.option,
-        { backgroundColor: theme.surface, borderColor: theme.border },
         pressed && { backgroundColor: theme.fieldButton },
       ]}
     >
@@ -389,15 +448,15 @@ function TmdbCredit() {
   );
 }
 
-/** The terms and privacy policy, as a quiet line of links at the bottom. */
+/** The privacy policy and terms, as a quiet line of links at the bottom. */
 function LegalLinks() {
   const { theme } = useTheme();
 
   return (
     <Text style={[styles.legal, { color: theme.textSubtle }]}>
-      <LegalLink label="Terms of Service" url={TERMS_URL} />
-      {"  ·  "}
       <LegalLink label="Privacy Policy" url={PRIVACY_URL} />
+      {"  ·  "}
+      <LegalLink label="Terms of Service" url={TERMS_URL} />
     </Text>
   );
 }
@@ -448,6 +507,33 @@ function SettingsSection({ title, children }: SettingsSectionProps) {
   );
 }
 
+/**
+ * Rows grouped in one card, with dividers between them, like the Appearance
+ * list. Every SettingsRow goes in one, even alone.
+ */
+function SettingsCard({ children }: { children: ReactNode }) {
+  const { theme } = useTheme();
+  const rows = Children.toArray(children);
+
+  return (
+    <View
+      style={[
+        styles.options,
+        { backgroundColor: theme.surface, borderColor: theme.border },
+      ]}
+    >
+      {rows.map((row, index) => (
+        <Fragment key={isValidElement(row) ? row.key : index}>
+          {index > 0 && (
+            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+          )}
+          {row}
+        </Fragment>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
@@ -484,6 +570,11 @@ const styles = StyleSheet.create({
   optionValue: {
     fontSize: fontSize.md,
     fontFamily: fontFamily.regular,
+  },
+  // As tall as the row's icon, with the switch centered in it.
+  switchSlot: {
+    height: iconSize.md,
+    justifyContent: "center",
   },
   // Starts after the icon, lined up with the labels.
   divider: {

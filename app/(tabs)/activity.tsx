@@ -110,7 +110,7 @@ function Activity() {
         ListEmptyComponent={
           <EmptyState
             icon={Bell}
-            message="When people you follow log movies, they'll show up here."
+            message="Activity from people you follow will show up here."
             action={{ label: "Find people to follow", onPress: findPeople }}
             secondaryAction={{ label: "Invite friends", onPress: invite }}
           />

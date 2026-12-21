@@ -179,7 +179,6 @@ function RootNavigator() {
         <Stack.Screen name="index" />
         <Stack.Screen name="sign-in" />
         <Stack.Screen name="sign-up/index" />
-        <Stack.Screen name="sign-up/email" />
         <Stack.Screen name="join" options={{ presentation: "modal" }} />
       </Stack.Protected>
       {/* Before everything else, so it's where a new account lands. */}
@@ -205,6 +204,7 @@ function RootNavigator() {
           options={{ presentation: "modal" }}
         />
         <Stack.Screen name="find-people" />
+        <Stack.Screen name="contacts" />
         <Stack.Screen name="user/[id]/index" />
         <Stack.Screen name="user/[id]/followers" />
         <Stack.Screen name="user/[id]/following" />

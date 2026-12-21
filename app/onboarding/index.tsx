@@ -182,8 +182,7 @@ function ProfileForm({ profile, inviter }: ProfileFormProps) {
           Set up your profile
         </Text>
         <Text style={[styles.body, { color: theme.textMuted }]}>
-          Friends can find you by your name and username. Your username also
-          makes your profile link to share.
+          This is how friends will find you.
         </Text>
       </View>
 

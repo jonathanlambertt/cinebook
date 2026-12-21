@@ -18,7 +18,8 @@
     },
     "android": {
       "package": "app.cinebook",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": ["android.permission.WRITE_CONTACTS"]
     },
     "plugins": [
       "expo-router",
@@ -51,6 +52,12 @@
         "expo-notifications",
         {
           "defaultChannel": "default"
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Cinebook uses your contacts to find friends who are already here and to help you invite others. Your contacts are never stored."
         }
       ]
     ],
