@@ -87,7 +87,7 @@ and device itself.
 | User Blocked | `source`: `profile` (a profile's menu) or `report` (the button after reporting someone) | Someone blocks someone |
 | User Unblocked | | Someone unblocks someone, from Blocked accounts in Settings |
 | Join Prompt Viewed | `action`: `log`, `rate`, `watchlist` or `profile` (a profile link opened signed out) | Someone signed out tries something that needs an account |
-| Profile Shared | `surface`: `profile`, `onboarding` (Share invite link on the invite step), `contacts` (the contacts screen with no one on it), `activity_empty`, `find_people` or `followers_empty` (your empty Followers or Following) | The share sheet reports the profile link was shared. Android reports it whenever the sheet opens |
+| Profile Shared ★ | `surface`: `profile`, `onboarding` (Share invite link on the invite step), `contacts` (the contacts screen with no one on it), `activity_empty`, `find_people` or `followers_empty` (your empty Followers or Following) | The share sheet reports the profile link was shared. Android reports it whenever the sheet opens |
 | Profile Link Opened | `found` | A profile link (`cinebook.app/@username`) opens the app and the username is looked up |
 | Onboarding Step Viewed | `step`: `profile` (name and username), `friends` (Invite your friends: the inviter, contacts and the invite link) or `notifications` (only when the phone hasn't been asked about notifications) | An onboarding step opens |
 | Onboarding Step Skipped | `step` | "Later" on the profile step or "Not now" on the notifications step (the invite step had a Skip until December 2026) |
@@ -96,7 +96,7 @@ and device itself.
 | Notification Opened | `kind`: `follow` | A push notification is tapped |
 | Contacts Permission Answered | `granted`, `limited` (only some contacts allowed, iOS 18), `source`: `onboarding` or `find_people` | The system's contacts prompt is answered, on opening the contacts screen |
 | Contacts Matched | `contact_count`, `match_count`, `source` | The contacts screen checks the phone's contacts for people on Cinebook (only hashed emails are sent, and only counts are tracked) |
-| Contact Invited | `source` | A text with the profile link is sent to a contact from the contacts screen (Android reports it whenever Messages opens) |
+| Contact Invited ★ | `source` | A text with the profile link is sent to a contact from the contacts screen (Android reports it whenever Messages opens) |
 
 Actions are tracked once the server has saved them, so failures don't count. Removing
 a rating, removing from the watchlist and unfollowing aren't tracked.
@@ -105,6 +105,10 @@ a rating, removing from the watchlist and unfollowing aren't tracked.
 matches any of the starred events. It's what "using the product" means in the reports
 below. Opening a movie's screen doesn't count. To change the definition, edit the
 custom event in both projects. A new action worth counting needs adding there too.
+Profile Shared and Contact Invited joined it in 1.2.0 (December 2026), so bringing a
+friend in counts as using the product. A custom event is worked out when a report runs,
+so earlier Profile Shared events now count too, and past Valuable Action numbers can
+rise a little.
 
 ## Reports
 
@@ -173,6 +177,3 @@ are never sent; `Profile Link Opened` says only whether the username exists.
 - **Contacts**: Funnels, Contacts Permission Answered `granted` → Contacts Matched →
   User Followed `contacts` or Contact Invited, broken down by `source`. Contacts Matched
   with `match_count` of 0 shows how often there's no one to follow yet.
-
-Decide whether Profile Shared and Contact Invited should count as Valuable Actions. If
-so, add them to the custom event in both projects and star them above.
