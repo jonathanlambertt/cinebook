@@ -29,6 +29,8 @@ export type MovieDetails = Movie & {
   genres: string[];
   /** Null when TMDB has no description. */
   description: string | null;
+  /** The top-billed cast's names, in billing order. Empty when unknown. */
+  cast: string[];
 };
 
 export type MoviePage = {
@@ -151,6 +153,8 @@ type DetailsResponse = Movie & {
   runtime: number | null;
   genres: string[];
   overview: string | null;
+  /** Missing from an edge function deployed before the cast was added. */
+  cast?: string[];
 };
 
 /** One page of movies matching a title, best matches first. */
@@ -175,12 +179,12 @@ export async function getMovieDetails(
   id: number,
   signal: AbortSignal,
 ): Promise<MovieDetails> {
-  const { overview, ...movie } = await request<DetailsResponse>(
+  const { overview, cast, ...movie } = await request<DetailsResponse>(
     `movie/${id}`,
     signal,
   );
 
-  return { ...movie, description: overview };
+  return { ...movie, description: overview, cast: cast ?? [] };
 }
 
 /**

@@ -463,6 +463,30 @@ export type Database = {
           username: string
         }[]
       }
+      movie_reviews: {
+        Args: {
+          after_at?: string
+          after_followed?: boolean
+          after_has_review?: boolean
+          after_user_id?: string
+          movie_id: number
+          page_size?: number
+        }
+        Returns: {
+          display_name: string
+          followed: boolean
+          has_review: boolean
+          is_rewatch: boolean
+          log_id: string
+          occurred_at: string
+          rating: number
+          review: string
+          total_count: number
+          user_id: string
+          username: string
+          watched_on: string
+        }[]
+      }
       profile_preview: {
         Args: { handle: string }
         Returns: {

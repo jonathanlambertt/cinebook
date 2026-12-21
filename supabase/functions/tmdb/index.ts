@@ -9,8 +9,9 @@
 //
 // Routes, under /tmdb:
 //   GET search?query=&page=      one page of search results
-//   GET movie/:id[?cache=true]   a movie's details; cache=true upserts its films
-//                                row, and needs a signed-in user
+//   GET movie/:id[?cache=true]   a movie's details, with its top-billed cast;
+//                                cache=true upserts its films row instead of
+//                                fetching the cast, and needs a signed-in user
 //   GET trending                 this week's popular movies
 //
 // lib/tmdb.ts in the app reads these responses; keep the two in step.
@@ -23,6 +24,9 @@ const LANGUAGE = "en-US";
 
 /** TMDB rejects pages past this one. */
 const MAX_PAGE = 500;
+
+/** How many of a movie's cast to send, in billing order. */
+const MAX_CAST = 20;
 
 /** TMDB's API Read Access Token, set with `supabase secrets set`. */
 const tmdbToken = Deno.env.get("TMDB_API_KEY");
@@ -69,6 +73,8 @@ type TmdbMovie = {
   genres?: { id: number; name: string }[];
   vote_average?: number;
   vote_count?: number;
+  // With append_to_response=credits. Cast is in billing order.
+  credits?: { cast?: { name: string; order: number }[] };
 };
 
 type TmdbPage = {
@@ -87,7 +93,7 @@ function toMovie(movie: TmdbMovie) {
   };
 }
 
-/** A movie with its details. */
+/** A movie with its details. cast is empty when credits weren't fetched. */
 function toDetails(movie: TmdbMovie) {
   return {
     ...toMovie(movie),
@@ -95,6 +101,10 @@ function toDetails(movie: TmdbMovie) {
     runtime: movie.runtime || null,
     genres: (movie.genres ?? []).map((genre) => genre.name),
     overview: movie.overview || null,
+    cast: [...(movie.credits?.cast ?? [])]
+      .sort((a, b) => a.order - b.order)
+      .slice(0, MAX_CAST)
+      .map((member) => member.name),
   };
 }
 
@@ -177,7 +187,11 @@ async function movie(
     throw new HttpError(401, "sign_in_required", "Sign in to save movies");
   }
 
-  const data = await tmdb<TmdbMovie>(`/movie/${id}`);
+  // Caching doesn't need the cast, so it skips the larger response.
+  const data = await tmdb<TmdbMovie>(
+    `/movie/${id}`,
+    cache ? {} : { append_to_response: "credits" },
+  );
   if (cache) {
     await cacheFilm(data);
   }

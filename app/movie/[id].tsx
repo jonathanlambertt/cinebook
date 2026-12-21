@@ -19,6 +19,7 @@ import { ExpandableText } from "@/components/expandable-text";
 import { LogButton } from "@/components/log-button";
 import { Poster } from "@/components/poster";
 import { RatingButton } from "@/components/rating-button";
+import { SectionHeading } from "@/components/section-heading";
 import { WatchlistButton } from "@/components/watchlist-button";
 import {
   descriptionLines,
@@ -27,6 +28,7 @@ import {
   lineHeight,
   maxContentWidth,
   posterOverlap,
+  radius,
   spacing,
   statusBarStyle,
 } from "@/constants/theme";
@@ -44,7 +46,7 @@ const MAX_GENRES = 2;
  * along the top, with the poster overlapping it, then its description, cut off
  * after a few lines until expanded. Below that are the actions: logging the
  * movie, the main one, then rating it and adding it to the watchlist, side by
- * side.
+ * side. Then the cast's names, in a row that scrolls sideways.
  */
 export default function MovieScreen() {
   const { scheme, theme } = useTheme();
@@ -158,6 +160,36 @@ function Details({ movie }: { movie: MovieDetails }) {
           <WatchlistButton movie={movie} />
         </View>
       </View>
+      {/* Set further apart than the parts above, as a section. */}
+      {movie.cast.length > 0 && (
+        <View style={styles.section}>
+          <SectionHeading title="Cast" />
+          <ScrollView
+            horizontal
+            accessibilityRole="list"
+            showsHorizontalScrollIndicator={false}
+            // Names scroll out to the screen's edges, but start lined up
+            // with the rest of the screen.
+            style={styles.castStrip}
+            contentContainerStyle={styles.castContent}
+          >
+            {movie.cast.map((name, index) => (
+              <View
+                // Two cast members can share a name.
+                key={`${index}-${name}`}
+                style={[styles.castMember, { backgroundColor: theme.surface }]}
+              >
+                <Text
+                  numberOfLines={1}
+                  style={[styles.castName, { color: theme.text }]}
+                >
+                  {name}
+                </Text>
+              </View>
+            ))}
+          </ScrollView>
+        </View>
+      )}
     </View>
   );
 }
@@ -207,6 +239,27 @@ const styles = StyleSheet.create({
   actionRow: {
     flexDirection: "row",
     gap: spacing.md,
+  },
+  section: {
+    paddingTop: spacing.md,
+    gap: spacing.md,
+  },
+  // Reaches past the screen's side padding (spacing.lg), out to its edges.
+  castStrip: {
+    marginHorizontal: -spacing.lg,
+  },
+  castContent: {
+    paddingHorizontal: spacing.lg,
+    gap: spacing.sm,
+  },
+  castMember: {
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.full,
+  },
+  castName: {
+    fontSize: fontSize.sm,
+    fontFamily: fontFamily.medium,
   },
   message: {
     alignSelf: "center",

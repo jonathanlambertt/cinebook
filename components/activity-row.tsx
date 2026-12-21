@@ -21,7 +21,10 @@ type ActivityRowProps = {
   event: ActivityEvent;
 };
 
-/** One sentence's parts: plain words, and names or titles in bold. */
+/**
+ * One sentence's parts: plain words (the verbs, in a softer color), and names
+ * or titles in bold.
+ */
 type Part = { text: string; bold?: boolean };
 
 /** What happened, as a sentence, e.g. "Alex watched Dune". */
@@ -130,7 +133,11 @@ export function ActivityRow({ event }: ActivityRowProps) {
             <Text
               // The parts never change order.
               key={index}
-              style={part.bold ? styles.bold : styles.plain}
+              style={
+                part.bold
+                  ? styles.bold
+                  : [styles.plain, { color: theme.textMuted }]
+              }
             >
               {part.text}
             </Text>
