@@ -15,18 +15,17 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { PrimaryButton, TextButton } from "@/components/button";
 import { TextField } from "@/components/text-field";
-import { SITE_HOST } from "@/constants/links";
+import { UsernameStatus } from "@/components/username-status";
 import {
   fontFamily,
   fontSize,
   maxContentWidth,
   spacing,
 } from "@/constants/theme";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import {
   useMyProfile,
   useUpdateProfile,
-  useUsernameSuggestion,
+  useUsernameAvailability,
 } from "@/hooks/use-profile";
 import { useTheme } from "@/hooks/use-theme";
 import { track } from "@/lib/analytics";
@@ -40,13 +39,10 @@ import {
   UsernameTakenError,
 } from "@/lib/profile";
 
-// How long typing a name has to pause before suggesting a username from it.
-const SUGGEST_DELAY_MS = 400;
-
 /**
  * Onboarding's first step: your name, and a username, which makes your profile
- * link. The username starts as one made from the name (Sign in with Apple
- * usually brings the name), until they type their own. "Later" skips it.
+ * link. Sign in with Apple usually brings the name. The username starts empty,
+ * and says whether it's free as they type one. "Later" skips the step.
  * Records who invited you, when a profile link brought you here.
  */
 export default function ProfileStep() {
@@ -108,18 +104,7 @@ function ProfileForm({ profile, inviter }: ProfileFormProps) {
   const [name, setName] = useState<string | null>(null);
   const [username, setUsername] = useState<string | null>(null);
   const shownName = name ?? profile.displayName ?? "";
-  const nameForSuggestion = useDebouncedValue(
-    shownName.trim(),
-    SUGGEST_DELAY_MS,
-    shownName.trim(),
-  );
-  // A username made from the name, until they type their own.
-  const suggestion = useUsernameSuggestion(
-    username === null && profile.username === null && nameForSuggestion
-      ? nameForSuggestion
-      : null,
-  );
-  const shownUsername = username ?? profile.username ?? suggestion.data ?? "";
+  const shownUsername = username ?? profile.username ?? "";
 
   const edited: Profile = {
     ...profile,
@@ -129,8 +114,14 @@ function ProfileForm({ profile, inviter }: ProfileFormProps) {
   // Usernames are optional, but one that's there has to be valid.
   const usernameValid =
     edited.username === null || USERNAME_PATTERN.test(edited.username);
+  const availability = useUsernameAvailability(
+    edited.username,
+    profile.username,
+  );
   const canContinue =
-    usernameValid && (edited.displayName !== null || edited.username !== null);
+    usernameValid &&
+    availability !== "taken" &&
+    (edited.displayName !== null || edited.username !== null);
 
   const next = () =>
     router.push({
@@ -219,16 +210,17 @@ function ProfileForm({ profile, inviter }: ProfileFormProps) {
           onChangeText={(text) => setUsername(text.toLowerCase())}
           maxLength={USERNAME_MAX_LENGTH}
           autoCapitalize="none"
-          autoComplete="username"
-          textContentType="username"
+          // A new username, so not one the phone has saved: AutoFill can offer
+          // the email they signed up with.
+          autoComplete="off"
+          textContentType="none"
           returnKeyType="go"
           onSubmitEditing={save}
         />
-        <Text style={[styles.hint, { color: theme.textMuted }]}>
-          {edited.username !== null && usernameValid
-            ? `${SITE_HOST}/@${edited.username}`
-            : "3–20 lowercase letters, numbers or underscores."}
-        </Text>
+        <UsernameStatus
+          username={edited.username}
+          availability={availability}
+        />
       </View>
 
       <View style={styles.actions}>
@@ -275,10 +267,6 @@ const styles = StyleSheet.create({
   label: {
     fontSize: fontSize.sm,
     fontFamily: fontFamily.semibold,
-  },
-  hint: {
-    fontSize: fontSize.xs,
-    fontFamily: fontFamily.regular,
   },
   actions: {
     gap: spacing.xs,

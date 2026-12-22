@@ -84,10 +84,11 @@ export function parseTimestamp(timestamp: string): Date {
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
+const WEEK_MS = 7 * DAY_MS;
 
 /**
- * How long ago a moment was, briefly: "now", "5m", "3h" or "2d", and from a
- * week ago its date, e.g. "Nov 26", with the year if it isn't this year's.
+ * How long ago a moment was, briefly: "now", "5m", "3h", "2d" or "4w", and
+ * from five weeks ago its date, e.g. "Nov 26", with the year if it isn't this year's.
  */
 export function formatTimeAgo(date: Date, now = new Date()): string {
   // A clock a little ahead of the phone's still reads as "now".
@@ -95,7 +96,8 @@ export function formatTimeAgo(date: Date, now = new Date()): string {
   if (elapsed < MINUTE_MS) return "now";
   if (elapsed < HOUR_MS) return `${Math.floor(elapsed / MINUTE_MS)}m`;
   if (elapsed < DAY_MS) return `${Math.floor(elapsed / HOUR_MS)}h`;
-  if (elapsed < 7 * DAY_MS) return `${Math.floor(elapsed / DAY_MS)}d`;
+  if (elapsed < WEEK_MS) return `${Math.floor(elapsed / DAY_MS)}d`;
+  if (elapsed < 5 * WEEK_MS) return `${Math.floor(elapsed / WEEK_MS)}w`;
 
   return date.toLocaleDateString("en-US", {
     month: "short",

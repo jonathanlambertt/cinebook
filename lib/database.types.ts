@@ -520,6 +520,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      username_available: { Args: { handle: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

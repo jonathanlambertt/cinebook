@@ -6,6 +6,8 @@ import { Poster } from "@/components/poster";
 import {
   fontFamily,
   fontSize,
+  posterAspectRatio,
+  posterWidth,
   pressedOpacity,
   spacing,
 } from "@/constants/theme";
@@ -169,6 +171,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
+    // As tall as with a poster, so events without one (follows) match.
+    minHeight: posterWidth.xs / posterAspectRatio + spacing.md * 2,
     gap: spacing.md,
   },
   pressed: {

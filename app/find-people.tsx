@@ -2,10 +2,16 @@ import { router } from "expo-router";
 import ContactIcon from "lucide-react-native/icons/contact";
 import Users from "lucide-react-native/icons/users";
 import { type ReactNode, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { SecondaryButton, TextButton } from "@/components/button";
+import { TextButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { PeopleList } from "@/components/people-list";
 import { ScreenTitle } from "@/components/screen-title";
@@ -45,12 +51,29 @@ export default function FindPeopleScreen() {
   let results;
   if (searched.length === 0) {
     results = (
-      <EmptyState
-        icon={Users}
-        message="Search for friends by their name or username."
-        // The keyboard is up, covering the bottom of the screen.
-        placement="top"
-      />
+      // Scrolls, since the keyboard is up and can cover the button on a small
+      // phone.
+      <ScrollView
+        automaticallyAdjustKeyboardInsets
+        keyboardDismissMode="on-drag"
+        // Otherwise the first tap on the button only closes the keyboard.
+        keyboardShouldPersistTaps="handled"
+      >
+        <EmptyState
+          icon={Users}
+          message="Search for friends by their name or username."
+          action={{
+            icon: ContactIcon,
+            label: "Find friends from contacts",
+            onPress: () =>
+              router.push({
+                pathname: "/contacts",
+                params: { source: "find_people" },
+              }),
+          }}
+          placement="top"
+        />
+      </ScrollView>
     );
   } else if (!people && search.isError) {
     results = message(
@@ -93,20 +116,6 @@ export default function FindPeopleScreen() {
           autoFocus
         />
       </View>
-      {searched.length === 0 && (
-        <View style={styles.contacts}>
-          <SecondaryButton
-            icon={ContactIcon}
-            label="Find friends from contacts"
-            onPress={() =>
-              router.push({
-                pathname: "/contacts",
-                params: { source: "find_people" },
-              })
-            }
-          />
-        </View>
-      )}
       {results}
     </SafeAreaView>
   );
@@ -123,13 +132,6 @@ const styles = StyleSheet.create({
     maxWidth: maxContentWidth + spacing.md * 2,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-  },
-  contacts: {
-    alignSelf: "center",
-    width: "100%",
-    maxWidth: maxContentWidth + spacing.md * 2,
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm,
   },
   message: {
     alignSelf: "center",

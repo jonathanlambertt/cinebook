@@ -136,6 +136,44 @@ export function SecondaryButton({
   );
 }
 
+type SecondaryIconButtonProps = {
+  icon: LucideIcon;
+  /** Read by screen readers, since the button has no text. */
+  label: string;
+  onPress: () => void;
+};
+
+/**
+ * A SecondaryButton with only an icon, for a lesser action beside one. In a
+ * row, it's as tall as the button next to it.
+ */
+export function SecondaryIconButton({
+  icon: Icon,
+  label,
+  onPress,
+}: SecondaryIconButtonProps) {
+  const { theme } = useTheme();
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        styles.outlined,
+        styles.iconOnly,
+        {
+          borderColor: theme.borderStrong,
+          backgroundColor: pressed ? theme.surface : theme.background,
+        },
+      ]}
+    >
+      <Icon color={theme.text} size={iconSize.md} />
+    </Pressable>
+  );
+}
+
 /**
  * A borderless text button for a minor action, such as a link under a screen's
  * main buttons. Centered, and tall enough to tap comfortably.
@@ -178,6 +216,10 @@ const styles = StyleSheet.create({
   },
   outlined: {
     borderWidth: StyleSheet.hairlineWidth * 2,
+  },
+  // About square.
+  iconOnly: {
+    paddingHorizontal: spacing.lg,
   },
   disabled: {
     opacity: disabledOpacity,

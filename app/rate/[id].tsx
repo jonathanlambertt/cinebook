@@ -20,11 +20,13 @@ import { useMovieDetails } from "@/hooks/use-movies";
 import { useMyRating, useSetRating } from "@/hooks/use-ratings";
 import { useTheme } from "@/hooks/use-theme";
 import { goBack } from "@/lib/go-back";
+import { MAX_RATING } from "@/lib/rating-scale";
+import { showToast } from "@/lib/toast";
 
 /**
  * Rates a movie, as a modal over its screen: the rating scrubber, starting at
  * your current rating if you have one, and a button to save it. Closes once
- * saved. Also removes your rating.
+ * saved, and a toast says so. Also removes your rating.
  */
 export default function RateScreen() {
   const { theme } = useTheme();
@@ -48,6 +50,7 @@ export default function RateScreen() {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         }
         goBack();
+        if (value !== null) showToast(`Rated ${value}/${MAX_RATING}`);
       },
       onError: () => {
         Alert.alert(

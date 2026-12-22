@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useSession } from "@/hooks/use-session";
 import { queryClient } from "@/lib/query-client";
 import {
@@ -12,10 +13,12 @@ import {
   getPersonByUsername,
   getProfile,
   getProfilePreview,
+  isUsernameAvailable,
   type Profile,
   searchProfiles,
-  suggestUsername,
   updateProfile,
+  USERNAME_PATTERN,
+  UsernameTakenError,
 } from "@/lib/profile";
 
 // Signing out clears the query cache, so the keys needn't say who's signed in,
@@ -100,19 +103,43 @@ export function useProfilePreview(username: string, enabled = true) {
 }
 
 /**
- * A free username made from a name, for onboarding: null when the name
- * doesn't make one. Off while the name is null.
+ * What's known about a username being typed. "unknown" when there's nothing to
+ * check (none, not a valid one, or the one they have), or the check failed.
  */
-export function useUsernameSuggestion(name: string | null) {
-  return useQuery({
-    queryKey: ["username-suggestion", name],
-    queryFn: ({ signal }) => suggestUsername(name ?? "", signal),
-    enabled: name !== null,
-    // Random numbers: keep the first suggestion rather than change it.
-    staleTime: Infinity,
-    // Keeps showing the last name's while the next one loads.
-    placeholderData: keepPreviousData,
+export type UsernameAvailability =
+  | "unknown"
+  | "checking"
+  | "available"
+  | "taken";
+
+// How long typing a username has to pause before checking it.
+const USERNAME_CHECK_DELAY_MS = 400;
+
+const usernameAvailabilityKey = ["username-availability"];
+
+/**
+ * Whether the username being typed is free. Checks once typing pauses, and
+ * never answers for an earlier spelling. `saved` is the one they already have.
+ */
+export function useUsernameAvailability(
+  username: string | null,
+  saved: string | null,
+): UsernameAvailability {
+  const candidate =
+    username !== null && username !== saved && USERNAME_PATTERN.test(username)
+      ? username
+      : null;
+  const settled = useDebouncedValue(candidate, USERNAME_CHECK_DELAY_MS, null);
+  const check = useQuery({
+    queryKey: [...usernameAvailabilityKey, settled],
+    queryFn: ({ signal }) => isUsernameAvailable(settled ?? "", signal),
+    enabled: settled !== null,
   });
+
+  if (candidate === null) return "unknown";
+  if (candidate !== settled) return "checking";
+  if (check.data !== undefined) return check.data ? "available" : "taken";
+  return check.isError ? "unknown" : "checking";
 }
 
 /**
@@ -147,6 +174,12 @@ export function useUpdateProfile() {
       // Lists of people show names too.
       queryClient.invalidateQueries({ queryKey: ["follows"] });
       queryClient.invalidateQueries({ queryKey: ["profile-search"] });
+    },
+    onError: (error) => {
+      // Someone took it after the check said it was free.
+      if (error instanceof UsernameTakenError) {
+        queryClient.invalidateQueries({ queryKey: usernameAvailabilityKey });
+      }
     },
   });
 }

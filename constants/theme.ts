@@ -56,7 +56,8 @@ const light = {
   fieldPlaceholder: zinc[500], // placeholder text and icon in a field
   fieldButton: zinc[300], // buttons inside a field, e.g. clear
   poster: zinc[200], // behind a poster as it loads, or when there isn't one
-  danger: '#dc2626', // destructive actions, e.g. Delete account
+  danger: '#dc2626', // destructive actions, e.g. Delete account, and a taken username's icon
+  success: '#15803d', // the icon by a username that's free
   // The iOS splash screen's background, baked into assets/splash-vignette*.png
   // (and the website's): a CSS gradient for `backgroundImage`, a clear middle
   // that darkens toward the edges, like a cinema screen. No screen draws it.
@@ -82,6 +83,7 @@ const dark = {
   fieldButton: zinc[800],
   poster: zinc[900],
   danger: '#f87171',
+  success: '#4ade80',
   vignette: `radial-gradient(ellipse at 50% 40%, ${zinc[900]} 20%, ${zinc[950]})`,
   wallFade: `linear-gradient(to bottom, ${withAlpha(zinc[950], 0)}, ${zinc[950]} 85%)`,
   wallFadeTop: `linear-gradient(to top, ${withAlpha(zinc[950], 0)}, ${zinc[950]} 60%)`,
@@ -344,6 +346,13 @@ export const multilineFieldMinHeight = 96;
 
 /** How many posters the profile's watchlist strip shows before "See all". */
 export const watchlistStripLength = 10;
+
+/** The toast: how long it stays up, and how long it takes to fade. */
+export const toast = {
+  // Counts from when a modal starts closing over it, which takes about 0.5s.
+  visibleMs: 3000,
+  fadeMs: 200,
+} as const;
 
 /**
  * The tab bar, with the round log button in its middle. The button sits inside

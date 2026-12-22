@@ -17,6 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { PrimaryButton, TextButton } from "@/components/button";
 import { IconButton } from "@/components/icon-button";
 import { TextField } from "@/components/text-field";
+import { UsernameStatus } from "@/components/username-status";
 import {
   fontFamily,
   fontSize,
@@ -25,7 +26,11 @@ import {
   radius,
   spacing,
 } from "@/constants/theme";
-import { useMyProfile, useUpdateProfile } from "@/hooks/use-profile";
+import {
+  useMyProfile,
+  useUpdateProfile,
+  useUsernameAvailability,
+} from "@/hooks/use-profile";
 import { useTheme } from "@/hooks/use-theme";
 import { goBack } from "@/lib/go-back";
 import {
@@ -121,10 +126,15 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
   // Usernames are optional, but one that's typed has to be valid.
   const usernameValid =
     edited.username === null || USERNAME_PATTERN.test(edited.username);
+  const availability = useUsernameAvailability(
+    edited.username,
+    profile.username,
+  );
+  const canSave = changed && usernameValid && availability !== "taken";
   const cursorColor = theme.accent ?? theme.text;
 
   const save = () => {
-    if (!changed || !usernameValid || updateProfile.isPending) return;
+    if (!canSave || updateProfile.isPending) return;
     updateProfile.mutate(edited, {
       onSuccess: () => {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -187,9 +197,10 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
           autoComplete="username"
           textContentType="username"
         />
-        <Text style={[styles.hint, { color: theme.textMuted }]}>
-          3–20 lowercase letters, numbers or underscores.
-        </Text>
+        <UsernameStatus
+          username={edited.username}
+          availability={availability}
+        />
       </View>
 
       <View style={styles.field}>
@@ -220,7 +231,7 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
 
       <PrimaryButton
         label="Save"
-        disabled={!changed || !usernameValid}
+        disabled={!canSave}
         loading={updateProfile.isPending}
         onPress={save}
       />

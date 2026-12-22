@@ -12,6 +12,7 @@ import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { Toast } from "@/components/toast";
 import { splashFadeMs, statusBarStyle } from "@/constants/theme";
 import { useAppearance } from "@/hooks/use-appearance";
 import { prefetchPopularMovies } from "@/hooks/use-movies";
@@ -45,6 +46,8 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <SafeAreaProvider>
             <RootNavigator />
+            {/* After the screens, so it's drawn over them. */}
+            <Toast />
           </SafeAreaProvider>
         </QueryClientProvider>
       </SessionProvider>

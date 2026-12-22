@@ -135,41 +135,19 @@ export async function getProfilePreview(
 }
 
 /**
- * A free username made from someone's name, e.g. "Jon Lambert" → jon_lambert,
- * or jon_lambert42 if that's taken. Null when the name doesn't make one.
+ * Whether a username is free, or already the signed-in user's own. Asks a
+ * database function, since a plain query can't see people hidden by a block.
  */
-export async function suggestUsername(
-  name: string,
+export async function isUsernameAvailable(
+  username: string,
   signal: AbortSignal,
-): Promise<string | null> {
-  const base = name
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "")
-    .slice(0, USERNAME_MAX_LENGTH);
-  if (!USERNAME_PATTERN.test(base)) return null;
-
-  // The name itself, then a few with numbers, checked at once.
-  const stem = base.slice(0, USERNAME_MAX_LENGTH - 3).replace(/_+$/, "");
-  const candidates = [
-    base,
-    ...Array.from(
-      { length: 4 },
-      () => `${stem}${Math.floor(10 + Math.random() * 990)}`,
-    ),
-  ].filter((candidate) => USERNAME_PATTERN.test(candidate));
-
+): Promise<boolean> {
   const { data, error } = await supabase
-    .from("profiles")
-    .select("username")
-    .in("username", candidates)
+    .rpc("username_available", { handle: username })
     .abortSignal(signal);
-  if (error) throw error;
 
-  const taken = new Set(data.map((row) => row.username));
-  return candidates.find((candidate) => !taken.has(candidate)) ?? null;
+  if (error) throw error;
+  return data;
 }
 
 /** Replaces the user's name, username and bio. Null clears one. */

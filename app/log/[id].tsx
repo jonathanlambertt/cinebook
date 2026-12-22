@@ -7,11 +7,13 @@ import { useCloseLog } from "@/hooks/use-close-log";
 import { useHasLogged, useLogMovie } from "@/hooks/use-logs";
 import { useMovieDetails } from "@/hooks/use-movies";
 import type { LogDetails } from "@/lib/logs";
+import { showToast } from "@/lib/toast";
 
 /**
  * Logs a watch of a movie, as the log flow's second step or straight from the
  * movie's screen. Rewatch starts on for a movie you've logged before. Saving a
- * rating also makes it your rating of the movie. Then it closes the log flow.
+ * rating also makes it your rating of the movie. Then it closes the log flow
+ * and a toast says it's logged.
  */
 export default function LogFormScreen() {
   const closeLog = useCloseLog();
@@ -26,6 +28,7 @@ export default function LogFormScreen() {
       onSuccess: () => {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         closeLog();
+        showToast(movie ? `Logged ${movie.title}` : "Movie logged");
       },
       onError: () => {
         Alert.alert(

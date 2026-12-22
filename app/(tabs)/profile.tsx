@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import Settings from "lucide-react-native/icons/settings";
+import Share from "lucide-react-native/icons/share";
 import User from "lucide-react-native/icons/user";
 import {
   ActivityIndicator,
@@ -10,7 +11,11 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { SecondaryButton, TextButton } from "@/components/button";
+import {
+  SecondaryButton,
+  SecondaryIconButton,
+  TextButton,
+} from "@/components/button";
 import { IconButton } from "@/components/icon-button";
 import { ProfileHeader } from "@/components/profile-header";
 import { ProfileStats } from "@/components/profile-stats";
@@ -46,7 +51,7 @@ function SettingsButton() {
 /**
  * Your profile: your name, username and bio, how many movies you've logged,
  * who follows you and whom you follow, and your watchlist. Edit profile
- * changes the first three, Share profile sends your profile link, and the
+ * changes the first three, the share icon sends your profile link, and the
  * gear opens Settings. Tapping the movie count opens your Diary tab, and the
  * other counts their lists of people. Signed out, a prompt to sign up, still with the gear,
  * for light or dark mode.
@@ -128,9 +133,11 @@ function Profile({ userId }: { userId: string }) {
           <View style={styles.action}>
             <SecondaryButton label="Edit profile" onPress={editProfile} />
           </View>
-          <View style={styles.action}>
-            <SecondaryButton label="Share profile" onPress={shareProfile} />
-          </View>
+          <SecondaryIconButton
+            icon={Share}
+            label="Share profile"
+            onPress={shareProfile}
+          />
         </View>
         <WatchlistStrip />
       </ScrollView>
@@ -157,6 +164,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
   },
+  // Edit profile, as wide as the share icon leaves it.
   action: {
     flex: 1,
   },

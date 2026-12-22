@@ -30,12 +30,12 @@ confirmation is off, so they sign straight in.
 4. Get started → sign up as B with email and password.
 5. Expected: **Set up your profile** straight away (Search doesn't show first), with "This
    is how friends will find you.", an empty Name and Username, and no back button.
-6. Type the name "Test Person". After a moment, Username fills in with `test_person` (or
-   `test_person` plus numbers if that's taken), and `cinebook.app/@test_person` appears
-   under it. Change the name: the username follows, until you type in Username yourself.
-7. Type an invalid username (`ab`): the hint changes to the rules and Continue fades. Type
-   a taken one (A's): Continue says "That username is taken".
-8. Type a free one → **Continue**.
+6. Type the name "Test Person". Username stays empty, and the phone offers no AutoFill for it.
+7. Type an invalid username (`ab`): the hint says the rules and Continue fades. Type a taken
+   one (A's): "Checking…", then a red X and "@… is taken", and Continue stays faded. Type a free
+   one: a green check and "@… is available!". Only the icon is colored: the text is gray,
+   with the username in bold.
+8. **Continue**.
 9. Expected: **Invite your friends**, with a back button (to the profile step), no Skip, "Cinebook
    is better with friends.", no inviter card, **Find friends from contacts**, **Share invite
    link** and Continue.
@@ -49,7 +49,7 @@ confirmation is off, so they sign straight in.
 
 With **Continue with Apple** (iOS, signed in to an Apple Account in the Simulator's
 Settings): a new Apple ID gets the same onboarding, usually with Name already filled from
-Apple and a username suggested from it. Sign in → **Continue with Apple** (under "or") with an
+Apple, and Username empty. Sign in → **Continue with Apple** (under "or") with an
 existing account skips onboarding.
 
 ## 3. Skipping what can be skipped

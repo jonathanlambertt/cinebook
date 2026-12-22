@@ -18,7 +18,7 @@ type EmptyStateProps = {
   /** What will show up here, and how it gets here. */
   message: string;
   /** A button under the message, for the first step to filling the screen. */
-  action?: { label: string; onPress: () => void };
+  action?: { label: string; onPress: () => void; icon?: LucideIcon };
   /** A text button under that, for a lesser alternative. */
   secondaryAction?: { label: string; onPress: () => void };
   /**
@@ -55,7 +55,11 @@ export function EmptyState({
       {(action || secondaryAction) && (
         <View style={styles.action}>
           {action && (
-            <SecondaryButton label={action.label} onPress={action.onPress} />
+            <SecondaryButton
+              icon={action.icon}
+              label={action.label}
+              onPress={action.onPress}
+            />
           )}
           {secondaryAction && (
             <TextButton
