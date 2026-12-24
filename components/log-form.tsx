@@ -1,8 +1,11 @@
+import { DateTimePicker } from "@expo/ui/community/datetime-picker";
 import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import X from "lucide-react-native/icons/x";
 import { useState } from "react";
 import {
+  Keyboard,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -57,7 +60,8 @@ type LogFormProps = {
 /**
  * The form for a log, new or existing, filling its screen: the movie, an
  * optional rating, the day it was watched (today for a new log, unless moved
- * back), whether it was a rewatch, and an optional review.
+ * back with the arrows or picked from a calendar), whether it was a rewatch, and
+ * an optional review.
  */
 export function LogForm({
   movie,
@@ -68,13 +72,14 @@ export function LogForm({
   onSave,
   onClose,
 }: LogFormProps) {
-  const { theme } = useTheme();
+  const { theme, scheme } = useTheme();
 
   const today = startOfDay(new Date());
   const [rating, setRating] = useState<number | null>(initial?.rating ?? null);
   const [watchedOn, setWatchedOn] = useState(
     initial ? parseISODate(initial.watchedOn) : today,
   );
+  const [calendarOpen, setCalendarOpen] = useState(false);
   // Null until switched.
   const [rewatchSwitched, setRewatchSwitched] = useState<boolean | null>(
     initial?.isRewatch ?? null,
@@ -167,12 +172,25 @@ export function LogForm({
               >
                 <ChevronLeft color={theme.text} size={iconSize.md} />
               </Pressable>
-              <Text
+              <Pressable
+                accessibilityRole="button"
                 accessibilityLabel={`Watched ${formatWatchedOn(watchedOn)}`}
-                style={[styles.date, { color: theme.text }]}
+                accessibilityHint="Shows or hides a calendar"
+                accessibilityState={{ expanded: calendarOpen }}
+                hitSlop={{ top: spacing.xs, bottom: spacing.xs }}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  setCalendarOpen(!calendarOpen);
+                }}
+                style={({ pressed }) => [
+                  styles.dateButton,
+                  { backgroundColor: pressed ? theme.fieldButton : theme.field },
+                ]}
               >
-                {formatWatchedOn(watchedOn)}
-              </Text>
+                <Text style={[styles.date, { color: theme.text }]}>
+                  {formatWatchedOn(watchedOn)}
+                </Text>
+              </Pressable>
               {/* There's no logging a watch that hasn't happened yet. */}
               <Pressable
                 accessibilityRole="button"
@@ -191,6 +209,26 @@ export function LogForm({
               </Pressable>
             </View>
           </View>
+          {/* On iOS, a calendar under the row, open until the date is tapped
+              again, since jumping to a month can change the day too. On Android,
+              a dialog, which closes itself by being taken away. */}
+          {calendarOpen && (
+            <DateTimePicker
+              mode="date"
+              display={Platform.OS === "ios" ? "inline" : "default"}
+              presentation="dialog"
+              value={watchedOn}
+              maximumDate={watchedToday ? watchedOn : today}
+              onValueChange={(_event, date) => {
+                setWatchedOn(startOfDay(date));
+                if (Platform.OS === "android") setCalendarOpen(false);
+              }}
+              onDismiss={() => setCalendarOpen(false)}
+              themeVariant={scheme}
+              accentColor={switchOnColor}
+              style={Platform.OS === "ios" && styles.calendar}
+            />
+          )}
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
           <View style={styles.row}>
             <Text style={[styles.rowLabel, { color: theme.text }]}>
@@ -306,11 +344,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.xs,
   },
-  date: {
+  dateButton: {
     flexShrink: 1,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.full,
+  },
+  date: {
     fontSize: fontSize.md,
     fontFamily: fontFamily.medium,
     textAlign: "center",
+  },
+  calendar: {
+    marginHorizontal: spacing.sm,
+    marginBottom: spacing.sm,
   },
   review: {
     minHeight: multilineFieldMinHeight,
