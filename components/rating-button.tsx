@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import Star from "lucide-react-native/icons/star";
 import { StyleSheet, Text } from "react-native";
 
+import { PrimaryButton } from "@/components/button";
 import { MovieActionButton } from "@/components/movie-action-button";
 import { openJoin } from "@/components/require-sign-in";
 import {
@@ -10,10 +11,12 @@ import {
   iconSize,
   letterSpacing,
 } from "@/constants/theme";
+import { useGuestRating } from "@/hooks/use-guest-ratings";
 import { useMyRating } from "@/hooks/use-ratings";
 import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
-import { MAX_RATING, RATING_WORDS } from "@/lib/rating-scale";
+import { canGuestRate, getGuestState } from "@/lib/guest-ratings";
+import { formatRating, MAX_RATING, RATING_WORDS } from "@/lib/rating-scale";
 
 type RatingButtonProps = {
   movieId: number;
@@ -22,32 +25,43 @@ type RatingButtonProps = {
 /**
  * Opens the rating scrubber for a movie. Reads "Rate" until you've rated it,
  * then your rating, e.g. "8/10", beside a filled-in star.
- * Faded, and can't be pressed, while your rating loads. Signed out, it reads
- * "Rate" and asks them to sign up first.
+ * Faded, and can't be pressed, while your rating loads. Signed out, it's the
+ * movie screen's main button instead.
  */
 export function RatingButton({ movieId }: RatingButtonProps) {
   const { session } = useSession();
   return session ? (
     <SignedInRatingButton movieId={movieId} />
   ) : (
-    <SignedOutRatingButton />
+    <GuestRatingButton movieId={movieId} />
   );
 }
 
-/** "Rate", which opens the join sheet. Loads nothing, since there's no rating. */
-function SignedOutRatingButton() {
-  const { theme } = useTheme();
+/**
+ * A guest's version: a full-width main button, for a row of its own, since
+ * rating is what they can do without an account. Asks them to sign up once
+ * they're out of ratings, unless it's to change one.
+ */
+function GuestRatingButton({ movieId }: RatingButtonProps) {
+  const rating = useGuestRating(movieId);
+
+  const handlePress = () => {
+    if (canGuestRate(getGuestState(), movieId)) {
+      router.push({ pathname: "/rate/[id]", params: { id: movieId } });
+    } else {
+      openJoin("rate");
+    }
+  };
 
   return (
-    <MovieActionButton
-      onPress={() => openJoin("rate")}
-      accessibilityLabel="Rate this movie"
-    >
-      <Star color={theme.text} size={iconSize.md} />
-      <Text numberOfLines={1} style={[styles.label, { color: theme.text }]}>
-        Rate
-      </Text>
-    </MovieActionButton>
+    <PrimaryButton
+      icon={Star}
+      iconFilled={rating !== null}
+      label={
+        rating === null ? "Rate this movie" : `Rated ${formatRating(rating)}`
+      }
+      onPress={handlePress}
+    />
   );
 }
 
@@ -81,7 +95,7 @@ function SignedInRatingButton({ movieId }: RatingButtonProps) {
             numberOfLines={1}
             style={[styles.label, styles.rating, { color: theme.text }]}
           >
-            {`${rating}/${MAX_RATING}`}
+            {formatRating(rating)}
           </Text>
         </>
       ) : (

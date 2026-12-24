@@ -1,5 +1,4 @@
 import { router } from "expo-router";
-import Bell from "lucide-react-native/icons/bell";
 import UserPlus from "lucide-react-native/icons/user-plus";
 import { useState } from "react";
 import {
@@ -12,6 +11,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { ActivityIcon } from "@/components/activity-icon";
 import { ActivityRow } from "@/components/activity-row";
 import { TextButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -43,7 +43,7 @@ export default function ActivityScreen() {
   ) : (
     <SignedOutTab
       title="Activity"
-      icon={Bell}
+      icon={ActivityIcon}
       promptTitle="See what friends watch"
       message="Sign up to follow friends and see what they log."
     />
@@ -113,7 +113,7 @@ function Activity() {
         }
         ListEmptyComponent={
           <EmptyState
-            icon={Bell}
+            icon={ActivityIcon}
             message="Activity from people you follow will show up here."
             action={{ label: "Find people to follow", onPress: findPeople }}
             secondaryAction={{ label: "Invite friends", onPress: invite }}

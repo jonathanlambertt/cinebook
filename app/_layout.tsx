@@ -15,12 +15,15 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Toast } from "@/components/toast";
 import { splashFadeMs, statusBarStyle } from "@/constants/theme";
 import { useAppearance } from "@/hooks/use-appearance";
+import { useGuestRatings } from "@/hooks/use-guest-ratings";
 import { prefetchPopularMovies } from "@/hooks/use-movies";
 import { useOnboarded } from "@/hooks/use-onboarding";
 import { usePushNotifications } from "@/hooks/use-push-notifications";
+import { useSaveGuestRatings } from "@/hooks/use-save-guest-ratings";
 import { useScreenTracking } from "@/hooks/use-screen-tracking";
 import { SessionProvider, useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
+import { clearGuestState } from "@/lib/guest-ratings";
 import { isNewAccount } from "@/lib/new-account";
 import { takePendingProfile } from "@/lib/pending-profile";
 import { queryClient } from "@/lib/query-client";
@@ -30,10 +33,10 @@ import { queryClient } from "@/lib/query-client";
 // so text never flashes in the system font, and until the saved session is
 // read, so someone signed in never glimpses the landing screen, and until the
 // saved light or dark mode choice is read, so the app doesn't open in the
-// wrong one. It also waits, a few seconds at most, for this week's popular
-// movies and their first screen of posters, so Search (or the landing
-// screen's wall) opens with them already there. The screens render behind it
-// meanwhile.
+// wrong one, and until any ratings made without an account are. It also waits,
+// a few seconds at most, for this week's popular movies, their first screen of
+// posters and the "You might like" picks, so Search (or the landing screen's
+// wall) opens with them already there. The screens render behind it meanwhile.
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ fade: true, duration: splashFadeMs });
 const popularMoviesPrefetched = prefetchPopularMovies();
@@ -57,8 +60,9 @@ export default function RootLayout() {
 
 /**
  * Every screen, split by who can see it: the landing and sign-in screens only
- * when signed out; the tabs, movie screen and Settings by everyone, so people
- * can browse movies without an account; the rest only when signed in. While a
+ * when signed out; the tabs, movie screen, rate screen and Settings by
+ * everyone, so people can try the app without an account; the rest only when
+ * signed in. While a
  * signed-in account still needs onboarding, the screens for everyone are
  * closed and onboarding is open instead, so it's where the app goes, and
  * finishing it opens the rest, starting with Search.
@@ -72,6 +76,7 @@ function RootNavigator() {
   const { scheme, theme } = useTheme();
   const { session, loading: sessionLoading } = useSession();
   const { loaded: appearanceLoaded } = useAppearance();
+  const { loaded: guestRatingsLoaded } = useGuestRatings();
   const [fontsLoaded, fontError] = useFonts({
     Figtree_400Regular,
     Figtree_500Medium,
@@ -81,7 +86,10 @@ function RootNavigator() {
 
   // On a font error, render anyway and let text fall back to the system font.
   const ready =
-    (fontsLoaded || fontError) && !sessionLoading && appearanceLoaded;
+    (fontsLoaded || fontError) &&
+    !sessionLoading &&
+    appearanceLoaded &&
+    guestRatingsLoaded;
   const [popularMoviesLoaded, setPopularMoviesLoaded] = useState(false);
   useEffect(() => {
     popularMoviesPrefetched.then(() => setPopularMoviesLoaded(true));
@@ -100,6 +108,7 @@ function RootNavigator() {
   // out as the session changes (not at launch), during render.
   const userId = session?.user.id;
   const onboarded = useOnboarded();
+  useSaveGuestRatings(guestRatingsLoaded ? userId : undefined);
   const [lastUserId, setLastUserId] = useState(userId);
   const [newAccountId, setNewAccountId] = useState<string | null>(null);
   if (userId !== lastUserId) {
@@ -126,6 +135,8 @@ function RootNavigator() {
   useEffect(() => {
     if (wasSignedIn.current !== signedIn) {
       if (!signedIn) {
+        // Any that never reached this account mustn't go to the next one.
+        clearGuestState();
         if (router.canDismiss()) {
           router.dismissAll();
         }
@@ -194,12 +205,13 @@ function RootNavigator() {
       <Stack.Protected guard={!needsOnboarding} redirectTo="/onboarding">
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="movie/[id]" />
+        {/* Guests can rate a few movies too (lib/guest-ratings.ts). */}
+        <Stack.Screen name="rate/[id]" options={{ presentation: "modal" }} />
         <Stack.Screen name="settings" />
         {/* Profile links: it opens the profile itself once signed in. */}
         <Stack.Screen name="u/[username]" />
       </Stack.Protected>
       <Stack.Protected guard={signedIn} redirectTo="/">
-        <Stack.Screen name="rate/[id]" options={{ presentation: "modal" }} />
         <Stack.Screen name="log" options={{ presentation: "modal" }} />
         <Stack.Screen name="entry/[id]" />
         <Stack.Screen

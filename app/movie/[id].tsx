@@ -33,6 +33,7 @@ import {
   statusBarStyle,
 } from "@/constants/theme";
 import { useMovieDetails } from "@/hooks/use-movies";
+import { useSession } from "@/hooks/use-session";
 import { useTheme } from "@/hooks/use-theme";
 import { track } from "@/lib/analytics";
 import { loadErrorMessage } from "@/lib/error-message";
@@ -46,7 +47,8 @@ const MAX_GENRES = 2;
  * along the top, with the poster overlapping it, then its description, cut off
  * after a few lines until expanded. Below that are the actions: logging the
  * movie, the main one, then rating it and adding it to the watchlist, side by
- * side. Then the cast's names, in a row that scrolls sideways.
+ * side. Signed out, rating is the main one instead, since it works without an
+ * account. Then the cast's names, in a row that scrolls sideways.
  */
 export default function MovieScreen() {
   const { scheme, theme } = useTheme();
@@ -117,6 +119,7 @@ export default function MovieScreen() {
 
 function Details({ movie }: { movie: MovieDetails }) {
   const { theme } = useTheme();
+  const { session } = useSession();
   const genres = movie.genres.slice(0, MAX_GENRES).join(", ");
 
   return (
@@ -153,13 +156,23 @@ function Details({ movie }: { movie: MovieDetails }) {
           No description available.
         </Text>
       )}
-      <View style={styles.actions}>
-        <LogButton movieId={movie.id} />
-        <View style={styles.actionRow}>
-          <RatingButton movieId={movie.id} />
-          <WatchlistButton movie={movie} />
+      {session ? (
+        <View style={styles.actions}>
+          <LogButton movieId={movie.id} />
+          <View style={styles.actionRow}>
+            <RatingButton movieId={movie.id} />
+            <WatchlistButton movie={movie} />
+          </View>
         </View>
-      </View>
+      ) : (
+        <View style={styles.actions}>
+          <RatingButton movieId={movie.id} />
+          <View style={styles.actionRow}>
+            <LogButton movieId={movie.id} />
+            <WatchlistButton movie={movie} />
+          </View>
+        </View>
+      )}
       {/* Set further apart than the parts above, as a section. */}
       {movie.cast.length > 0 && (
         <View style={styles.section}>

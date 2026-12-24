@@ -215,6 +215,7 @@ export type FontSize = keyof typeof fontSize;
 
 /** Line heights for paragraphs, named for the font size they pair with. */
 export const lineHeight = {
+  sm: 20,
   md: 22,
 } as const;
 
@@ -269,6 +270,9 @@ export const posterWidth = {
 } as const;
 
 export type PosterSize = keyof typeof posterWidth;
+
+/** How far each poster in a stack sticks out from behind the one before it. */
+export const posterStackOffset = 14;
 
 /** Grids of posters: how many columns, and the gap between posters. */
 export const posterGrid = {
@@ -335,6 +339,12 @@ export const ratingPulse = {
   stiffness: 200,
 } as const;
 
+/** A review quoted in Activity: how much shows, and the line down its side. */
+export const reviewQuote = {
+  maxLines: 4,
+  lineWidth: 2,
+} as const;
+
 /** The diary's column of day numbers, wide enough for "28". */
 export const diaryDayWidth = 28;
 
@@ -346,6 +356,17 @@ export const multilineFieldMinHeight = 96;
 
 /** How many posters the profile's watchlist strip shows before "See all". */
 export const watchlistStripLength = 10;
+
+/** Search's "You might like" strips, set between its rows of popular movies. */
+export const recommendations = {
+  strips: 2,
+  /** The most posters in each. */
+  stripLength: 10,
+  /** Fewer than this wouldn't fill the screen's width, so it's left out. */
+  minStripLength: 4,
+  /** How many rows of popular movies come before each strip. */
+  popularRowsBetween: 2,
+} as const;
 
 /** The toast: how long it stays up, and how long it takes to fade. */
 export const toast = {
@@ -390,11 +411,20 @@ export const iconStrokeWidth = {
  * initials or icon in it.
  */
 export const avatar = {
+  // A stack of them. The initials are small enough that the next one never
+  // covers them.
+  xs: { size: 32, initialsSize: fontSize['2xs'], iconSize: iconSize.sm },
   sm: { size: 44, initialsSize: fontSize.md, iconSize: iconSize.md }, // lists of people
   lg: { size: 72, initialsSize: fontSize.xl, iconSize: iconSize.xl }, // a profile
 } as const;
 
 export type AvatarSize = keyof typeof avatar;
+
+/** Overlapping avatars: how far apart, and the gap drawn around each. */
+export const avatarStack = {
+  offset: 28,
+  ringWidth: 2,
+} as const;
 
 /**
  * The small Follow button in lists of people. It keeps one width whether it

@@ -9,6 +9,11 @@ export function clampRating(value: number): number {
   return Math.min(MAX_RATING, Math.max(MIN_RATING, Math.round(value)));
 }
 
+/** e.g. "8/10". */
+export function formatRating(rating: number): string {
+  return `${rating}/${MAX_RATING}`;
+}
+
 /** A word for each rating, shown beside it. */
 export const RATING_WORDS: Readonly<Record<number, string>> = {
   1: "Awful",

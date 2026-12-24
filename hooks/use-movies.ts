@@ -8,6 +8,7 @@ import {
 import { Image } from "expo-image";
 
 import { posterGrid } from "@/constants/theme";
+import { prefetchRecommendations } from "@/hooks/use-recommendations";
 import { queryClient } from "@/lib/query-client";
 import {
   getMovieDetails,
@@ -98,13 +99,13 @@ const LAUNCH_PREFETCH_TIMEOUT_MS = 2500;
 const LAUNCH_POSTER_ROWS = 4;
 
 /**
- * Loads this week's popular movies, and the posters that fill the first
- * screen, while the splash screen is up, so Search (or, signed out, the
- * landing screen's poster wall) opens with its posters already there. The
- * rest of the posters keep loading afterwards.
+ * Loads this week's popular movies, the posters that fill the first screen,
+ * and which movies the person might like, while the splash screen is up, so
+ * Search (or, signed out, the landing screen's poster wall) opens with its
+ * posters already there. The rest of the posters keep loading afterwards.
  *
- * Resolves once the first screen's posters have loaded, something has failed,
- * or `LAUNCH_PREFETCH_TIMEOUT_MS` has passed, whichever comes first. Never
+ * Resolves once those have loaded or failed, or once
+ * `LAUNCH_PREFETCH_TIMEOUT_MS` has passed, whichever comes first. Never
  * rejects: a failed list stays in the query's error state, and the screens
  * show it (and fetch it again) as usual.
  */
@@ -131,5 +132,11 @@ export function prefetchPopularMovies(): Promise<void> {
   const timedOut = new Promise<void>((resolve) =>
     setTimeout(resolve, LAUNCH_PREFETCH_TIMEOUT_MS),
   );
-  return Promise.race([loaded, timedOut]);
+  // The "You might like" strips, in the same time. Without them, Search
+  // still opens, and loads them itself.
+  const recommended = prefetchRecommendations().catch(() => {});
+  return Promise.race([
+    Promise.all([loaded, recommended]).then(() => {}),
+    timedOut,
+  ]);
 }

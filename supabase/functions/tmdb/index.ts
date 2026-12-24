@@ -12,6 +12,8 @@
 //   GET movie/:id[?cache=true]   a movie's details, with its top-billed cast;
 //                                cache=true upserts its films row instead of
 //                                fetching the cast, and needs a signed-in user
+//   GET movie/:id/recommendations   movies TMDB recommends to people who liked
+//                                it, best first
 //   GET trending                 this week's popular movies
 //
 // lib/tmdb.ts in the app reads these responses; keep the two in step.
@@ -67,6 +69,7 @@ type TmdbMovie = {
   title: string;
   poster_path: string | null;
   backdrop_path?: string | null;
+  adult?: boolean;
   release_date?: string; // empty when unknown
   overview?: string | null; // empty when there isn't one
   runtime?: number | null; // 0 when unknown
@@ -198,6 +201,18 @@ async function movie(
   return toDetails(data);
 }
 
+/** The first page of what TMDB recommends from a movie, without adult ones. */
+async function recommendations(id: string) {
+  if (!/^\d+$/.test(id)) {
+    throw new HttpError(400, "bad_request", "The movie id must be a number");
+  }
+  const data = await tmdb<TmdbPage>(`/movie/${id}/recommendations`);
+  return toPage({
+    ...data,
+    results: data.results.filter((movie) => !movie.adult),
+  });
+}
+
 export default {
   // A user's JWT when signed in; the publishable key alone when signed out.
   fetch: withSupabase({ auth: ["user", "publishable"] }, async (req, ctx) => {
@@ -237,6 +252,14 @@ export default {
       if (route === "movie" && rest.length === 0) {
         const signedIn = ctx.authMode === "user";
         return Response.json(await movie(id, url, signedIn, cacheFilm));
+      }
+      if (
+        route === "movie" &&
+        id !== undefined &&
+        rest.length === 1 &&
+        rest[0] === "recommendations"
+      ) {
+        return Response.json(await recommendations(id));
       }
       if (route === "trending" && id === undefined) {
         return Response.json(toPage(await tmdb<TmdbPage>("/trending/movie/week")));

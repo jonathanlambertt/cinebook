@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import ArrowRight from "lucide-react-native/icons/arrow-right";
 import AtSign from "lucide-react-native/icons/at-sign";
 import User from "lucide-react-native/icons/user";
 import { useEffect, useRef, useState } from "react";
@@ -226,6 +227,8 @@ function ProfileForm({ profile, inviter }: ProfileFormProps) {
       <View style={styles.actions}>
         <PrimaryButton
           label="Continue"
+          icon={ArrowRight}
+          iconPosition="end"
           disabled={!canContinue}
           loading={updateProfile.isPending}
           onPress={save}

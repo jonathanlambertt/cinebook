@@ -73,7 +73,7 @@ and device itself.
 |---|---|---|
 | App Opened | | The app launches, or comes back from the background |
 | Screen Viewed | `screen` | The focused screen changes. `screen` is its route: `/` (landing), `/search`, `/movie/[id]`, `/sign-up` (Get started: the email form, and Apple on iOS), `/sign-in`, `/onboarding`, `/contacts`… |
-| Signed Up | `method`: `email` or `apple`, `invited` (they'd opened someone's profile link first) | An account is created |
+| Signed Up | `method`: `email` or `apple`, `invited` (they'd opened someone's profile link first), `from_guest` (they'd tried the app without an account on this phone first), `guest_rating_count` (how many movies they'd rated that way, 0 to 3) | An account is created |
 | Signed In | `method`: `email`, `username` (the email or username field held a username) or `apple` | Someone signs in to an existing account |
 | Movie Searched ★ | `source`: `search_tab` or `log`, `result_count` | A search, counted once typing pauses for a second and results load. `result_count` is the first page's, so at most 20 |
 | Movie Viewed | `movie_id`, `movie_title` | A movie's screen opens and loads |
@@ -81,12 +81,16 @@ and device itself.
 | Log Edited | `movie_id`, `rating` (after the edit, null when the log has none), `has_review` | Changes to a log are saved |
 | Log Deleted | `movie_id` | A log is deleted |
 | Movie Rated ★ | `movie_id`, `rating` | A rating is saved from the rate screen (logging sends only Movie Logged) |
+| Guest Session Started | | "Try without an account" is tapped on the landing screen. Once per tap, so a guest who reopens the app and taps it again counts again |
+| Guest Rating Made ★ | `movie_id`, `rating`, `guest_rating_count` (movies rated so far, this one included), `is_change` (it replaced their rating of the same movie) | A guest saves a rating, which stays on the phone |
+| Guest Ratings Saved | `saved_count`, `already_rated_count` (left alone, since the account had rated them) | A guest's ratings reach the account they signed up or in to. They don't send Movie Rated |
+| Recommendation Opened | `movie_id`, `position` (its place among the picks, across both strips, from 1) | A movie is opened from Search's "You might like" |
 | Movie Added to Watchlist ★ | `movie_id` | A movie is added to the watchlist |
 | User Followed ★ | `source`: `profile` (a profile's button), `list` (a row in Followers, Following or Find people), `onboarding` (a profile's button, opened during onboarding; before December 2026 also a row in onboarding's search, since removed), `contacts` (a row on the contacts screen) or `invite` (the inviter onboarding pre-selects) | Someone follows someone |
 | User Reported | `reason`: `spam`, `harassment`, `hate`, `sexual`, `impersonation` or `other`, `content`: `profile` or `review` | A report of someone, or of a review of theirs, is sent (never the details they wrote, or the review) |
 | User Blocked | `source`: `profile` (a profile's menu) or `report` (the button after reporting someone) | Someone blocks someone |
 | User Unblocked | | Someone unblocks someone, from Blocked accounts in Settings |
-| Join Prompt Viewed | `action`: `log`, `rate`, `watchlist` or `profile` (a profile link opened signed out) | Someone signed out tries something that needs an account |
+| Join Prompt Viewed | `action`: `log`, `rate` (a guest tried to rate a 4th movie; before 1.4.0, any), `save_ratings` (after a guest's 3rd rating, or Save on Search), `watchlist` or `profile` (a profile link opened signed out) | Someone signed out tries something that needs an account |
 | Profile Shared ★ | `surface`: `profile`, `onboarding` (Share invite link on the invite step), `contacts` (the contacts screen with no one on it), `activity_empty`, `find_people` or `followers_empty` (your empty Followers or Following) | The share sheet reports the profile link was shared. Android reports it whenever the sheet opens |
 | Profile Link Opened | `found` | A profile link (`cinebook.app/@username`) opens the app and the username is looked up |
 | Onboarding Step Viewed | `step`: `profile` (name and username), `friends` (Invite your friends: the inviter, contacts and the invite link) or `notifications` (only when the phone hasn't been asked about notifications) | An onboarding step opens |
@@ -106,7 +110,7 @@ matches any of the starred events. It's what "using the product" means in the re
 below. Opening a movie's screen doesn't count. To change the definition, edit the
 custom event in both projects. A new action worth counting needs adding there too.
 Profile Shared and Contact Invited joined it in 1.2.0 (December 2026), so bringing a
-friend in counts as using the product. A custom event is worked out when a report runs,
+friend in counts as using the product. Guest Rating Made joined it in 1.4.0. A custom event is worked out when a report runs,
 so earlier Profile Shared events now count too, and past Valuable Action numbers can
 rise a little.
 
@@ -129,8 +133,8 @@ All on the "Cinebook – Core Metrics" dashboard.
    Action, within 7 days. Flows, starting at Screen Viewed `/`, shows the paths people
    actually take.
 6. **Monthly active users**: Insights, Valuable Action, unique users, by month, filtered
-   to `signed_in` = true (Movie Searched is a Valuable Action that signed-out people can
-   trigger, and they'd count as device ids). App Opened (unique users, same filter)
+   to `signed_in` = true (Movie Searched and Guest Rating Made are Valuable Actions that
+   signed-out people can trigger, and they'd count as device ids). App Opened (unique users, same filter)
    alongside, to compare opening the app with using it, as in the daily report. Months
    are calendar months, so ignore the current month's bar until it ends. For a rolling
    30-day count, use Insights' rolling-window option for unique users. DAU ÷ MAU
@@ -139,6 +143,22 @@ All on the "Cinebook – Core Metrics" dashboard.
    sides to `signed_in` = true, since the daily report (1) breaks down by `signed_in`
    instead, and dividing a daily count that includes signed-out device ids by a monthly
    one that excludes them means nothing.
+
+7. **Guest conversion** (1.4.0 and later): does trying the app first lead to more
+   sign-ups? Three funnels, within 7 days, counting unique users:
+   - Guests who rated: Guest Rating Made → Signed Up.
+   - All guests: Guest Session Started → Signed Up. If this is close to the first,
+     rating isn't what convinces people.
+   - Never a guest: Screen Viewed `/` → Signed Up, filtered at step 2 to `from_guest` =
+     false, for people who didn't do Guest Session Started.
+
+   People choose which path they take, so a gap between them isn't proof by itself:
+   also compare the sign-up rate from Screen Viewed `/` overall before and after 1.4.0.
+   Guest Rating Made broken down by `guest_rating_count` shows how many reach the 3rd.
+
+**Signup From Guest** is a custom event to make in both projects: Signed Up where
+`from_guest` is true. The app doesn't send it separately, so sign-ups aren't counted
+twice.
 
 ## Later
 
@@ -155,7 +175,7 @@ one later covers past data too.
   something.
 - **Join prompts**: Insights, Join Prompt Viewed, total by day, broken down by
   `action`: how often signed-out people try to log, rate or add to the watchlist and
-  hit the sign-up wall.
+  hit the sign-up wall. Since 1.4.0, `rate` means a guest who used all 3 ratings.
 
 ## Invites
 

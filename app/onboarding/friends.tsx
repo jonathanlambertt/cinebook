@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import ArrowRight from "lucide-react-native/icons/arrow-right";
 import Check from "lucide-react-native/icons/check";
 import ContactIcon from "lucide-react-native/icons/contact";
 import Share from "lucide-react-native/icons/share";
@@ -143,7 +144,13 @@ export default function FriendsStep() {
         </View>
       </ScrollView>
       <View style={styles.footer}>
-        <PrimaryButton label="Continue" loading={finishing} onPress={finish} />
+        <PrimaryButton
+          label="Continue"
+          icon={ArrowRight}
+          iconPosition="end"
+          loading={finishing}
+          onPress={finish}
+        />
       </View>
     </SafeAreaView>
   );

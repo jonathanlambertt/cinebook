@@ -412,17 +412,22 @@ export type Database = {
       activity_feed: {
         Args: { before_at?: string; before_id?: string; page_size?: number }
         Returns: {
+          actor_count: number
           actor_display_name: string
           actor_id: string
           actor_username: string
+          film_count: number
           film_id: number
           film_poster_path: string
+          film_poster_paths: string[]
           film_release_date: string
           film_title: string
           id: string
           kind: string
           occurred_at: string
+          other_actors: Json
           rating: number
+          review: string
           target_display_name: string
           target_id: string
           target_username: string

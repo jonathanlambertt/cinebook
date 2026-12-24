@@ -140,7 +140,7 @@ async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
 }
 
 // The edge function's responses.
-/** Search results, and trending movies. */
+/** Search results, trending movies and recommendations. */
 type SearchResponse = {
   page: number;
   /** Capped at the last page TMDB serves. */
@@ -199,6 +199,18 @@ export async function cacheMovie(id: number): Promise<void> {
 /** This week's most popular movies on TMDB, most popular first. */
 export async function getTrendingMovies(signal: AbortSignal): Promise<Movie[]> {
   const response = await request<SearchResponse>("trending", signal);
+  return response.results;
+}
+
+/** Movies TMDB recommends to people who liked one, best first. Up to 20. */
+export async function getRecommendedMovies(
+  id: number,
+  signal: AbortSignal,
+): Promise<Movie[]> {
+  const response = await request<SearchResponse>(
+    `movie/${id}/recommendations`,
+    signal,
+  );
   return response.results;
 }
 

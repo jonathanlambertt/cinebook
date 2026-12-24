@@ -2,13 +2,17 @@ import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Avatar } from "@/components/avatar";
+import { AvatarStack } from "@/components/avatar-stack";
 import { Poster } from "@/components/poster";
+import { PosterStack } from "@/components/poster-stack";
 import {
   fontFamily,
   fontSize,
+  lineHeight,
   posterAspectRatio,
   posterWidth,
   pressedOpacity,
+  reviewQuote,
   spacing,
 } from "@/constants/theme";
 import { useSession } from "@/hooks/use-session";
@@ -37,18 +41,25 @@ function sentenceOf(event: ActivityEvent, yourId: string | undefined): Part[] {
       const verb = event.kind === "log" ? " watched " : " rated ";
       return [actor, { text: verb }, { text: event.movie.title, bold: true }];
     }
-    // Added it to their watchlist, said shortly.
+    // Added to their watchlist, said shortly.
     case "watchlist":
       return [
         actor,
         { text: " saved " },
-        { text: event.movie.title, bold: true },
+        {
+          text:
+            event.movieCount > 1
+              ? // Never split between two lines.
+                `${event.movieCount}\u00A0movies`
+              : event.movie.title,
+          bold: true,
+        },
       ];
     case "joined":
       return [actor, { text: " joined Cinebook from your link" }];
     case "follow":
       if (event.target.id === yourId) {
-        return [actor, { text: " followed you" }];
+        return [actor, ...alsoFollowed(event), { text: " followed you" }];
       }
       return [
         actor,
@@ -58,6 +69,26 @@ function sentenceOf(event: ActivityEvent, yourId: string | undefined): Part[] {
   }
 }
 
+/**
+ * Whoever else followed you around then: nobody, " and Sam", or e.g.
+ * " and 3 others".
+ */
+function alsoFollowed({
+  followerCount,
+  otherFollowers,
+}: Extract<ActivityEvent, { kind: "follow" }>): Part[] {
+  const others = followerCount - 1;
+  if (others < 1 || otherFollowers.length === 0) return [];
+  return [
+    { text: " and " },
+    {
+      // A count never splits from its word.
+      text: others === 1 ? nameOf(otherFollowers[0]) : `${others}\u00A0others`,
+      bold: true,
+    },
+  ];
+}
+
 /** Opens someone's profile. */
 function openProfile(id: string) {
   router.push({ pathname: "/user/[id]", params: { id } });
@@ -65,11 +96,14 @@ function openProfile(id: string) {
 
 /**
  * Something in the Activity feed: who did it, what they did as a sentence, how
- * long ago, the rating for a log or a rating (e.g. "8/10"), and the movie's
- * poster. Tapping it opens the movie, or for a log its page, with any review,
- * or for a follow the person followed (or
- * the follower, when it was you), or for someone who joined from your link,
- * them. Tapping the avatar opens the profile of whoever did it.
+ * long ago, the rating for a log or a rating (e.g. "8/10"), the start of a
+ * log's review, and the movie's poster, or a stack of them for several movies
+ * saved together. Tapping it opens the movie, or for a log its page, with the
+ * whole review, or for several saved movies the watchlist they're on, or for a
+ * follow the person followed (or, when it was you, the follower, or your list
+ * of followers for several, whose avatars are stacked where the poster goes),
+ * or for someone who joined from your link, them. Tapping the avatar opens the
+ * profile of whoever did it.
  */
 export function ActivityRow({ event }: ActivityRowProps) {
   const { theme } = useTheme();
@@ -81,14 +115,27 @@ export function ActivityRow({ event }: ActivityRowProps) {
     event.kind === "follow" || event.kind === "joined" ? null : event.movie;
   const rating =
     event.kind === "log" || event.kind === "rating" ? event.rating : null;
+  const review = event.kind === "log" ? event.review : null;
+  const savedSeveral = event.kind === "watchlist" && event.movieCount > 1;
+  const otherFollowers = event.kind === "follow" ? event.otherFollowers : [];
 
   const handlePress = () => {
     if (event.kind === "joined") {
       openProfile(event.actor.id);
     } else if (event.kind === "log") {
       router.push({ pathname: "/entry/[id]", params: { id: event.logId } });
+    } else if (savedSeveral) {
+      router.push({
+        pathname: "/user/[id]/watchlist",
+        params: { id: event.actor.id },
+      });
     } else if (event.kind !== "follow") {
       router.push({ pathname: "/movie/[id]", params: { id: event.movie.id } });
+    } else if (otherFollowers.length > 0) {
+      router.push({
+        pathname: "/user/[id]/followers",
+        params: { id: event.target.id },
+      });
     } else if (event.target.id === yourId) {
       openProfile(event.actor.id);
     } else {
@@ -101,6 +148,7 @@ export function ActivityRow({ event }: ActivityRowProps) {
     rating !== null &&
       `rated ${rating} out of ${MAX_RATING}, ${RATING_WORDS[rating]}`,
     timeAgo === "now" ? "just now" : timeAgo,
+    review,
   ]
     .filter(Boolean)
     .join(", ");
@@ -112,6 +160,7 @@ export function ActivityRow({ event }: ActivityRowProps) {
       onPress={handlePress}
       style={({ pressed }) => [
         styles.row,
+        review !== null && styles.rowWithReview,
         pressed && { backgroundColor: theme.surface },
       ]}
     >
@@ -157,8 +206,23 @@ export function ActivityRow({ event }: ActivityRowProps) {
             </Text>
           )}
         </View>
+        {review !== null && (
+          <View style={[styles.quote, { borderColor: theme.borderStrong }]}>
+            <Text
+              numberOfLines={reviewQuote.maxLines}
+              style={[styles.review, { color: theme.text }]}
+            >
+              {review}
+            </Text>
+          </View>
+        )}
       </View>
-      {movie && <Poster posterPath={movie.posterPath} size="xs" />}
+      {savedSeveral ? (
+        <PosterStack posterPaths={event.posterPaths} />
+      ) : (
+        movie && <Poster posterPath={movie.posterPath} size="xs" />
+      )}
+      {otherFollowers.length > 0 && <AvatarStack people={otherFollowers} />}
     </Pressable>
   );
 }
@@ -174,6 +238,10 @@ const styles = StyleSheet.create({
     // As tall as with a poster, so events without one (follows) match.
     minHeight: posterWidth.xs / posterAspectRatio + spacing.md * 2,
     gap: spacing.md,
+  },
+  // Taller than the avatar and poster, which stay level with the sentence.
+  rowWithReview: {
+    alignItems: "flex-start",
   },
   pressed: {
     opacity: pressedOpacity,
@@ -208,5 +276,16 @@ const styles = StyleSheet.create({
   },
   ratingScale: {
     fontFamily: fontFamily.regular,
+  },
+  // A line down its left side, like a quotation.
+  quote: {
+    marginTop: spacing.xs,
+    paddingLeft: spacing.md,
+    borderLeftWidth: reviewQuote.lineWidth,
+  },
+  review: {
+    fontSize: fontSize.sm,
+    fontFamily: fontFamily.regular,
+    lineHeight: lineHeight.sm,
   },
 });

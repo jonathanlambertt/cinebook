@@ -10,4 +10,4 @@ On the iOS Simulator with a local build (`pnpm ios`), against the test project, 
    row that starts lined up with the text above and scrolls sideways out to the screen's
    edges (up to 20 names). Scrolling it doesn't scroll the screen.
 3. A movie TMDB has no cast for (an obscure one): no Cast section.
-4. Signed out (**Browse movies**): the same Cast.
+4. Signed out (**Try without an account**): the same Cast.

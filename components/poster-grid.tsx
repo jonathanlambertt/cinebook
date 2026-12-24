@@ -79,7 +79,8 @@ type GridPosterProps = Pick<PosterGridProps, "onSelect"> & {
   movie: Movie;
 };
 
-function GridPoster({ movie, onSelect }: GridPosterProps) {
+/** A poster that fills its share of a row, and opens its movie's screen. */
+export function GridPoster({ movie, onSelect }: GridPosterProps) {
   return (
     <Pressable
       accessibilityRole="button"

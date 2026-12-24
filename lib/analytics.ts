@@ -23,6 +23,10 @@ export type AnalyticsEvents = {
     method: AuthMethod;
     /** Whether they'd opened someone's profile link first (an invite). */
     invited: boolean;
+    /** Whether they'd tried the app without an account first, on this phone. */
+    from_guest: boolean;
+    /** How many movies they'd rated without one. */
+    guest_rating_count: number;
   };
   "Signed In": { method: SignInMethod };
   /** Once per search, after typing pauses. Never the search text itself. */
@@ -45,6 +49,32 @@ export type AnalyticsEvents = {
   "Log Deleted": { movie_id: number };
   /** Rated from the rate screen. Logging rates too, but sends only Movie Logged. */
   "Movie Rated": { movie_id: number; rating: number };
+  /** "Try without an account" was tapped on the landing screen. */
+  "Guest Session Started": undefined;
+  /** Rated without an account, so it's saved only on the phone. */
+  "Guest Rating Made": {
+    movie_id: number;
+    rating: number;
+    /** How many movies they've rated by now, this one included. */
+    guest_rating_count: number;
+    /** Whether it replaced their rating of the same movie. */
+    is_change: boolean;
+  };
+  /**
+   * Ratings made without an account reached the one they signed in to. Never
+   * counted as Movie Rated too.
+   */
+  "Guest Ratings Saved": {
+    saved_count: number;
+    /** Left alone, since the account had already rated those movies. */
+    already_rated_count: number;
+  };
+  /** A movie was opened from Search's "You might like". */
+  "Recommendation Opened": {
+    movie_id: number;
+    /** Its place among the picks, across both rows, from 1. */
+    position: number;
+  };
   "Movie Added to Watchlist": { movie_id: number };
   "User Followed": { source: FollowSource };
   /**
@@ -55,7 +85,13 @@ export type AnalyticsEvents = {
   "User Blocked": { source: BlockSource };
   "User Unblocked": undefined;
   /** Someone signed out tried something that needs an account. */
-  "Join Prompt Viewed": { action: "log" | "rate" | "watchlist" | "profile" };
+  "Join Prompt Viewed": {
+    /**
+     * `rate`: tried to rate one movie more than a guest can. `save_ratings`:
+     * it opened after their last rating, or they tapped Save on Search.
+     */
+    action: "log" | "rate" | "save_ratings" | "watchlist" | "profile";
+  };
   /** The share sheet reported their profile link was shared. */
   "Profile Shared": { surface: ShareSurface };
   /** A profile link (cinebook.app/@username) opened the app and loaded. */

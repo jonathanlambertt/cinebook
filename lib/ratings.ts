@@ -45,6 +45,29 @@ export async function rateMovie(
   if (error) throw error;
 }
 
+/**
+ * Rates a movie only if the user hasn't yet, for ratings made before signing
+ * in. Whether it was added: false means they already had one, which stays.
+ */
+export async function addRatingIfMissing(
+  userId: string,
+  movieId: number,
+  rating: number,
+): Promise<boolean> {
+  await cacheMovie(movieId);
+
+  // Only rows it adds come back.
+  const { data, error } = await supabase
+    .from("ratings")
+    .upsert(
+      { user_id: userId, film_id: movieId, rating },
+      { onConflict: "user_id,film_id", ignoreDuplicates: true },
+    )
+    .select("film_id");
+  if (error) throw error;
+  return data.length > 0;
+}
+
 /** Removes the user's rating of a movie, if they've rated it. */
 export async function removeRating(
   userId: string,

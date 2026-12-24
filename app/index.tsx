@@ -1,7 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import {
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,7 +10,11 @@ import {
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PrimaryButton, SecondaryButton } from "@/components/button";
+import {
+  PrimaryButton,
+  PromptButton,
+  SecondaryButton,
+} from "@/components/button";
 import { PosterWall } from "@/components/poster-wall";
 import { Wordmark } from "@/components/wordmark";
 import {
@@ -23,14 +26,25 @@ import {
 } from "@/constants/theme";
 import { useTrendingMovies } from "@/hooks/use-movies";
 import { useTheme } from "@/hooks/use-theme";
+import { track } from "@/lib/analytics";
+import { startGuestSession } from "@/lib/guest-ratings";
+
+function tryAsGuest() {
+  startGuestSession();
+  track("Guest Session Started");
+  // In place of this screen, so the tabs are the first screen and there's
+  // nothing to go back to.
+  router.replace("/search");
+}
 
 /**
  * The first screen: this week's trending posters drifting across the top,
  * fading into the background just above the wordmark and tagline, with the
  * buttons along the bottom within reach of a thumb. Until the posters arrive,
- * or if they can't, the plain background. Get started
- * opens sign-up, Sign in opens sign-in, and "Just looking? Browse movies"
- * opens the tabs without an account. Only shown when signed out.
+ * or if they can't, the plain background. Get started opens sign-up, "Try
+ * without an account" opens the tabs as a guest, who can rate a few movies
+ * (lib/guest-ratings.ts), and Sign in opens sign-in. Only shown when signed
+ * out.
  */
 export default function LandingScreen() {
   const { theme } = useTheme();
@@ -101,36 +115,14 @@ export default function LandingScreen() {
               onPress={() => router.push("/sign-up")}
             />
             <SecondaryButton
+              label="Try without an account"
+              onPress={tryAsGuest}
+            />
+            <PromptButton
+              prompt="Have an account?"
               label="Sign in"
               onPress={() => router.push("/sign-in")}
             />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Browse movies"
-              // In place of this screen, so the tabs are the first screen and
-              // there's nothing to go back to.
-              onPress={() => router.replace("/search")}
-              style={styles.browse}
-            >
-              {({ pressed }) => (
-                <Text
-                  style={[
-                    styles.browseText,
-                    { color: pressed ? theme.textSubtle : theme.textMuted },
-                  ]}
-                >
-                  Just looking?{" "}
-                  <Text
-                    style={[
-                      styles.browseLink,
-                      { color: pressed ? theme.textSubtle : theme.text },
-                    ]}
-                  >
-                    Browse movies
-                  </Text>
-                </Text>
-              )}
-            </Pressable>
           </View>
         </View>
       </ScrollView>
@@ -186,18 +178,5 @@ const styles = StyleSheet.create({
   },
   actions: {
     gap: spacing.md,
-  },
-  browse: {
-    alignSelf: "center",
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-  },
-  browseText: {
-    fontSize: fontSize.md,
-    fontFamily: fontFamily.regular,
-    textAlign: "center",
-  },
-  browseLink: {
-    fontFamily: fontFamily.semibold,
   },
 });

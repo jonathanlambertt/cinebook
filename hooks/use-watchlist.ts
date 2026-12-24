@@ -7,6 +7,7 @@ import {
 import { Alert } from "react-native";
 
 import { useSession } from "@/hooks/use-session";
+import { invalidateTaste } from "@/hooks/use-taste";
 import { track } from "@/lib/analytics";
 import type { Movie } from "@/lib/tmdb";
 import {
@@ -106,6 +107,9 @@ export function useToggleWatchlist() {
         "Check your connection and try again.",
       );
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey });
+      invalidateTaste(queryClient);
+    },
   });
 }

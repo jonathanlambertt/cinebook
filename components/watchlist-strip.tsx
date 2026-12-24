@@ -3,7 +3,6 @@ import Bookmark from "lucide-react-native/icons/bookmark";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import {
   ActivityIndicator,
-  FlatList,
   Pressable,
   StyleSheet,
   Text,
@@ -11,14 +10,13 @@ import {
 } from "react-native";
 
 import { TextButton } from "@/components/button";
-import { Poster } from "@/components/poster";
+import { PosterStrip } from "@/components/poster-strip";
 import {
   fontFamily,
   fontSize,
   iconSize,
   posterAspectRatio,
   posterWidth,
-  pressedOpacity,
   radius,
   spacing,
   watchlistStripLength,
@@ -99,31 +97,17 @@ export function WatchlistStrip({
       </View>
 
       {movies.length > 0 ? (
-        <FlatList
-          horizontal
-          data={movies.slice(0, watchlistStripLength)}
-          keyExtractor={(movie) => String(movie.id)}
-          renderItem={({ item: movie }) => (
-            <Pressable
-              accessibilityRole={browsable ? "button" : "image"}
-              accessibilityLabel={movie.title}
-              disabled={!browsable}
-              onPress={() =>
-                router.push({
-                  pathname: "/movie/[id]",
-                  params: { id: movie.id },
-                })
-              }
-              style={({ pressed }) => pressed && styles.pressed}
-            >
-              <Poster posterPath={movie.posterPath} />
-            </Pressable>
-          )}
-          showsHorizontalScrollIndicator={false}
-          // Posters scroll out to the screen's edges, but start lined up with
-          // the rest of the profile.
-          style={styles.strip}
-          contentContainerStyle={styles.stripContent}
+        <PosterStrip
+          movies={movies.slice(0, watchlistStripLength)}
+          onSelect={
+            browsable
+              ? (movie) =>
+                  router.push({
+                    pathname: "/movie/[id]",
+                    params: { id: movie.id },
+                  })
+              : undefined
+          }
         />
       ) : watchlist.isError ? (
         <View style={styles.message}>
@@ -190,18 +174,6 @@ const styles = StyleSheet.create({
   seeAllText: {
     fontSize: fontSize.sm,
     fontFamily: fontFamily.semibold,
-  },
-  // Reaches past the profile's side padding (spacing.md), out to the screen's
-  // edges.
-  strip: {
-    marginHorizontal: -spacing.md,
-  },
-  stripContent: {
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm,
-  },
-  pressed: {
-    opacity: pressedOpacity,
   },
   // As tall as the strip, so the profile doesn't jump when the posters load.
   message: {

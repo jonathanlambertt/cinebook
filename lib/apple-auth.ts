@@ -9,6 +9,7 @@ import * as AppleAuthentication from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
 
 import { identify, track } from "@/lib/analytics";
+import { getGuestState } from "@/lib/guest-ratings";
 import { isNewAccount } from "@/lib/new-account";
 import { peekPendingProfile } from "@/lib/pending-profile";
 import { DISPLAY_NAME_MAX_LENGTH } from "@/lib/profile";
@@ -48,6 +49,8 @@ export async function signInWithApple(): Promise<string | null> {
     throw new Error("Apple didn't send an identity token. Try again.");
   }
 
+  // Before signing in, which starts moving them to the account.
+  const guest = getGuestState();
   const { data, error } = await supabase.auth.signInWithIdToken({
     provider: "apple",
     token: credential.identityToken,
@@ -60,6 +63,8 @@ export async function signInWithApple(): Promise<string | null> {
     track("Signed Up", {
       method: "apple",
       invited: peekPendingProfile() !== null,
+      from_guest: guest.started || guest.ratings.length > 0,
+      guest_rating_count: guest.ratings.length,
     });
   } else {
     track("Signed In", { method: "apple" });

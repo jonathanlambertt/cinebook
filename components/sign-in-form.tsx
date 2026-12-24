@@ -6,7 +6,7 @@ import { Alert, type TextInputInstance } from "react-native";
 
 import { AppleSignIn } from "@/components/apple-sign-in";
 import { AuthForm } from "@/components/auth-form";
-import { PrimaryButton, TextButton } from "@/components/button";
+import { PrimaryButton, PromptButton } from "@/components/button";
 import { LegalNotice } from "@/components/legal-notice";
 import { TextField } from "@/components/text-field";
 import { identify, track } from "@/lib/analytics";
@@ -89,8 +89,9 @@ export function SignInForm() {
           />
           <AppleSignIn divider />
           {/* Replaces this screen, so Back still returns to the landing screen. */}
-          <TextButton
-            label="No account? Sign up"
+          <PromptButton
+            prompt="No account?"
+            label="Sign up"
             onPress={() => router.replace("/sign-up")}
           />
           <LegalNotice />

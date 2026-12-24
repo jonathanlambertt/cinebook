@@ -7,12 +7,13 @@ import { Alert, StyleSheet, Text, type TextInputInstance } from "react-native";
 
 import { AppleSignIn } from "@/components/apple-sign-in";
 import { AuthForm } from "@/components/auth-form";
-import { PrimaryButton, TextButton } from "@/components/button";
+import { PrimaryButton, PromptButton } from "@/components/button";
 import { LegalNotice } from "@/components/legal-notice";
 import { TextField } from "@/components/text-field";
 import { fontFamily, fontSize, spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { identify, track } from "@/lib/analytics";
+import { getGuestState } from "@/lib/guest-ratings";
 import { peekPendingProfile } from "@/lib/pending-profile";
 import { supabase } from "@/lib/supabase";
 
@@ -36,6 +37,8 @@ export function SignUpForm() {
   const handleSignUp = async () => {
     if (!canSubmit || loading) return;
     setLoading(true);
+    // Before signing up, which starts moving them to the account.
+    const guest = getGuestState();
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
@@ -63,6 +66,8 @@ export function SignUpForm() {
     track("Signed Up", {
       method: "email",
       invited: peekPendingProfile() !== null,
+      from_guest: guest.started || guest.ratings.length > 0,
+      guest_rating_count: guest.ratings.length,
     });
     // Only happens if email confirmation is turned on in Supabase: the account
     // exists, but can't sign in until the email's link is opened.
@@ -124,8 +129,9 @@ export function SignUpForm() {
           />
           <AppleSignIn divider />
           {/* Replaces this screen, so Back returns to where it did. */}
-          <TextButton
-            label="Have an account? Sign in"
+          <PromptButton
+            prompt="Have an account?"
+            label="Sign in"
             onPress={() => router.replace("/sign-in")}
           />
           <LegalNotice />

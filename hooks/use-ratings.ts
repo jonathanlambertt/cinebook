@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useSession } from "@/hooks/use-session";
+import { invalidateTaste } from "@/hooks/use-taste";
 import { track } from "@/lib/analytics";
 import { getMyRating, rateMovie, removeRating } from "@/lib/ratings";
 
@@ -48,7 +49,9 @@ export function useSetRating(movieId: number) {
         track("Movie Rated", { movie_id: movieId, rating });
       }
     },
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: ratingKey(movieId) }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ratingKey(movieId) });
+      invalidateTaste(queryClient);
+    },
   });
 }

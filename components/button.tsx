@@ -30,6 +30,8 @@ type PrimaryButtonProps = ButtonProps & {
   loading?: boolean;
   /** Drawn beside the label, in its color. */
   icon?: LucideIcon;
+  /** Fills the icon in, rather than only outlining it. */
+  iconFilled?: boolean;
   /** Which side of the label the icon goes: before it unless "end". */
   iconPosition?: "start" | "end";
 };
@@ -44,12 +46,14 @@ export function PrimaryButton({
   disabled = false,
   loading = false,
   icon: Icon,
+  iconFilled = false,
   iconPosition = "start",
 }: PrimaryButtonProps) {
   const { theme } = useTheme();
   const background = theme.accent ?? theme.text;
   const backgroundPressed = theme.accentPressed ?? theme.textMuted;
   const labelColor = theme.onAccent ?? theme.background;
+  const iconFill = iconFilled ? labelColor : "none";
 
   return (
     <Pressable
@@ -67,11 +71,11 @@ export function PrimaryButton({
       {/* The label stays, hidden, so the button keeps its size. */}
       <View style={[styles.content, loading && styles.hidden]}>
         {Icon && iconPosition === "start" && (
-          <Icon color={labelColor} size={iconSize.md} />
+          <Icon color={labelColor} fill={iconFill} size={iconSize.md} />
         )}
         <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
         {Icon && iconPosition === "end" && (
-          <Icon color={labelColor} size={iconSize.md} />
+          <Icon color={labelColor} fill={iconFill} size={iconSize.md} />
         )}
       </View>
       {loading && (
@@ -201,6 +205,48 @@ export function TextButton({ label, onPress }: ButtonProps) {
   );
 }
 
+type PromptButtonProps = ButtonProps & {
+  /** The question before the label, e.g. "Have an account?". */
+  prompt: string;
+};
+
+/**
+ * A question and its answer as one borderless button, e.g. "Have an account?
+ * Sign in", with the answer standing out. Switches between signing up and
+ * signing in, under a screen's main buttons.
+ */
+export function PromptButton({ prompt, label, onPress }: PromptButtonProps) {
+  const { theme } = useTheme();
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${prompt} ${label}`}
+      onPress={onPress}
+      style={styles.textButton}
+    >
+      {({ pressed }) => (
+        <Text
+          style={[
+            styles.prompt,
+            { color: pressed ? theme.textSubtle : theme.textMuted },
+          ]}
+        >
+          {prompt}{" "}
+          <Text
+            style={[
+              styles.promptLabel,
+              { color: pressed ? theme.textSubtle : theme.text },
+            ]}
+          >
+            {label}
+          </Text>
+        </Text>
+      )}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   button: {
     alignItems: "center",
@@ -238,6 +284,14 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.semibold,
     letterSpacing: letterSpacing.wide,
     textAlign: "center",
+  },
+  prompt: {
+    fontSize: fontSize.md,
+    fontFamily: fontFamily.regular,
+    textAlign: "center",
+  },
+  promptLabel: {
+    fontFamily: fontFamily.semibold,
   },
   textButton: {
     alignSelf: "center",

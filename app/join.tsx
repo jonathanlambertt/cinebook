@@ -11,10 +11,17 @@ import { TextButton } from "@/components/button";
 import type { JoinAction } from "@/components/require-sign-in";
 import { SignUpPrompt } from "@/components/sign-up-prompt";
 import { spacing } from "@/constants/theme";
+import { useGuestRatings } from "@/hooks/use-guest-ratings";
 import { useTheme } from "@/hooks/use-theme";
 import { goBack } from "@/lib/go-back";
 
 type Copy = { icon: LucideIcon; title: string; message: string };
+
+const SAVE_RATINGS_COPY: Copy = {
+  icon: Star,
+  title: "Save your ratings",
+  message: "Create an account to keep them and rate as many as you like.",
+};
 
 const COPY: Record<JoinAction, Copy> = {
   log: {
@@ -22,11 +29,8 @@ const COPY: Record<JoinAction, Copy> = {
     title: "Sign up to log movies",
     message: "Keep a diary of the movies you watch, with your ratings.",
   },
-  rate: {
-    icon: Star,
-    title: "Sign up to rate movies",
-    message: "Rate the movies you've seen and see what friends thought.",
-  },
+  rate: SAVE_RATINGS_COPY,
+  save_ratings: SAVE_RATINGS_COPY,
   watchlist: {
     icon: Bookmark,
     title: "Sign up to keep a watchlist",
@@ -41,25 +45,38 @@ const GENERIC_COPY: Copy = {
 };
 
 function isJoinAction(value: unknown): value is JoinAction {
-  return value === "log" || value === "rate" || value === "watchlist";
+  return typeof value === "string" && Object.hasOwn(COPY, value);
 }
 
 /**
  * A modal asking a signed-out person to sign up or sign in, opened when they
  * try something that needs an account (openJoin). Create account and Sign in
  * open in its place; once signed in, they're back on the screen underneath.
- * "Not now" closes it.
+ * "Not now" closes it. Opens too after a guest's last rating, to save them.
  */
 export default function JoinScreen() {
   const { theme } = useTheme();
   const { action } = useLocalSearchParams<{ action?: string }>();
-  const { icon, title, message } = isJoinAction(action)
-    ? COPY[action]
-    : GENERIC_COPY;
+  const copy = isJoinAction(action) ? COPY[action] : GENERIC_COPY;
+  const { ratings } = useGuestRatings();
+  // Whatever brought them here, their ratings come with them.
+  const rated =
+    ratings.length === 1 ? "1 movie" : `${ratings.length} movies`;
+  const message =
+    ratings.length === 0
+      ? copy.message
+      : copy === SAVE_RATINGS_COPY
+        ? `You've rated ${rated}. ${copy.message}`
+        : `${copy.message} We'll save the ${rated} you've rated too.`;
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: theme.background }]}>
-      <SignUpPrompt icon={icon} title={title} message={message} replace />
+      <SignUpPrompt
+        icon={copy.icon}
+        title={copy.title}
+        message={message}
+        replace
+      />
       <View style={styles.footer}>
         <TextButton label="Not now" onPress={goBack} />
       </View>

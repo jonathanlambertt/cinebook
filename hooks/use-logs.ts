@@ -8,6 +8,7 @@ import {
 import { profileKey } from "@/hooks/use-profile";
 import { ratingKey } from "@/hooks/use-ratings";
 import { useSession } from "@/hooks/use-session";
+import { invalidateTaste } from "@/hooks/use-taste";
 import { watchlistKey } from "@/hooks/use-watchlist";
 import { track } from "@/lib/analytics";
 import {
@@ -126,6 +127,7 @@ export function useLogMovie(movieId: number) {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: logsKey });
       queryClient.invalidateQueries({ queryKey: ratingKey(movieId) });
+      invalidateTaste(queryClient);
       // log_movie takes the movie off the watchlist.
       queryClient.invalidateQueries({ queryKey: watchlistKey });
     },
@@ -160,6 +162,7 @@ export function useUpdateLog({ logId, movieId }: LogIds) {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: logsKey });
       queryClient.invalidateQueries({ queryKey: ratingKey(movieId) });
+      invalidateTaste(queryClient);
     },
   });
 }
@@ -183,6 +186,7 @@ export function useDeleteLog({ logId, movieId }: LogIds) {
           !(queryKey[1] === "log" && queryKey[2] === logId),
       });
       queryClient.invalidateQueries({ queryKey: ratingKey(movieId) });
+      invalidateTaste(queryClient);
     },
   });
 }

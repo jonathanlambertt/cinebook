@@ -1,9 +1,9 @@
 import { Tabs } from "expo-router/js-tabs";
-import Bell from "lucide-react-native/icons/bell";
 import BookOpen from "lucide-react-native/icons/book-open";
 import Search from "lucide-react-native/icons/search";
 import User from "lucide-react-native/icons/user";
 
+import { ActivityIcon } from "@/components/activity-icon";
 import { TabBar } from "@/components/tab-bar";
 
 /**
@@ -37,7 +37,7 @@ export default function TabsLayout() {
         options={{
           title: "Activity",
           tabBarIcon: ({ color, size }) => (
-            <Bell color={color} size={size} />
+            <ActivityIcon color={color} size={size} />
           ),
         }}
       />

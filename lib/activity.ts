@@ -1,9 +1,12 @@
 /**
  * The Activity feed, from the `activity_feed` database function: what the
- * people you follow log, rate, add to their watchlists and follow, who follows
- * you, and who joined from your profile link, newest first.
+ * people you follow log (with the start of any review), rate, add to their
+ * watchlists and follow, who follows you, and who joined from your profile
+ * link, newest first. Movies someone adds to their watchlist less than an hour
+ * apart are one event, and so are people who follow you less than a day apart.
  */
 
+import type { Json } from "@/lib/database.types";
 import type { PersonSummary } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 import type { Movie } from "@/lib/tmdb";
@@ -32,6 +35,8 @@ export type ActivityEvent = EventBase &
         movie: Movie;
         /** The log's rating, from 1 to 10. */
         rating: number | null;
+        /** The first 300 characters of its review, if it has one. */
+        review: string | null;
       }
     | {
         /** They rated a movie without logging it. */
@@ -40,14 +45,26 @@ export type ActivityEvent = EventBase &
         rating: number;
       }
     | {
-        /** They added a movie to their watchlist. */
+        /** They added one or more movies to their watchlist in a sitting. */
         kind: "watchlist";
+        /** The newest of them. */
         movie: Movie;
+        /** How many there are. */
+        movieCount: number;
+        /** The posters of the newest few (3 at most), newest first. */
+        posterPaths: (string | null)[];
       }
     | {
         /** They followed someone, maybe you. */
         kind: "follow";
         target: PersonSummary;
+        /**
+         * How many people followed you, when it was you: the actor is the
+         * newest of them. Otherwise 1.
+         */
+        followerCount: number;
+        /** The newest few besides the actor (3 at most), newest first. */
+        otherFollowers: PersonSummary[];
       }
     | {
         /** They made an account from your profile link (an invite). */
@@ -67,6 +84,21 @@ export type ActivityPage = {
   /** Null on the last page. */
   nextCursor: ActivityCursor | null;
 };
+
+/** The people in the function's `other_actors`, which is JSON, or null. */
+function toPeople(json: Json): PersonSummary[] {
+  if (!Array.isArray(json)) return [];
+  const people = json as {
+    id: string;
+    username: string | null;
+    display_name: string | null;
+  }[];
+  return people.map((person) => ({
+    id: person.id,
+    username: person.username,
+    displayName: person.display_name,
+  }));
+}
 
 /** One page of the feed: the newest, or those before `cursor`. */
 export async function getActivity(
@@ -103,6 +135,7 @@ export async function getActivity(
       releaseDate: row.film_release_date,
     };
     const rating: number | null = row.rating;
+    const review: string | null = row.review ?? null;
 
     switch (row.kind) {
       case "log":
@@ -112,6 +145,7 @@ export async function getActivity(
           logId: row.id.slice(LOG_ID_PREFIX.length),
           movie,
           rating,
+          review,
         });
         break;
       case "rating":
@@ -120,7 +154,13 @@ export async function getActivity(
         }
         break;
       case "watchlist":
-        events.push({ ...base, kind: "watchlist", movie });
+        events.push({
+          ...base,
+          kind: "watchlist",
+          movie,
+          movieCount: row.film_count,
+          posterPaths: row.film_poster_paths,
+        });
         break;
       case "follow":
         events.push({
@@ -131,6 +171,8 @@ export async function getActivity(
             username: row.target_username,
             displayName: row.target_display_name,
           },
+          followerCount: row.actor_count ?? 1,
+          otherFollowers: toPeople(row.other_actors),
         });
         break;
       case "joined":
